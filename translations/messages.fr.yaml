@@ -211,3 +211,16 @@ contribution:
         declared: À valider
         validated: Validée
         rejected: Refusée
+activity:
+    title: Mon journal d'activité
+    validated_time: validées au total
+    day: Date
+    entry_title: Activité
+    minutes: Durée (minutes)
+    none: Votre journal est vide.
+    add: Ajouter une entrée
+    add_submit: Ajouter au journal
+    added: L'entrée a été ajoutée à votre journal.
+    sources:
+        validated_contribution: Contribution validée
+        personal: Note personnelle

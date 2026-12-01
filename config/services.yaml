@@ -37,6 +37,7 @@ services:
     App\Domain\Port\Workflow\WorkflowEngineInterface: '@App\Infrastructure\Workflow\Symfony\SymfonyWorkflowEngine'
 
     # —— Repositories (Doctrine, ADR 0015) ——
+    App\Domain\Port\Repository\ActivityLogRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineActivityLogRepository'
     App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
     App\Domain\Port\Repository\ContributionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineContributionRepository'
     App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'
