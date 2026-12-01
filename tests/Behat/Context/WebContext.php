@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Behat\Context;
 
+use App\Infrastructure\Persistence\Doctrine\Fixtures\DemoImages;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Symfony\Component\DomCrawler\Field\FileFormField;
 
 /**
  * Steps driving the Symfony UX pages through the kernel browser, in French (ADR 0018, ADR 0019).
@@ -19,6 +21,9 @@ final class WebContext implements Context
 {
     /** @var array<string, string> */
     private array $fields = [];
+
+    /** @var array<string, string> files to upload, by field */
+    private array $files = [];
 
     public function __construct(
         private readonly Browser $browser,
@@ -53,6 +58,14 @@ final class WebContext implements Context
         $this->fields[$field] = $this->api->interpolate($value);
     }
 
+    #[When('je joins une image de :width par :height pixels dans :field')]
+    public function attachImage(int $width, int $height, string $field): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'behat').'.png';
+        file_put_contents($path, DemoImages::png($width, $height, [230, 57, 70], [29, 53, 87], [241, 250, 238]));
+        $this->files[$field] = $path;
+    }
+
     #[When('je sélectionne :value dans :field')]
     public function select(string $value, string $field): void
     {
@@ -67,7 +80,14 @@ final class WebContext implements Context
             $name = $this->fieldName($field);
             $form[$name]->setValue($this->optionValue($name, $value)); // @phpstan-ignore method.nonObject
         }
+        foreach ($this->files as $field => $path) {
+            $input = $form[$this->fieldName($field)];
+            Expect::true($input instanceof FileFormField, $field.' is not a file field.');
+            \assert($input instanceof FileFormField);
+            $input->upload($path);
+        }
         $this->fields = [];
+        $this->files = [];
         $this->browser->client()->submit($form);
     }
 
@@ -111,17 +131,24 @@ final class WebContext implements Context
     }
 
     /**
-     * The value of the option of a select shown with this text, or the text itself.
+     * The value of the option of a select shown with this text (or starting with it), or the text itself.
      */
     private function optionValue(string $name, string $value): string
     {
+        $prefixed = null;
         foreach ($this->browser->client()->getCrawler()->filter(\sprintf('select[name="%s"] option', $name)) as $option) {
-            if ($option instanceof \DOMElement && trim($option->textContent) === $value) {
+            if (!$option instanceof \DOMElement) {
+                continue;
+            }
+            if (trim($option->textContent) === $value) {
                 return $option->getAttribute('value');
+            }
+            if (null === $prefixed && '' !== $value && str_starts_with(trim($option->textContent), $value)) {
+                $prefixed = $option->getAttribute('value');
             }
         }
 
-        return $value;
+        return $prefixed ?? $value;
     }
 
     /**

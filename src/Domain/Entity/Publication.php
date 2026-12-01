@@ -7,6 +7,8 @@ namespace App\Domain\Entity;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Blog\BlogCategoryId;
+use App\Domain\ValueObject\Media\MediaId;
+use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\Label;
@@ -41,13 +43,17 @@ final class Publication
 
     private \DateTimeImmutable $updatedAt;
 
+    private ?MediaId $coverId = null;
+
+    private ?Text $excerpt = null;
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
         private LanguageCode $language,
         private Label $title,
         private Slug $slug,
-        private Text $body,
+        private ContentBlocks $content,
         private AccountId $authorId,
         private \DateTimeImmutable $createdAt,
     ) {
@@ -58,13 +64,13 @@ final class Publication
     /**
      * @throws InvalidPublicationException when the structure does not publish in this language
      */
-    public static function write(PublicationId $id, Structure $structure, LanguageCode $language, Label $title, Slug $slug, Text $body, AccountId $authorId, \DateTimeImmutable $now): self
+    public static function write(PublicationId $id, Structure $structure, LanguageCode $language, Label $title, Slug $slug, ContentBlocks $content, AccountId $authorId, \DateTimeImmutable $now): self
     {
         if (!$structure->speaks($language)) {
             throw InvalidPublicationException::languageNotOffered();
         }
 
-        return new self($id, $structure->id(), $language, $title, $slug, $body, $authorId, $now);
+        return new self($id, $structure->id(), $language, $title, $slug, $content, $authorId, $now);
     }
 
     /**
@@ -95,14 +101,24 @@ final class Publication
     }
 
     /**
-     * New title, text and address of the article (a revision is kept by the use case).
+     * New title, content and address of the article (a revision is kept by the use case).
      */
-    public function revise(Label $title, Slug $slug, Text $body, \DateTimeImmutable $now): void
+    public function revise(Label $title, Slug $slug, ContentBlocks $content, \DateTimeImmutable $now): void
     {
         $this->title = $title;
         $this->slug = $slug;
-        $this->body = $body;
+        $this->content = $content;
         $this->updatedAt = $now;
+    }
+
+    /**
+     * Cover image (of the structure's media library) and short introduction shown in lists; the
+     * start of the content is shown when there is no introduction.
+     */
+    public function present(?MediaId $coverId, ?Text $excerpt): void
+    {
+        $this->coverId = $coverId;
+        $this->excerpt = $excerpt;
     }
 
     /**
@@ -218,9 +234,29 @@ final class Publication
         return $this->tags;
     }
 
-    public function body(): Text
+    public function content(): ContentBlocks
     {
-        return $this->body;
+        return $this->content;
+    }
+
+    public function coverId(): ?MediaId
+    {
+        return $this->coverId;
+    }
+
+    public function excerpt(): ?Text
+    {
+        return $this->excerpt;
+    }
+
+    /**
+     * Media of the library the article shows (cover and images of its content).
+     *
+     * @return list<MediaId>
+     */
+    public function mediaIds(): array
+    {
+        return null === $this->coverId ? $this->content->mediaIds() : [$this->coverId, ...$this->content->mediaIds()];
     }
 
     public function authorId(): AccountId

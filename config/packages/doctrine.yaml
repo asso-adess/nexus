@@ -51,6 +51,8 @@ doctrine:
             ai_usage_id: App\Infrastructure\Persistence\Doctrine\Type\AiUsageIdType
             publication_id: App\Infrastructure\Persistence\Doctrine\Type\PublicationIdType
             publication_revision_id: App\Infrastructure\Persistence\Doctrine\Type\PublicationRevisionIdType
+            media_id: App\Infrastructure\Persistence\Doctrine\Type\MediaIdType
+            content_blocks: App\Infrastructure\Persistence\Doctrine\Type\ContentBlocksType
             blog_category_id: App\Infrastructure\Persistence\Doctrine\Type\BlogCategoryIdType
             localized_labels: App\Infrastructure\Persistence\Doctrine\Type\LocalizedLabelsType
             study_id: App\Infrastructure\Persistence\Doctrine\Type\StudyIdType

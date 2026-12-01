@@ -37,6 +37,7 @@ services:
     App\Domain\Port\Mailer\DigestMailerInterface: '@App\Infrastructure\Mailer\Symfony\SymfonyDigestMailer'
     App\Domain\Port\Security\PasswordHasherInterface: '@App\Infrastructure\Security\Symfony\SymfonyPasswordHasher'
     App\Domain\Port\Persistence\TransactionInterface: '@App\Infrastructure\Persistence\Doctrine\DoctrineTransaction'
+    App\Domain\Port\Media\MediaStorageInterface: '@App\Infrastructure\Media\Filesystem\LocalMediaStorage'
     App\Domain\Port\Workflow\WorkflowEngineInterface: '@App\Infrastructure\Workflow\Symfony\SymfonyWorkflowEngine'
 
     # —— Repositories (Doctrine, ADR 0015) ——
@@ -50,6 +51,7 @@ services:
     App\Domain\Port\Repository\ExerciseRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineExerciseRepository'
     App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'
     App\Domain\Port\Repository\KnowledgeArticleRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineKnowledgeArticleRepository'
+    App\Domain\Port\Repository\MediaRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMediaRepository'
     App\Domain\Port\Repository\MembershipApplicationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMembershipApplicationRepository'
     App\Domain\Port\Repository\MissionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMissionRepository'
     App\Domain\Port\Repository\NotificationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineNotificationRepository'

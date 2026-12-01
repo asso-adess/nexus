@@ -27,6 +27,6 @@ final readonly class EditPublicationProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PublicationOutput
     {
-        return PublicationOutput::fromManaged($this->useCase->execute(new EditPublicationRequest($this->currentUser->id(), $uriVariables['id'] ?? '', $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, $data->tags))->readModel);
+        return PublicationOutput::fromManaged($this->useCase->execute(new EditPublicationRequest($this->currentUser->id(), $uriVariables['id'] ?? '', $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, $data->tags, $data->blocks, $data->excerpt, $data->coverId))->readModel);
     }
 }

@@ -444,6 +444,30 @@ publication:
     language: Langue
     title_field: Titre
     body: Texte
+    body_help: Séparez les paragraphes par une ligne vide. Titres, images, citations et vidéos s'ajoutent ensuite, en modifiant l'article.
+    excerpt: Chapô
+    excerpt_help: Courte introduction affichée dans les listes (300 caractères au plus) ; à défaut, le début du texte.
+    cover: Image à la une
+    no_image: Aucune image
+    blocks: Contenu
+    block:
+        type: Type de bloc
+        text: Texte
+        level: Niveau
+        image: Image de la médiathèque
+        video: Adresse de la vidéo
+        video_help: Une vidéo YouTube ou Vimeo.
+        caption: Légende
+        author: Auteur de la citation
+        remove: Supprimer
+        up: Monter
+        down: Descendre
+        types:
+            paragraph: Paragraphe
+            heading: Intertitre
+            image: Image
+            quote: Citation
+            video: Vidéo
     status: Statut
     statuses:
         draft: Brouillon
@@ -535,3 +559,14 @@ study:
         request_changes: Demander des modifications
         validate: Valider l'étude
         publish: Publier en fiche de connaissance
+
+media:
+    title: Médiathèque
+    add: Ajouter une image
+    file: Image
+    file_help: JPEG, PNG, WebP ou GIF, 5 Mo au plus.
+    alt: Texte alternatif
+    alt_help: Décrit l'image aux personnes qui ne la voient pas.
+    upload: Téléverser
+    uploaded: L'image a été ajoutée à la médiathèque.
+    none: La médiathèque est vide.

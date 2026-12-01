@@ -41,11 +41,11 @@ final class EditPublicationController extends AbstractController
             $categories[$category->name] = $category->id;
         }
         $data = PublicationData::of($publication);
-        $form = $this->createForm(PublicationType::class, $data, ['categories' => $categories, 'editing' => true]);
+        $form = $this->createForm(PublicationType::class, $data, ['categories' => $categories, 'media' => StructurePublicationsController::mediaChoices($editor->media), 'editing' => true]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->edit->execute(new EditPublicationRequest($this->currentUser->id(), $id, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, StructurePublicationsController::tags($data->tags)));
+                $this->edit->execute(new EditPublicationRequest($this->currentUser->id(), $id, $data->title, '', $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, StructurePublicationsController::tags($data->tags), $data->filledBlocks() ?? [], $data->excerpt, $data->coverId));
                 $this->addFlash('success', 'publication.revised');
 
                 return $this->redirectToRoute('publication_edit', ['structureId' => $structureId, 'id' => $id]);

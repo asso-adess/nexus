@@ -12,6 +12,7 @@ use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
+use App\Domain\Exception\Media\MediaNotFoundException;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
@@ -57,6 +58,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
      * @throws InvalidPublicationException
      * @throws PublicationSlugAlreadyUsedException
      * @throws BlogCategoryNotFoundException
+     * @throws MediaNotFoundException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): WritePublicationResponse
@@ -77,7 +79,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
             $language,
             $title,
             $this->access->freeSlug($structure->id(), $language, $title, $request->slug),
-            new Text($request->body, 10000),
+            $this->access->content($structure->id(), $request->blocks, $request->body),
             $actor->id(),
             $this->clock->now(),
         );
@@ -85,6 +87,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
             PublicationAccess::optionalLabel($request->metaTitle, 70),
             PublicationAccess::optionalLabel($request->metaDescription, 160),
         );
+        $publication->present($this->access->media($structure->id(), $request->coverId)?->id(), null === $request->excerpt || '' === trim($request->excerpt) ? null : new Text($request->excerpt, 300));
         $publication->classify($this->access->category($structure->id(), $request->categoryId), new SlugList($request->tags));
         $this->transaction->run(function () use ($publication, $actor): void {
             $this->publications->save($publication);

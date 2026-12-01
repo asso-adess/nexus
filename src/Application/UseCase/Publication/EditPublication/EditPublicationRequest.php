@@ -9,7 +9,8 @@ use App\Application\UseCase\UseCaseRequestInterface;
 final readonly class EditPublicationRequest implements UseCaseRequestInterface
 {
     /**
-     * @param list<string> $tags
+     * @param list<string>                    $tags
+     * @param list<array<string, mixed>>|null $blocks content blocks; the body (paragraphs separated by blank lines) when null
      */
     public function __construct(
         public string $actorId,
@@ -21,5 +22,8 @@ final readonly class EditPublicationRequest implements UseCaseRequestInterface
         public ?string $metaDescription = null,
         public ?string $categoryId = null,
         public array $tags = [],
+        public ?array $blocks = null,
+        public ?string $excerpt = null,
+        public ?string $coverId = null,
     ) {}
 }

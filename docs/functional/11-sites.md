@@ -32,3 +32,19 @@
   page `/fr/structures/{id}/publications/{publication}`) ou restauration
   (`POST .../revisions/{n}/restore`) crée une version numérotée ; l'adresse ne change que si on en
   donne une nouvelle.
+- **Contenu en blocs** : un article est une suite de blocs — paragraphe, intertitre (niveau 2 ou
+  3), image de la médiathèque avec légende, citation avec auteur, vidéo YouTube ou Vimeo (intégrée
+  sans cookie de suivi). À la création, le texte saisi devient des paragraphes (séparés par une
+  ligne vide) ; la page de modification permet d'ajouter, supprimer et réordonner les blocs. API :
+  champ `blocks` de `POST /api/v1/structures/{id}/publications` et `PUT /api/v1/publications/{id}`
+  (le champ `body` des réponses reste le texte brut). Chaque version conserve tous les blocs.
+- **Chapô et image à la une** : `excerpt` (300 caractères, à défaut le début du texte) et `coverId`
+  sont affichés dans les listes ; l'image à la une alimente aussi `og:image`.
+- **Médiathèque** (`/fr/structures/{id}/media`, `POST`/`GET /api/v1/structures/{id}/media`, image en
+  base64) : images JPEG, PNG, WebP ou GIF de 5 Mo au plus (le type est vérifié sur le contenu, le
+  SVG est refusé), avec un texte alternatif obligatoire. Une structure n'utilise que ses propres
+  images (404 sinon). Les fichiers sont rangés dans `MEDIA_DIRECTORY` (`public/uploads/media` par
+  défaut) derrière le port `MediaStorageInterface`, remplaçable par un stockage objet.
+- **Démo** : les articles du blog français sont illustrés (images générées aux couleurs de leur
+  catégorie, en attendant les visuels des maquettes) et « Massage cardiaque : le guide pas à pas »
+  montre les intertitres, une image et une citation.

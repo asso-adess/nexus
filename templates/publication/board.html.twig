@@ -9,6 +9,7 @@
             <a class="badge" href="{{ path('public_site', {code: board.structureCode, language: language}) }}">{{ 'publication.see_site'|trans }} ({{ language|language_name(app.request.locale) }})</a>
         {% endfor %}
     </p>
+    <p><a href="{{ path('media_library', {id: board.structureId}) }}">{{ 'media.title'|trans }}</a></p>
     <table>
         <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.category'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
         <tbody>

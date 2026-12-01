@@ -19,9 +19,25 @@
     <div>{% include 'publication/_transitions.html.twig' with {managed: managed, structureId: structureId, back: path('publication_edit', {structureId: structureId, id: publication.id})} %}</div>
 
     <h2>{{ 'publication.revise'|trans }}</h2>
-    {{ form_start(form) }}
+    <p><a href="{{ path('media_library', {id: structureId}) }}">{{ 'media.title'|trans }}</a></p>
+    {% set blockPrototype %}{% for child in form.blocks.vars.prototype %}{{ form_row(child) }}{% endfor %}{% endset %}
+    {{ form_start(form, {attr: {
+        'data-controller': 'blocks',
+        'data-action': 'submit->blocks#renumber',
+        'data-blocks-prototype-value': blockPrototype,
+        'data-blocks-index-value': form.blocks|length,
+        'data-blocks-remove-value': 'publication.block.remove'|trans,
+        'data-blocks-up-value': 'publication.block.up'|trans,
+        'data-blocks-down-value': 'publication.block.down'|trans,
+    }}) }}
         {{ form_errors(form) }}
-        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        {% for child in form %}
+            {% if child.vars.name == 'blocks' %}
+                {% include 'publication/_block_editor.html.twig' %}
+            {% else %}
+                <div class="field">{{ form_row(child) }}</div>
+            {% endif %}
+        {% endfor %}
         <button type="submit">{{ 'publication.revise_submit'|trans }}</button>
     {{ form_end(form) }}
 

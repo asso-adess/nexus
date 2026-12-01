@@ -10,6 +10,7 @@ use App\Domain\Entity\Structure;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Blog\BlogCategoryId;
+use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\Label;
@@ -18,7 +19,6 @@ use App\Domain\ValueObject\Shared\LanguageList;
 use App\Domain\ValueObject\Shared\LocalizedLabels;
 use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Shared\SlugList;
-use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureCode;
 use App\Domain\ValueObject\Structure\StructureId;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +27,7 @@ final class PublicationTest extends TestCase
 {
     public function testAPublicationIsWrittenInALanguageOfTheStructureThenPublished(): void
     {
-        $publication = Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable('2026-12-01'));
+        $publication = Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), ContentBlocks::fromPlainText('Tekst'), AccountId::make('a'), new \DateTimeImmutable('2026-12-01'));
         self::assertSame(PublicationStatus::Draft, $publication->status());
         self::assertNull($publication->publishedAt());
         self::assertSame('nieuws', $publication->slug()->value());
@@ -80,16 +80,16 @@ final class PublicationTest extends TestCase
     public function testARevisionChangesTitleAddressAndText(): void
     {
         $publication = self::article();
-        $publication->revise(new Label('Nouveau titre'), new Slug('nouveau-titre'), new Text('Nouveau texte'), new \DateTimeImmutable('2026-12-03'));
+        $publication->revise(new Label('Nouveau titre'), new Slug('nouveau-titre'), ContentBlocks::fromPlainText('Nouveau texte'), new \DateTimeImmutable('2026-12-03'));
 
-        self::assertSame(['Nouveau titre', 'nouveau-titre', 'Nouveau texte'], [$publication->title()->value(), $publication->slug()->value(), $publication->body()->value()]);
+        self::assertSame(['Nouveau titre', 'nouveau-titre', 'Nouveau texte'], [$publication->title()->value(), $publication->slug()->value(), $publication->content()->plainText()]);
         self::assertEquals(new \DateTimeImmutable('2026-12-03'), $publication->updatedAt());
     }
 
     public function testALanguageTheStructureDoesNotOfferIsRefused(): void
     {
         $this->expectException(InvalidPublicationException::class);
-        Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('en'), new Label('News'), new Slug('news'), new Text('Text'), AccountId::make('a'), new \DateTimeImmutable());
+        Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('en'), new Label('News'), new Slug('news'), ContentBlocks::fromPlainText('Text'), AccountId::make('a'), new \DateTimeImmutable());
     }
 
     public function testAnArticleIsFiledInACategoryOfItsStructureAndTagged(): void
@@ -123,7 +123,7 @@ final class PublicationTest extends TestCase
 
     private static function article(): Publication
     {
-        return Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('fr'), new Label('Nouvelles'), new Slug('nouvelles'), new Text('Texte'), AccountId::make('a'), new \DateTimeImmutable());
+        return Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('fr'), new Label('Nouvelles'), new Slug('nouvelles'), ContentBlocks::fromPlainText('Texte'), AccountId::make('a'), new \DateTimeImmutable());
     }
 
     private static function structure(): Structure

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Presentation\ApiPlatform\V1\Resource\Publication;
 
 use App\Domain\ReadModel\Publication\ManagedPublication;
+use App\Infrastructure\Presentation\ApiPlatform\V1\Resource\Media\MediaOutput;
 use App\Domain\ReadModel\Publication\PublicationDetails;
 
 final readonly class PublicationOutput
@@ -12,6 +13,7 @@ final readonly class PublicationOutput
     /**
      * @param list<string>      $tags
      * @param list<string>|null $transitions workflow transitions the reader may apply (management views only)
+     * @param list<BlockOutput>  $blocks
      */
     public function __construct(
         public string $id,
@@ -29,6 +31,9 @@ final readonly class PublicationOutput
         public array $tags,
         public ?string $updatedAt = null,
         public ?array $transitions = null,
+        public array $blocks = [],
+        public string $excerpt = '',
+        public ?MediaOutput $cover = null,
     ) {}
 
     /**
@@ -38,7 +43,7 @@ final readonly class PublicationOutput
     {
         $output = self::fromReadModel($managed->publication);
 
-        return new self($output->id, $output->language, $output->title, $output->slug, $output->metaTitle, $output->metaDescription, $output->body, $output->status, $output->publishedAt, $output->authorId, $output->authorName, $output->category, $output->tags, $output->updatedAt, $managed->transitions);
+        return new self($output->id, $output->language, $output->title, $output->slug, $output->metaTitle, $output->metaDescription, $output->body, $output->status, $output->publishedAt, $output->authorId, $output->authorName, $output->category, $output->tags, $output->updatedAt, $managed->transitions, $output->blocks, $output->excerpt, $output->cover);
     }
 
     public static function fromReadModel(PublicationDetails $publication): self
@@ -50,6 +55,10 @@ final readonly class PublicationOutput
             null === $publication->category ? null : BlogCategoryOutput::fromReadModel($publication->category),
             $publication->tags,
             $publication->updatedAt?->format(\DATE_ATOM),
+            null,
+            array_map(BlockOutput::fromReadModel(...), $publication->blocks),
+            $publication->excerpt,
+            null === $publication->cover ? null : MediaOutput::fromReadModel($publication->cover),
         );
     }
 }

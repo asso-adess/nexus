@@ -16,9 +16,24 @@ final class WritePublicationInput
     #[Assert\Length(max: 160)]
     public string $title = '';
 
-    #[Assert\NotBlank]
+    /**
+     * Plain text, paragraphs separated by blank lines; ignored when blocks are given.
+     */
     #[Assert\Length(max: 10000)]
     public string $body = '';
+
+    /**
+     * Content blocks: {"type": "paragraph|heading|image|quote|video", "text", "level", "mediaId", "caption", "url", "author"}.
+     *
+     * @var list<array<string, mixed>>|null
+     */
+    #[Assert\Count(max: 100)]
+    public ?array $blocks = null;
+
+    #[Assert\Length(max: 300)]
+    public ?string $excerpt = null;
+
+    public ?string $coverId = null;
 
     #[Assert\Regex('/^[a-z0-9][a-z0-9-]{1,59}$/')]
     public ?string $slug = null;

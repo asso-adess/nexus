@@ -18,7 +18,9 @@
         <field name="metaDescription" type="label" length="160" nullable="true"/>
         <field name="categoryId" type="blog_category_id" nullable="true"/>
         <field name="tags" type="slug_list" length="700"/>
-        <field name="body" type="text_value"/>
+        <field name="content" type="content_blocks"/>
+        <field name="excerpt" type="text_value" nullable="true"/>
+        <field name="coverId" type="media_id" nullable="true"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Publication\PublicationStatus"/>
         <field name="authorId" type="account_id"/>
         <field name="publishedBy" type="account_id" nullable="true"/>

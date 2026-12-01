@@ -37,6 +37,11 @@ final class DemoFixturesTest extends ApiTestCase
         self::assertCount(3, $blog['publications']);
         self::assertIsArray($blog['categories']);
         self::assertCount(4, $blog['categories']);
+        $guide = $client->request('GET', '/api/v1/sites/ADESS-FR/fr/articles/massage-cardiaque-le-guide-pas-a-pas', ['headers' => self::json()])->toArray();
+        self::assertIsArray($guide['article']);
+        self::assertIsArray($guide['article']['cover']);
+        self::assertIsArray($guide['article']['blocks']);
+        self::assertSame(['paragraph', 'heading', 'paragraph', 'heading', 'image', 'paragraph', 'heading', 'paragraph', 'quote'], array_column($guide['article']['blocks'], 'type'));
         $articles = $client->request('GET', '/api/v1/knowledge-articles', ['headers' => self::json()])->toArray();
         self::assertCount(2, $articles, 'Anonymous visitors see the validated public article and the published study only.');
 
@@ -46,6 +51,7 @@ final class DemoFixturesTest extends ApiTestCase
         self::assertCount(2, $studies);
         $exercises = $client->request('GET', "/api/v1/structures/{$structure}/exercises", ['headers' => self::json()])->toArray();
         self::assertCount(2, $exercises);
+        self::assertCount(7, $client->request('GET', "/api/v1/structures/{$structure}/media", ['headers' => self::json()])->toArray(), 'An illustration per published article, and the diagram of the guide.');
         $usage = $client->request('GET', "/api/v1/structures/{$structure}/ai-usage", ['headers' => self::json()])->toArray();
         self::assertSame(5000, $usage['monthlyUnits']);
 

@@ -9,6 +9,7 @@ use App\Application\UseCase\Publication\ListStructurePublications\ListStructureP
 use App\Application\UseCase\Publication\WritePublication\WritePublicationRequest;
 use App\Application\UseCase\Publication\WritePublication\WritePublicationUseCase;
 use App\Domain\Exception\DomainException;
+use App\Domain\ReadModel\Media\MediaView;
 use App\Infrastructure\Presentation\Web\Form\Publication\BlogCategoryData;
 use App\Infrastructure\Presentation\Web\Form\Publication\BlogCategoryType;
 use App\Infrastructure\Presentation\Web\Form\Publication\PublicationData;
@@ -47,11 +48,11 @@ final class StructurePublicationsController extends AbstractController
             $categories[$category->name] = $category->id;
         }
         $data = new PublicationData();
-        $form = $this->createForm(PublicationType::class, $data, ['languages' => $languages, 'categories' => $categories]);
+        $form = $this->createForm(PublicationType::class, $data, ['languages' => $languages, 'categories' => $categories, 'media' => self::mediaChoices($board->media)]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, self::tags($data->tags)));
+                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, self::tags($data->tags), null, $data->excerpt, $data->coverId));
                 $this->addFlash('success', 'publication.written');
 
                 return $this->redirectToRoute('structure_publications', ['id' => $id]);
@@ -65,6 +66,23 @@ final class StructurePublicationsController extends AbstractController
             : null;
 
         return $this->render('publication/board.html.twig', ['board' => $board, 'form' => $form, 'categoryForm' => $categoryForm]);
+    }
+
+    /**
+     * Images of the library offered in the form, by their alternative text.
+     *
+     * @param list<MediaView> $media
+     *
+     * @return array<string, string>
+     */
+    public static function mediaChoices(array $media): array
+    {
+        $choices = [];
+        foreach ($media as $image) {
+            $choices[\sprintf('%s (%s)', $image->alt, $image->fileName)] = $image->id;
+        }
+
+        return $choices;
     }
 
     /**

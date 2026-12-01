@@ -15,18 +15,20 @@ use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
+use App\Domain\Port\Media\MediaStorageInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
+use App\Domain\Port\Repository\MediaRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Account\PasswordHash;
+use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Shared\EmailAddress;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\LanguageList;
 use App\Domain\ValueObject\Shared\Slug;
-use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureCode;
 use App\Domain\ValueObject\Structure\StructureId;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +38,7 @@ final class GetPublicArticleUseCaseTest extends TestCase
     public function testAPublishedArticleIsFoundByItsAddressOnItsSite(): void
     {
         $structure = self::structure();
-        $article = Publication::write(PublicationId::make('p'), $structure, new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable());
+        $article = Publication::write(PublicationId::make('p'), $structure, new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), ContentBlocks::fromPlainText('Tekst'), AccountId::make('a'), new \DateTimeImmutable());
         $publications = $this->createMock(PublicationRepositoryInterface::class);
         $publications->expects(self::once())->method('getPublishedBySlug')
             ->with($structure->id(), new LanguageCode('nl'), new Slug('nieuws'), new \DateTimeImmutable('2026-12-01'))
@@ -68,7 +70,7 @@ final class GetPublicArticleUseCaseTest extends TestCase
         $accounts = $this->createStub(AccountRepositoryInterface::class);
         $accounts->method('get')->willReturn(Account::register(AccountId::make('a'), new EmailAddress('a@adess.test'), new Label('Ada Auteur'), new PasswordHash('h'), new LanguageCode('fr'), new \DateTimeImmutable()));
 
-        return new GetPublicArticleUseCase(new PublicSites($structures), $publications, new PublicationViews($accounts, $this->createStub(BlogCategoryRepositoryInterface::class)), self::clock());
+        return new GetPublicArticleUseCase(new PublicSites($structures), $publications, new PublicationViews($accounts, $this->createStub(BlogCategoryRepositoryInterface::class), $this->createStub(MediaRepositoryInterface::class), $this->createStub(MediaStorageInterface::class)), self::clock());
     }
 
     private static function clock(): ClockInterface

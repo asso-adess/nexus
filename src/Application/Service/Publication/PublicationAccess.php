@@ -7,20 +7,25 @@ namespace App\Application\Service\Publication;
 use App\Application\Service\Security\AccessControl;
 use App\Domain\Entity\Account;
 use App\Domain\Entity\BlogCategory;
+use App\Domain\Entity\Media;
 use App\Domain\Entity\Publication;
 use App\Domain\Entity\PublicationRevision;
 use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
+use App\Domain\Exception\Media\MediaNotFoundException;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Port\Identity\IdGeneratorInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
+use App\Domain\Port\Repository\MediaRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRevisionRepositoryInterface;
 use App\Domain\Port\Workflow\WorkflowEngineInterface;
 use App\Domain\ValueObject\Blog\BlogCategoryId;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
+use App\Domain\ValueObject\Media\MediaId;
+use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationRevisionId;
 use App\Domain\ValueObject\Shared\Label;
@@ -46,6 +51,7 @@ final readonly class PublicationAccess
         private PublicationRepositoryInterface $publications,
         private BlogCategoryRepositoryInterface $categories,
         private PublicationRevisionRepositoryInterface $revisions,
+        private MediaRepositoryInterface $media,
         private AccessControl $accessControl,
         private WorkflowEngineInterface $workflow,
         private IdGeneratorInterface $idGenerator,
@@ -134,6 +140,48 @@ final readonly class PublicationAccess
         }
 
         return $category;
+    }
+
+    /**
+     * An image of the structure's media library, none when no identifier is given; another
+     * structure's image is not found.
+     *
+     * @throws MediaNotFoundException
+     */
+    public function media(StructureId $structureId, ?string $mediaId): ?Media
+    {
+        if (null === $mediaId || '' === trim($mediaId)) {
+            return null;
+        }
+        try {
+            $media = $this->media->get(MediaId::make($mediaId, $this->idValidator));
+        } catch (InvalidValueException) {
+            throw MediaNotFoundException::withId($mediaId);
+        }
+        if (!$media->belongsTo($structureId)) {
+            throw MediaNotFoundException::withId($mediaId);
+        }
+
+        return $media;
+    }
+
+    /**
+     * The content of an article: its blocks when given, else the plain text split in paragraphs;
+     * every image must come from the structure's media library.
+     *
+     * @param list<array<string, mixed>>|null $blocks
+     *
+     * @throws InvalidValueException
+     * @throws MediaNotFoundException
+     */
+    public function content(StructureId $structureId, ?array $blocks, string $text): ContentBlocks
+    {
+        $content = null === $blocks || [] === $blocks ? ContentBlocks::fromPlainText($text) : ContentBlocks::fromArray($blocks);
+        foreach ($content->mediaIds() as $mediaId) {
+            $this->media($structureId, $mediaId->value());
+        }
+
+        return $content;
     }
 
     /**
