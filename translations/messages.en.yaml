@@ -80,6 +80,17 @@ account:
         submit: Sign in
         no_account: No account yet?
 admin:
+    dashboard:
+        title: Back office
+        pending: accounts to validate
+        active: active accounts
+        suspended: suspended accounts
+        national: national associations
+        skills: skills in the referential
+        search: Search an account
+        search_placeholder: Name or email address
+        all: All
+        results: "%count% account(s)"
     accounts:
         title: Accounts
         empty: No account in this state.
