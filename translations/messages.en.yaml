@@ -153,3 +153,14 @@ membership:
     decided:
         accept: The application has been accepted; the applicant is now a member.
         reject: The application has been rejected.
+project:
+    title: Projects
+    name: Project name
+    description: Description
+    required_skills: Skills looked for
+    no_skill: No particular skill.
+    none: No project yet.
+    open: Open the project
+    create: Create a project
+    create_submit: Create the project
+    created: The project has been created.

@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_projects', {id: project.structureId}) }}">← {{ 'project.title'|trans }}</a></p>
+    <h1>{{ project.name }}</h1>
+    <p>{{ project.description|nl2br }}</p>
+    <h2>{{ 'project.required_skills'|trans }}</h2>
+    {% for code in project.requiredSkills %}<span class="badge">{{ code }}</span> {% else %}<p>{{ 'project.no_skill'|trans }}</p>{% endfor %}
+    {% block project_extra %}{% endblock %}
+{% endblock %}
