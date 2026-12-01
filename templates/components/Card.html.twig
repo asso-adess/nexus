@@ -1,0 +1,5 @@
+{% props title, href = null %}
+<article {{ attributes.defaults({class: 'card'}) }}>
+    <h3>{% if href %}<a href="{{ href }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h3>
+    {% block content %}{% endblock %}
+</article>

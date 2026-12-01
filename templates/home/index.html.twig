@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>{{ 'home.title'|trans }}</h1>
+        <p class="lead">{{ 'home.lead'|trans }}</p>
+    </section>
+
+    <section>
+        <h2>{{ 'home.components'|trans }}</h2>
+        <div class="grid">
+            {% for component in components %}
+                <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}">
+                    <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
+                </twig:Card>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <h2>{{ 'home.principles'|trans }}</h2>
+        <ul class="principles">
+            {% for principle in ['autonomy', 'partitioning', 'privacy', 'human_validation', 'volunteering', 'costs'] %}
+                <li>{{ ('principle.' ~ principle)|trans }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

@@ -1,0 +1,47 @@
+app:
+    name: ADESS ecosystem
+    footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
+nav:
+    label: Main navigation
+    languages: Languages
+    home: Home
+home:
+    title: The ADESS ecosystem
+    lead: Organising skills, easing collaboration and preserving knowledge in global security, prevention, preparedness and resilience.
+    components: Components
+    principles: Our principles
+component:
+    sites:
+        name: "Institutional websites"
+        description: "Information, awareness, publications and memberships."
+    back_office:
+        name: "Back office"
+        description: "Administration of accounts, structures, memberships and authorisations."
+    connect:
+        name: "ADESS Connect"
+        description: "Organisation of activities, skills, projects and contributions."
+    knowledge:
+        name: "ADESS Knowledge"
+        description: "Structuring, qualifying and capitalising knowledge."
+    crisis:
+        name: "ADESS Global Crisis"
+        description: "Preparedness, simulations, exercises and resilience."
+    brain:
+        name: "ADESS Brain"
+        description: "Cross-cutting documentary, methodological and organisational assistance."
+    ai:
+        name: "ADESS AI"
+        description: "Controlled use of several artificial intelligence models."
+    nexus:
+        name: "ADESS Nexus"
+        description: "Development and improvement of open source solutions."
+    studies:
+        name: "Studies"
+        description: "Collaborative study and analysis work."
+principle:
+    autonomy: Legal autonomy of the national associations
+    partitioning: Partitioning of information
+    privacy: Protection of personal data
+    human_validation: Human validation
+    volunteering: Recognition of volunteering
+    costs: Cost control and sustainability

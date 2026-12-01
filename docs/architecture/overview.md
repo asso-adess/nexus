@@ -38,6 +38,10 @@ src/
     ├── Presentation/ApiPlatform/V1/
     │   ├── Resource/<Feature>/     # <Feature>Resource + <Action>Input / <Action>Output
     │   └── State/{Processor,Provider}/<Feature>/
+    ├── Presentation/Web/           # Symfony UX (ADR 0019)
+    │   ├── Controller/<Feature>/   # contrôleurs invocables, pages localisées /fr /en
+    │   ├── Form/<Feature>/         # formulaires Symfony → DTO
+    │   └── Component/              # Twig & Live Components
     └── Workflow/Symfony/           # SymfonyWorkflowEngine
 ```
 
