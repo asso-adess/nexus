@@ -26,6 +26,7 @@ final readonly class PublicationDetails
         public string $authorName,
         public ?BlogCategoryView $category,
         public array $tags,
+        public ?\DateTimeImmutable $updatedAt = null,
     ) {}
 
     public static function of(Publication $publication, string $authorName, ?BlogCategoryView $category): self
@@ -45,6 +46,7 @@ final readonly class PublicationDetails
             $authorName,
             $category,
             $publication->tags()->values(),
+            $publication->updatedAt(),
         );
     }
 }

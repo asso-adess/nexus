@@ -15,6 +15,7 @@ use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Structure\StructureId;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -44,9 +45,9 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return $this->entityManager->getRepository(Publication::class)->findBy(['structureId' => $structureId], ['createdAt' => 'DESC']);
     }
 
-    public function published(StructureId $structureId, LanguageCode $language, ?PublicationFilter $filter = null, int $limit = 50): array
+    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50): array
     {
-        $builder = $this->online($structureId, $language)->setMaxResults($limit);
+        $builder = $this->onSite($structureId, $language, $now)->setMaxResults($limit);
         $filter ??= PublicationFilter::none();
         if (null !== $filter->categoryId) {
             $builder->andWhere('p.categoryId = :category')->setParameter('category', $filter->categoryId->value());
@@ -62,9 +63,9 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return $builder->getQuery()->getResult();
     }
 
-    public function related(Publication $publication, int $limit = 3): array
+    public function related(Publication $publication, \DateTimeImmutable $now, int $limit = 3): array
     {
-        $builder = $this->online($publication->structureId(), $publication->language())
+        $builder = $this->onSite($publication->structureId(), $publication->language(), $now)
             ->andWhere('p.id <> :self')
             ->setParameter('self', $publication->id()->value())
             ->setMaxResults($limit);
@@ -86,19 +87,6 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return $builder->getQuery()->getResult();
     }
 
-    private function online(StructureId $structureId, LanguageCode $language): QueryBuilder
-    {
-        return $this->entityManager->createQueryBuilder()
-            ->select('p')
-            ->from(Publication::class, 'p')
-            ->where('p.structureId = :structure AND p.language = :language AND p.status = :status')
-            ->setParameter('structure', $structureId->value())
-            ->setParameter('language', $language->value())
-            ->setParameter('status', PublicationStatus::Published->value)
-            ->orderBy('p.publishedAt', 'DESC')
-            ->addOrderBy('p.id', 'DESC');
-    }
-
     public function slugTaken(StructureId $structureId, LanguageCode $language, Slug $slug, ?PublicationId $except = null): bool
     {
         $builder = $this->entityManager->createQueryBuilder()
@@ -115,18 +103,61 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return (int) $builder->getQuery()->getSingleScalarResult() > 0;
     }
 
-    public function getPublishedBySlug(StructureId $structureId, LanguageCode $language, Slug $slug): Publication
+    public function getPublishedBySlug(StructureId $structureId, LanguageCode $language, Slug $slug, \DateTimeImmutable $now): Publication
     {
-        return $this->entityManager->getRepository(Publication::class)->findOneBy(
-            ['structureId' => $structureId, 'language' => $language, 'slug' => $slug, 'status' => PublicationStatus::Published],
-        ) ?? throw PublicationNotFoundException::withSlug($slug->value());
+        $publication = $this->onSite($structureId, $language, $now)
+            ->andWhere('p.slug = :slug')
+            ->setParameter('slug', $slug->value())
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $publication instanceof Publication ? $publication : throw PublicationNotFoundException::withSlug($slug->value());
     }
 
-    public function publishedOfStructure(StructureId $structureId): array
+    public function publishedOfStructure(StructureId $structureId, \DateTimeImmutable $now): array
     {
-        return $this->entityManager->getRepository(Publication::class)->findBy(
-            ['structureId' => $structureId, 'status' => PublicationStatus::Published],
-            ['publishedAt' => 'DESC'],
-        );
+        /** @var list<Publication> */
+        return $this->online($now)
+            ->andWhere('p.structureId = :structure')
+            ->setParameter('structure', $structureId->value())
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function dueScheduled(\DateTimeImmutable $now): array
+    {
+        /** @var list<Publication> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from(Publication::class, 'p')
+            ->where('p.status = :scheduled AND p.publishedAt <= :now')
+            ->setParameter('scheduled', PublicationStatus::Scheduled->value)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getResult();
+    }
+
+    private function onSite(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now): QueryBuilder
+    {
+        return $this->online($now)
+            ->andWhere('p.structureId = :structure AND p.language = :language')
+            ->setParameter('structure', $structureId->value())
+            ->setParameter('language', $language->value());
+    }
+
+    /**
+     * Articles online at this date: published, or scheduled and due (before the scheduled job runs).
+     */
+    private function online(\DateTimeImmutable $now): QueryBuilder
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from(Publication::class, 'p')
+            ->where('(p.status = :published OR (p.status = :scheduled AND p.publishedAt <= :now))')
+            ->setParameter('published', PublicationStatus::Published->value)
+            ->setParameter('scheduled', PublicationStatus::Scheduled->value)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->orderBy('p.publishedAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC');
     }
 }

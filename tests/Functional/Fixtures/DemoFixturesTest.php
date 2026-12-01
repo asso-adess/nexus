@@ -34,7 +34,7 @@ final class DemoFixturesTest extends ApiTestCase
         self::assertCount(1, $belgium['publications']);
         $blog = $client->request('GET', '/api/v1/sites/ADESS-FR/fr?category=prevention', ['headers' => self::json()])->toArray();
         self::assertIsArray($blog['publications']);
-        self::assertCount(2, $blog['publications']);
+        self::assertCount(3, $blog['publications']);
         self::assertIsArray($blog['categories']);
         self::assertCount(4, $blog['categories']);
         $articles = $client->request('GET', '/api/v1/knowledge-articles', ['headers' => self::json()])->toArray();

@@ -447,7 +447,10 @@ publication:
     status: Status
     statuses:
         draft: Draft
+        in_review: In review
+        scheduled: Scheduled
         published: Published
+        unpublished: Unpublished
     write: Write a publication
     write_submit: Save the draft
     written: The publication has been saved as a draft.
@@ -478,6 +481,30 @@ publication:
         category: 'Category: %label%'
         tag: 'Tag: #%label%'
         author: 'Articles by %label%'
+    publish_at: Online on
+    see_online: See online
+    revise: Edit the article
+    revise_submit: Save the new version
+    revised: The new version has been saved.
+    history: Version history
+    editor: Written by
+    date: Date
+    restore: Restore version
+    restored: The version has been restored.
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        publish: Publish
+        schedule: Schedule
+        unschedule: Cancel the schedule
+        unpublish: Unpublish
+    moved:
+        submit: The article has been submitted for review.
+        request_changes: The article has been sent back to its author.
+        publish: The publication is online.
+        schedule: The publication is scheduled.
+        unschedule: The schedule is cancelled.
+        unpublish: The article has been taken off the site.
 study:
     title: Studies
     none: No study.

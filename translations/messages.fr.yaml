@@ -447,7 +447,10 @@ publication:
     status: Statut
     statuses:
         draft: Brouillon
+        in_review: En relecture
+        scheduled: Programmée
         published: Publiée
+        unpublished: Dépubliée
     write: Rédiger une publication
     write_submit: Enregistrer le brouillon
     written: La publication a été enregistrée en brouillon.
@@ -478,6 +481,30 @@ publication:
         category: 'Catégorie : %label%'
         tag: 'Tag : #%label%'
         author: 'Articles de %label%'
+    publish_at: Mise en ligne le
+    see_online: Voir en ligne
+    revise: Modifier l'article
+    revise_submit: Enregistrer la nouvelle version
+    revised: La nouvelle version a été enregistrée.
+    history: Historique des versions
+    editor: Rédigée par
+    date: Date
+    restore: Restaurer la version
+    restored: La version a été restaurée.
+    transitions:
+        submit: Soumettre à relecture
+        request_changes: Demander des modifications
+        publish: Publier
+        schedule: Programmer
+        unschedule: Annuler la programmation
+        unpublish: Dépublier
+    moved:
+        submit: L'article a été soumis à relecture.
+        request_changes: L'article a été renvoyé à son auteur.
+        publish: La publication est en ligne.
+        schedule: La mise en ligne est programmée.
+        unschedule: La programmation est annulée.
+        unpublish: L'article a été retiré du site.
 study:
     title: Études
     none: Aucune étude.

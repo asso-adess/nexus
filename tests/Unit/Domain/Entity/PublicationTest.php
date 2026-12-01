@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 final class PublicationTest extends TestCase
 {
-    public function testAPublicationIsWrittenInALanguageOfTheStructureThenPublishedOnce(): void
+    public function testAPublicationIsWrittenInALanguageOfTheStructureThenPublished(): void
     {
         $publication = Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable('2026-12-01'));
         self::assertSame(PublicationStatus::Draft, $publication->status());
@@ -36,13 +36,54 @@ final class PublicationTest extends TestCase
         self::assertSame('Nieuws van ADESS', $publication->metaTitle()?->value());
         self::assertSame('Alles over de inzameling', $publication->metaDescription()?->value());
 
-        $publication->publish(AccountId::make('admin'), new \DateTimeImmutable('2026-12-02'));
-        self::assertSame(PublicationStatus::Published, $publication->status());
+        $publication->recordPublication(AccountId::make('admin'), new \DateTimeImmutable('2026-12-02'));
+        $publication->setStatus(PublicationStatus::Published);
         self::assertSame('admin', $publication->publishedBy()?->value());
         self::assertEquals(new \DateTimeImmutable('2026-12-02'), $publication->publishedAt());
+        self::assertTrue($publication->isOnline(new \DateTimeImmutable('2026-12-02')));
 
+        $publication->setStatus(PublicationStatus::Unpublished);
+        self::assertFalse($publication->isOnline(new \DateTimeImmutable('2026-12-03')));
+        $publication->recordPublication(AccountId::make('admin'), new \DateTimeImmutable('2026-12-10'));
+        self::assertEquals(new \DateTimeImmutable('2026-12-02'), $publication->publishedAt(), 'Put back online, it keeps its first publication date.');
+    }
+
+    public function testAScheduledArticleGoesOnlineAtItsDate(): void
+    {
+        $publication = self::article();
+        $publication->recordSchedule(AccountId::make('admin'), new \DateTimeImmutable('2026-12-10 08:00'), new \DateTimeImmutable('2026-12-01'));
+        $publication->setStatus(PublicationStatus::Scheduled);
+
+        self::assertFalse($publication->isOnline(new \DateTimeImmutable('2026-12-09')));
+        self::assertTrue($publication->isOnline(new \DateTimeImmutable('2026-12-10 08:00')));
+
+        $publication->recordPublication(AccountId::make('admin'), new \DateTimeImmutable('2026-12-05'));
+        self::assertEquals(new \DateTimeImmutable('2026-12-05'), $publication->publishedAt(), 'Published before its date, it is online from now.');
+    }
+
+    public function testAScheduleCancelledForgetsItsDate(): void
+    {
+        $publication = self::article();
+        $publication->recordSchedule(AccountId::make('admin'), new \DateTimeImmutable('2026-12-10'), new \DateTimeImmutable('2026-12-01'));
+        $publication->recordUnschedule(new \DateTimeImmutable('2026-12-02'));
+
+        self::assertNull($publication->publishedAt());
+        self::assertNull($publication->publishedBy());
+    }
+
+    public function testAnArticleCannotBeScheduledInThePast(): void
+    {
         $this->expectException(InvalidPublicationException::class);
-        $publication->publish(AccountId::make('admin'), new \DateTimeImmutable());
+        self::article()->recordSchedule(AccountId::make('admin'), new \DateTimeImmutable('2026-11-30'), new \DateTimeImmutable('2026-12-01'));
+    }
+
+    public function testARevisionChangesTitleAddressAndText(): void
+    {
+        $publication = self::article();
+        $publication->revise(new Label('Nouveau titre'), new Slug('nouveau-titre'), new Text('Nouveau texte'), new \DateTimeImmutable('2026-12-03'));
+
+        self::assertSame(['Nouveau titre', 'nouveau-titre', 'Nouveau texte'], [$publication->title()->value(), $publication->slug()->value(), $publication->body()->value()]);
+        self::assertEquals(new \DateTimeImmutable('2026-12-03'), $publication->updatedAt());
     }
 
     public function testALanguageTheStructureDoesNotOfferIsRefused(): void

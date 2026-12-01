@@ -28,6 +28,6 @@ final readonly class ListStructurePublicationsProvider implements ProviderInterf
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        return array_map(PublicationOutput::fromReadModel(...), $this->useCase->execute(new ListStructurePublicationsRequest($this->currentUser->id(), $uriVariables['structureId'] ?? ''))->readModel->publications);
+        return array_map(PublicationOutput::fromManaged(...), $this->useCase->execute(new ListStructurePublicationsRequest($this->currentUser->id(), $uriVariables['structureId'] ?? ''))->readModel->publications);
     }
 }

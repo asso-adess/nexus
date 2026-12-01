@@ -24,5 +24,6 @@
         <field name="publishedBy" type="account_id" nullable="true"/>
         <field name="publishedAt" type="datetime_immutable" nullable="true"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="updatedAt" type="datetime_immutable"/>
     </entity>
 </doctrine-mapping>

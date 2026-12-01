@@ -9,6 +9,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\Publication\SiteNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ReadModel\Publication\Sitemap;
 use App\Domain\ReadModel\Publication\SitemapEntry;
@@ -23,6 +24,7 @@ final readonly class GetSitemapUseCase implements UseCaseInterface
     public function __construct(
         private PublicSites $sites,
         private PublicationRepositoryInterface $publications,
+        private ClockInterface $clock,
     ) {}
 
     /**
@@ -39,7 +41,7 @@ final readonly class GetSitemapUseCase implements UseCaseInterface
             $structure->languages()->codes(),
             array_map(
                 static fn (Publication $publication): SitemapEntry => new SitemapEntry($publication->language()->value(), $publication->slug()->value(), $publication->publishedAt() ?? $publication->createdAt()),
-                $this->publications->publishedOfStructure($structure->id()),
+                $this->publications->publishedOfStructure($structure->id(), $this->clock->now()),
             ),
         ));
     }

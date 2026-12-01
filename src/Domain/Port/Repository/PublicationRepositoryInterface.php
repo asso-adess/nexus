@@ -33,11 +33,12 @@ interface PublicationRepositoryInterface
     public function ofStructure(StructureId $structureId): array;
 
     /**
-     * Published items of a structure in a language, the most recently published first.
+     * Articles of a structure online in a language at this date (published, or scheduled and due),
+     * the most recently published first.
      *
      * @return list<Publication>
      */
-    public function published(StructureId $structureId, LanguageCode $language, ?PublicationFilter $filter = null, int $limit = 50): array;
+    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50): array;
 
     /**
      * Other published articles of the same site sharing the category or a tag of this one, the most
@@ -45,7 +46,7 @@ interface PublicationRepositoryInterface
      *
      * @return list<Publication>
      */
-    public function related(Publication $publication, int $limit = 3): array;
+    public function related(Publication $publication, \DateTimeImmutable $now, int $limit = 3): array;
 
     /**
      * Whether another publication of the site (structure and language) already uses this slug.
@@ -53,16 +54,23 @@ interface PublicationRepositoryInterface
     public function slugTaken(StructureId $structureId, LanguageCode $language, Slug $slug, ?PublicationId $except = null): bool;
 
     /**
-     * The published article of a site with this slug.
+     * The article of a site online at this date with this slug.
      *
      * @throws PublicationNotFoundException
      */
-    public function getPublishedBySlug(StructureId $structureId, LanguageCode $language, Slug $slug): Publication;
+    public function getPublishedBySlug(StructureId $structureId, LanguageCode $language, Slug $slug, \DateTimeImmutable $now): Publication;
 
     /**
-     * Published items of a structure in all its languages, the most recently published first.
+     * Articles of a structure online at this date in all its languages, the most recently published first.
      *
      * @return list<Publication>
      */
-    public function publishedOfStructure(StructureId $structureId): array;
+    public function publishedOfStructure(StructureId $structureId, \DateTimeImmutable $now): array;
+
+    /**
+     * Scheduled articles whose date is reached, to be marked published.
+     *
+     * @return list<Publication>
+     */
+    public function dueScheduled(\DateTimeImmutable $now): array;
 }

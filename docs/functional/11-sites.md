@@ -22,3 +22,13 @@
   par tag (`.../tags/{tag}`) ou par auteur (`.../auteurs/{id}`) ; en JSON :
   `?category=`, `?tag=`, `?author=`. Une page d'article propose jusqu'à 3 **articles liés** (même
   catégorie ou tag commun).
+- **Workflow éditorial** (workflow `publication`) : brouillon → en relecture (`submit`, par un
+  coordinateur) → publié (`publish`) ou programmé (`schedule` avec `publishAt`, une date future) ;
+  un administrateur peut aussi renvoyer en brouillon (`request_changes`), annuler la programmation
+  (`unschedule`) ou dépublier (`unpublish`) puis republier (la date de première publication est
+  conservée). API : `POST /api/v1/publications/{id}/transitions`. Un article programmé est visible
+  dès sa date ; la tâche `app:publications:publish-due` (toutes les 15 min) le passe à « publié ».
+- **Historique des versions** : chaque rédaction, modification (`PUT /api/v1/publications/{id}`,
+  page `/fr/structures/{id}/publications/{publication}`) ou restauration
+  (`POST .../revisions/{n}/restore`) crée une version numérotée ; l'adresse ne change que si on en
+  donne une nouvelle.
