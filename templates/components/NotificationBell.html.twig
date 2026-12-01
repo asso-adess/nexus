@@ -1,0 +1,2 @@
+{% set unread = this.unread %}
+<a {{ attributes }} href="{{ path('notifications') }}" aria-label="{{ 'notification.title'|trans }}">🔔{% if unread > 0 %} <span class="badge">{{ unread }}</span>{% endif %}</a>

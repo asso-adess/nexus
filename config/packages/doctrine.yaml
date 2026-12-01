@@ -36,6 +36,7 @@ doctrine:
             activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
             attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
             verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
+            notification_id: App\Infrastructure\Persistence\Doctrine\Type\NotificationIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
