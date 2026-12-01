@@ -8,8 +8,6 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Steps driving the Symfony UX pages through the kernel browser, in French (ADR 0018, ADR 0019).
@@ -23,26 +21,23 @@ final class WebContext implements Context
     private array $fields = [];
 
     public function __construct(
-        #[Autowire(service: 'test.client')]
-        private readonly KernelBrowser $client,
+        private readonly Browser $browser,
         private readonly ApiContext $api,
-    ) {
-        $this->client->followRedirects();
-    }
+    ) {}
 
     #[Given('je suis sur la page :uri')]
     #[When('je visite la page :uri')]
     public function visit(string $uri): void
     {
         $this->fields = [];
-        $this->client->request('GET', $this->api->interpolate($uri));
+        $this->browser->client()->request('GET', $this->api->interpolate($uri));
     }
 
     #[When('je clique sur le lien :text')]
     public function clickLink(string $text): void
     {
         $this->fields = [];
-        $this->client->clickLink($text);
+        $this->browser->client()->clickLink($text);
     }
 
     #[When('je remplis :field avec :value')]
@@ -60,13 +55,13 @@ final class WebContext implements Context
     #[When('je soumets le formulaire avec le bouton :button')]
     public function submit(string $button): void
     {
-        $form = $this->client->getCrawler()->selectButton($button)->form();
+        $form = $this->browser->client()->getCrawler()->selectButton($button)->form();
         foreach ($this->fields as $field => $value) {
             $name = $this->fieldName($field);
             $form[$name]->setValue($value); // @phpstan-ignore method.nonObject
         }
         $this->fields = [];
-        $this->client->submit($form);
+        $this->browser->client()->submit($form);
     }
 
     #[Then('je vois :text')]
@@ -74,7 +69,7 @@ final class WebContext implements Context
     {
         $text = $this->api->interpolate($text);
         if (!str_contains($this->pageText(), $text)) {
-            throw new \RuntimeException(\sprintf('"%s" not found in the page (%d): %s', $text, $this->client->getResponse()->getStatusCode(), mb_substr($this->pageText(), 0, 1500)));
+            throw new \RuntimeException(\sprintf('"%s" not found in the page (%d): %s', $text, $this->browser->client()->getResponse()->getStatusCode(), mb_substr($this->pageText(), 0, 1500)));
         }
     }
 
@@ -90,21 +85,21 @@ final class WebContext implements Context
     #[Then('la page répond avec le code :status')]
     public function assertStatus(int $status): void
     {
-        Expect::same($status, $this->client->getResponse()->getStatusCode());
+        Expect::same($status, $this->browser->client()->getResponse()->getStatusCode());
     }
 
     #[Then('le titre de la page contient :text')]
     public function assertTitle(string $text): void
     {
-        Expect::true(str_contains($this->client->getCrawler()->filter('title')->text(), $text), 'Title does not contain '.$text);
+        Expect::true(str_contains($this->browser->client()->getCrawler()->filter('title')->text(), $text), 'Title does not contain '.$text);
     }
 
     private function pageText(): string
     {
-        $crawler = $this->client->getCrawler();
+        $crawler = $this->browser->client()->getCrawler();
 
         return 0 === $crawler->filter('body')->count()
-            ? (string) $this->client->getResponse()->getContent()
+            ? (string) $this->browser->client()->getResponse()->getContent()
             : preg_replace('/\s+/u', ' ', $crawler->filter('body')->text()) ?? '';
     }
 
@@ -113,7 +108,7 @@ final class WebContext implements Context
      */
     private function fieldName(string $field): string
     {
-        $crawler = $this->client->getCrawler();
+        $crawler = $this->browser->client()->getCrawler();
         foreach ($crawler->filter('label') as $label) {
             if (trim($label->textContent) === $field && $label instanceof \DOMElement && '' !== $label->getAttribute('for')) {
                 $input = $crawler->filter('#'.$label->getAttribute('for'));

@@ -31,7 +31,8 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Structure\List
         ),
         new Post(
             uriTemplate: '/structures',
-            openapi: new Operation(tags: self::TAGS, summary: 'Register ADESS International or a national association'),
+            openapi: new Operation(tags: self::TAGS, summary: 'Register ADESS International or a national association (platform administrators)'),
+            security: "is_granted('ROLE_PLATFORM_ADMIN')",
             input: CreateStructureInput::class,
             output: StructureOutput::class,
             processor: CreateStructureProcessor::class,

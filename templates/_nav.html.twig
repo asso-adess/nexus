@@ -1,2 +1,11 @@
 <a href="{{ path('home') }}">{{ 'nav.home'|trans }}</a>
 <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a>
+{% block member_nav %}{% endblock %}
+<span class="spacer"></span>
+{% if app.user %}
+    <span class="badge">{{ app.user.displayName }}</span>
+    <a href="{{ path('logout') }}">{{ 'nav.logout'|trans }}</a>
+{% else %}
+    <a href="{{ path('login') }}">{{ 'nav.login'|trans }}</a>
+    <a href="{{ path('register') }}">{{ 'nav.register'|trans }}</a>
+{% endif %}

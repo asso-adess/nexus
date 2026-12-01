@@ -16,6 +16,9 @@ doctrine:
             country_code: App\Infrastructure\Persistence\Doctrine\Type\CountryCodeType
             language_code: App\Infrastructure\Persistence\Doctrine\Type\LanguageCodeType
             language_list: App\Infrastructure\Persistence\Doctrine\Type\LanguageListType
+            # Account
+            account_id: App\Infrastructure\Persistence\Doctrine\Type\AccountIdType
+            password_hash: App\Infrastructure\Persistence\Doctrine\Type\PasswordHashType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

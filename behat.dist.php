@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Kernel;
 use App\Tests\Behat\Context\ApiContext;
+use App\Tests\Behat\Context\AuthContext;
 use App\Tests\Behat\Context\DatabaseContext;
 use App\Tests\Behat\Context\OrganisationContext;
 use App\Tests\Behat\Context\WebContext;
@@ -29,6 +30,6 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('features')
-                    ->withContexts(DatabaseContext::class, ApiContext::class, WebContext::class, OrganisationContext::class),
+                    ->withContexts(DatabaseContext::class, ApiContext::class, WebContext::class, AuthContext::class, OrganisationContext::class),
             ),
     );
