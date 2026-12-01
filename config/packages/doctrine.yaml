@@ -24,6 +24,8 @@ doctrine:
             skill_id: App\Infrastructure\Persistence\Doctrine\Type\SkillIdType
             member_skill_id: App\Infrastructure\Persistence\Doctrine\Type\MemberSkillIdType
             slug: App\Infrastructure\Persistence\Doctrine\Type\SlugType
+            membership_application_id: App\Infrastructure\Persistence\Doctrine\Type\MembershipApplicationIdType
+            text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

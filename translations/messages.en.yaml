@@ -139,3 +139,17 @@ skill:
     statuses:
         declared: Declared
         verified: Verified
+membership:
+    apply: Join
+    apply_to: Join %name%
+    motivation: Your motivation
+    submit: Send my application
+    applied: Your membership application has been sent.
+    applications: Membership applications
+    none: No pending application.
+    action:
+        accept: Accept
+        reject: Reject
+    decided:
+        accept: The application has been accepted; the applicant is now a member.
+        reject: The application has been rejected.

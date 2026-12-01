@@ -13,6 +13,9 @@
                 <twig:Card title="{{ structure.name }}">
                     <p><span class="badge">{{ ('structure.type.' ~ structure.type)|trans }}</span> {{ structure.code }}{% if structure.country %} · {{ structure.country|country_name(app.request.locale) }}{% endif %}</p>
                     <p>{{ 'structure.languages'|trans }} : {{ structure.languages|map(l => l|language_name(app.request.locale))|join(', ') }}</p>
+                    {% if is_granted('ROLE_USER') and structure.type == 'national' %}
+                        <p><a class="button" href="{{ path('structure_apply', {id: structure.id}) }}">{{ 'membership.apply'|trans }}</a></p>
+                    {% endif %}
                 </twig:Card>
             {% endfor %}
         </div>
