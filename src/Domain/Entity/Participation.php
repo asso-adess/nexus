@@ -16,6 +16,7 @@ final class Participation
 {
     private ?AccountId $assignedBy = null;
     private ?\DateTimeImmutable $assignedAt = null;
+    private ?\DateTimeImmutable $remindedAt = null;
 
     private function __construct(
         private ParticipationId $id,
@@ -49,6 +50,19 @@ final class Participation
         $this->status = ParticipationStatus::Assigned;
         $this->assignedBy = $coordinator;
         $this->assignedAt = $now;
+    }
+
+    /**
+     * Records that the volunteer was reminded of the due date; returns false when already done.
+     */
+    public function remind(\DateTimeImmutable $now): bool
+    {
+        if (!$this->isAssigned() || null !== $this->remindedAt) {
+            return false;
+        }
+        $this->remindedAt = $now;
+
+        return true;
     }
 
     public function isAssigned(): bool

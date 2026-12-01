@@ -255,3 +255,25 @@ notification:
         mission_assigned: "Vous avez été affecté à la mission « %subject% »."
         contribution_validated: "Votre contribution à la mission « %subject% » a été validée."
         mission_due_soon: "La mission « %subject% » arrive à échéance."
+preference:
+    title: Mes préférences
+    help: Les heures de silence sont exprimées en heures UTC (de 0 à 23) ; laissez-les vides pour ne pas en avoir.
+    digest: Récapitulatif par e-mail
+    quiet_from: Silence à partir de (heure)
+    quiet_until: Silence jusqu'à (heure)
+    availability: Ma disponibilité
+    submit: Enregistrer
+    saved: Vos préférences ont été enregistrées.
+    frequency:
+        never: Jamais
+        daily: Quotidien
+        weekly: Hebdomadaire
+    availabilities:
+        available: Disponible
+        limited: Disponibilité limitée
+        unavailable: Indisponible
+digest:
+    subject: "ADESS : %count% notification(s) non lue(s)"
+    greeting: Bonjour %name%,
+    intro: "Voici ce qui s'est passé depuis votre dernier récapitulatif :"
+    open: Voir mes notifications

@@ -255,3 +255,25 @@ notification:
         mission_assigned: "You have been assigned to the mission “%subject%”."
         contribution_validated: "Your contribution to the mission “%subject%” has been validated."
         mission_due_soon: "The mission “%subject%” is due soon."
+preference:
+    title: My preferences
+    help: Quiet hours are UTC hours (0 to 23); leave them empty to have none.
+    digest: Email digest
+    quiet_from: Quiet from (hour)
+    quiet_until: Quiet until (hour)
+    availability: My availability
+    submit: Save
+    saved: Your preferences have been saved.
+    frequency:
+        never: Never
+        daily: Daily
+        weekly: Weekly
+    availabilities:
+        available: Available
+        limited: Limited availability
+        unavailable: Unavailable
+digest:
+    subject: "ADESS: %count% unread notification(s)"
+    greeting: Hello %name%,
+    intro: "Here is what happened since your last digest:"
+    open: See my notifications

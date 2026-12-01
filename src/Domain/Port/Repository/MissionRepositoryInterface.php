@@ -11,6 +11,7 @@ use App\Domain\Exception\Mission\MissionNotFoundException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Mission\MissionId;
 use App\Domain\ValueObject\Project\ProjectId;
+use App\Domain\ValueObject\Shared\Day;
 
 interface MissionRepositoryInterface
 {
@@ -25,6 +26,13 @@ interface MissionRepositoryInterface
      * @return list<Mission>
      */
     public function ofProject(ProjectId $projectId): array;
+
+    /**
+     * Missions due between two days, both included.
+     *
+     * @return list<Mission>
+     */
+    public function dueBetween(Day $from, Day $to): array;
 
     /**
      * @throws AlreadyParticipatingException
