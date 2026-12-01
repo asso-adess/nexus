@@ -112,3 +112,19 @@ habilitation:
         member: Member
         coordinator: Coordinator
         admin: Administrator
+skill:
+    mine: My skills
+    skill: Skill
+    level: Level
+    status: Status
+    none: No skill declared.
+    declare: Declare a skill
+    declare_submit: Declare
+    declared: The skill has been declared; a coordinator will verify it.
+    levels:
+        beginner: Beginner
+        intermediate: Experienced
+        expert: Expert
+    statuses:
+        declared: Declared
+        verified: Verified

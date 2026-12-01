@@ -112,3 +112,19 @@ habilitation:
         member: Membre
         coordinator: Coordinateur
         admin: Administrateur
+skill:
+    mine: Mes compétences
+    skill: Compétence
+    level: Niveau
+    status: Statut
+    none: Aucune compétence déclarée.
+    declare: Déclarer une compétence
+    declare_submit: Déclarer
+    declared: La compétence a été déclarée ; un coordinateur la vérifiera.
+    levels:
+        beginner: Débutant
+        intermediate: Confirmé
+        expert: Expert
+    statuses:
+        declared: Déclarée
+        verified: Vérifiée

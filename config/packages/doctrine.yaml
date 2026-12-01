@@ -21,6 +21,9 @@ doctrine:
             password_hash: App\Infrastructure\Persistence\Doctrine\Type\PasswordHashType
             # Habilitation
             habilitation_id: App\Infrastructure\Persistence\Doctrine\Type\HabilitationIdType
+            skill_id: App\Infrastructure\Persistence\Doctrine\Type\SkillIdType
+            member_skill_id: App\Infrastructure\Persistence\Doctrine\Type\MemberSkillIdType
+            slug: App\Infrastructure\Persistence\Doctrine\Type\SlugType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
