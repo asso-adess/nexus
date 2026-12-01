@@ -24,6 +24,7 @@ utilisent un domaine fictif (`Order`, `Customer`).
 | [0016](0016-quality-gate.md)                                  | Gate qualité : PHPStan max, Deptrac, PHPUnit, tests d'architecture          | CI, pre-commit                                              |
 | [0017](0017-issue-driven-delivery-workflow.md)                | Issue → branche → commits conventionnels → pull request                     | Templates GitHub                                            |
 | [0018](0018-behat-acceptance-scenarios-in-french.md)          | Scénarios d'acceptation Behat en français, exécutés contre le noyau          | `make behat`                                                |
+| [0019](0019-web-presentation-with-symfony-ux.md)             | Couche Web Symfony UX (contrôleurs invocables, Live Components), pages fr/en | `tests/Web`, `make behat`                                   |
 
 ## Origine
 
