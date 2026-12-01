@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.dashboard.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'admin.dashboard.title'|trans }}</h1>
+    <div class="stats">
+        <a class="stat" href="{{ path('admin_accounts', {statut: 'pending'}) }}"><strong>{{ dashboard.pendingAccounts }}</strong> {{ 'admin.dashboard.pending'|trans }}</a>
+        <div class="stat"><strong>{{ dashboard.activeAccounts }}</strong> {{ 'admin.dashboard.active'|trans }}</div>
+        <div class="stat"><strong>{{ dashboard.suspendedAccounts }}</strong> {{ 'admin.dashboard.suspended'|trans }}</div>
+        <a class="stat" href="{{ path('structure_list') }}"><strong>{{ dashboard.nationalAssociations }}</strong> {{ 'admin.dashboard.national'|trans }}</a>
+        <div class="stat"><strong>{{ dashboard.skills }}</strong> {{ 'admin.dashboard.skills'|trans }}</div>
+    </div>
+
+    <h2>{{ 'admin.accounts.title'|trans }}</h2>
+    <twig:AccountSearch />
+{% endblock %}

@@ -61,3 +61,4 @@ button.danger { background: var(--c-error); }
 .inline { display: inline; }
 ul.form-errors { color: var(--c-error); }
 .spacer { flex: 1; }
+.filters { display: flex; gap: var(--space); flex-wrap: wrap; } .muted { color: var(--c-muted); } .loading { opacity: .5; } a.stat { text-decoration: none; color: inherit; }

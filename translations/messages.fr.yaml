@@ -80,6 +80,17 @@ account:
         submit: Se connecter
         no_account: Pas encore de compte ?
 admin:
+    dashboard:
+        title: Back-office
+        pending: comptes à valider
+        active: comptes actifs
+        suspended: comptes suspendus
+        national: associations nationales
+        skills: compétences au référentiel
+        search: Rechercher un compte
+        search_placeholder: Nom ou adresse e-mail
+        all: Tous
+        results: "%count% compte(s)"
     accounts:
         title: Comptes
         empty: Aucun compte dans cet état.
