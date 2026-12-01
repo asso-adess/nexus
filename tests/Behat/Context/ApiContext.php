@@ -9,8 +9,6 @@ use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Generic JSON API steps, in French (ADR 0018).
@@ -22,12 +20,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class ApiContext implements Context
 {
     public function __construct(
-        #[Autowire(service: 'test.client')]
-        private KernelBrowser $client,
+        private Browser $browser,
         private SharedStorage $storage,
-    ) {
-        $this->client->disableReboot();
-    }
+    ) {}
 
     public function interpolate(string $text): string
     {
@@ -59,13 +54,13 @@ final readonly class ApiContext implements Context
             $server['CONTENT_TYPE'] = 'PATCH' === strtoupper($method) ? 'application/merge-patch+json' : 'application/json';
         }
 
-        $this->client->request(strtoupper($method), $this->interpolate($uri), server: $server, content: $body);
+        $this->browser->client()->request(strtoupper($method), $this->interpolate($uri), server: $server, content: $body);
     }
 
     #[Then('le code de réponse est :status')]
     public function assertStatus(int $status): void
     {
-        $response = $this->client->getResponse();
+        $response = $this->browser->client()->getResponse();
         Expect::same($status, $response->getStatusCode(), (string) $response->getContent());
     }
 
@@ -116,7 +111,7 @@ final readonly class ApiContext implements Context
      */
     public function json(): array
     {
-        $content = (string) $this->client->getResponse()->getContent();
+        $content = (string) $this->browser->client()->getResponse()->getContent();
         $data = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
         Expect::true(\is_array($data), 'The response is not a JSON object: '.$content);
         \assert(\is_array($data));

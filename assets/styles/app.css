@@ -60,3 +60,4 @@ button.danger { background: var(--c-error); }
 .stat strong { display: block; font-size: 1.8rem; }
 .inline { display: inline; }
 ul.form-errors { color: var(--c-error); }
+.spacer { flex: 1; }

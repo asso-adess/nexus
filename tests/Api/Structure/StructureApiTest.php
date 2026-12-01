@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Api\Structure;
 
 use ApiPlatform\Test\ApiTestCase;
+use App\Tests\Api\AuthenticationTrait;
 use App\Tests\Api\DatabaseResetTrait;
 
 final class StructureApiTest extends ApiTestCase
 {
+    use AuthenticationTrait;
     use DatabaseResetTrait;
 
     protected static ?bool $alwaysBootKernel = true;
@@ -16,6 +18,7 @@ final class StructureApiTest extends ApiTestCase
     public function testItRegistersTheNetwork(): void
     {
         $client = static::createClient();
+        self::signedInAs($client, 'admin@adess.test', platformAdmin: true);
         $international = $this->post($client, ['code' => 'ADESS-INT', 'name' => 'ADESS International', 'type' => 'international', 'languages' => ['en', 'fr']]);
         self::assertResponseStatusCodeSame(201);
 
@@ -35,6 +38,7 @@ final class StructureApiTest extends ApiTestCase
     public function testADuplicateCodeIsAConflict(): void
     {
         $client = static::createClient();
+        self::signedInAs($client, 'admin@adess.test', platformAdmin: true);
         $this->post($client, ['code' => 'ADESS-INT', 'name' => 'ADESS International', 'type' => 'international', 'languages' => ['en']]);
         $this->post($client, ['code' => 'ADESS-INT', 'name' => 'Duplicate', 'type' => 'international', 'languages' => ['en']]);
 
@@ -44,6 +48,7 @@ final class StructureApiTest extends ApiTestCase
     public function testInvalidDataIsRejected(): void
     {
         $client = static::createClient();
+        self::signedInAs($client, 'admin@adess.test', platformAdmin: true);
         $this->post($client, ['code' => 'ADESS-FR', 'name' => 'ADESS France', 'type' => 'national', 'languages' => ['fr'], 'country' => 'FR']);
         self::assertResponseStatusCodeSame(422);
 
@@ -58,6 +63,17 @@ final class StructureApiTest extends ApiTestCase
 
         static::createClient()->request('GET', '/api/v1/structures/not-a-uuid', ['headers' => ['Accept' => 'application/json']]);
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testOnlyAPlatformAdministratorRegistersAStructure(): void
+    {
+        $client = static::createClient();
+        $this->post($client, ['code' => 'ADESS-INT', 'name' => 'ADESS International', 'type' => 'international', 'languages' => ['en']]);
+        self::assertResponseStatusCodeSame(401);
+
+        self::signedInAs($client, 'member@adess.test');
+        $this->post($client, ['code' => 'ADESS-INT', 'name' => 'ADESS International', 'type' => 'international', 'languages' => ['en']]);
+        self::assertResponseStatusCodeSame(403);
     }
 
     /**

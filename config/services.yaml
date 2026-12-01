@@ -32,10 +32,12 @@ services:
     App\Domain\Port\Event\DomainEventPublisherInterface: '@App\Infrastructure\Event\Symfony\SymfonyDomainEventPublisher'
     App\Domain\Port\Identity\IdGeneratorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidGenerator'
     App\Domain\Port\Identity\IdValidatorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidValidator'
+    App\Domain\Port\Security\PasswordHasherInterface: '@App\Infrastructure\Security\Symfony\SymfonyPasswordHasher'
     App\Domain\Port\Persistence\TransactionInterface: '@App\Infrastructure\Persistence\Doctrine\DoctrineTransaction'
     App\Domain\Port\Workflow\WorkflowEngineInterface: '@App\Infrastructure\Workflow\Symfony\SymfonyWorkflowEngine'
 
     # —— Repositories (Doctrine, ADR 0015) ——
+    App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
     App\Domain\Port\Repository\StructureRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStructureRepository'
 
     # —— Use cases needing scalar configuration ——
@@ -53,6 +55,11 @@ when@test:
         # Behat contexts are services of the test container (features/, behat.dist.php, ADR 0018).
         App\Tests\Behat\:
             resource: '../tests/Behat/*'
+
+        # Test data builders shared by API tests and Behat scenarios.
+        App\Tests\Support\:
+            resource: '../tests/Support/*'
+            public: true
 
         # No Monolog bundle is installed: the framework's fallback logger writes
         # every record to stderr, including the expected exceptions of negative

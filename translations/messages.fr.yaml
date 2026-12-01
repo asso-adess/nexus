@@ -2,6 +2,9 @@ app:
     name: Écosystème ADESS
     footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
 nav:
+    login: Connexion
+    logout: Déconnexion
+    register: Inscription
     network: Le réseau
     label: Navigation principale
     languages: Langues
@@ -55,3 +58,17 @@ structure:
         international: Internationale
         national: Association nationale
     languages: Langues
+account:
+    email: Adresse e-mail
+    display_name: Nom affiché
+    password: Mot de passe
+    password_help: 12 caractères au minimum.
+    registered: Votre compte est créé. Il sera actif après validation par un administrateur.
+    register:
+        title: Créer un compte
+        lead: Votre compte sera vérifié par un administrateur avant votre première connexion.
+        submit: Créer mon compte
+    login:
+        title: Connexion
+        submit: Se connecter
+        no_account: Pas encore de compte ?
