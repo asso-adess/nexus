@@ -34,6 +34,8 @@ doctrine:
             contribution_id: App\Infrastructure\Persistence\Doctrine\Type\ContributionIdType
             duration: App\Infrastructure\Persistence\Doctrine\Type\DurationType
             activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
+            attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
+            verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

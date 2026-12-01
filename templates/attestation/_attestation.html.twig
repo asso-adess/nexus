@@ -1,0 +1,8 @@
+<twig:Card title="{{ 'attestation.certifies'|trans({'%structure%': attestation.structureName}) }}">
+    <p><strong>{{ attestation.holderName }}</strong></p>
+    <p>{{ 'attestation.time'|trans({'%hours%': (attestation.validatedMinutes / 60)|round(1)}) }}</p>
+    {% if attestation.verifiedSkills is not empty %}
+        <p>{{ 'attestation.skills'|trans }} : {% for code in attestation.verifiedSkills %}<span class="badge">{{ code }}</span> {% endfor %}</p>
+    {% endif %}
+    <p class="muted">{{ 'attestation.issued_on'|trans({'%date%': attestation.issuedAt|date('d/m/Y')}) }} · {{ 'attestation.code'|trans }} <code>{{ attestation.code }}</code></p>
+</twig:Card>

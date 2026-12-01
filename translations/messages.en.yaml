@@ -224,3 +224,21 @@ activity:
     sources:
         validated_contribution: Validated contribution
         personal: Personal note
+attestation:
+    title: Attestations
+    mine: My attestations
+    none: No attestation.
+    certifies: "%structure% certifies the volunteering of"
+    time: "%hours% h of validated volunteering"
+    skills: Verified skills
+    issued_on: Issued on %date%
+    code: Verification code
+    verify: Verify an attestation
+    verify_submit: Verify
+    authentic: This attestation is authentic.
+    unknown: No attestation matches this code.
+    issue: Issue an attestation
+    member: Member
+    issue_submit: Issue the attestation
+    issued: The attestation has been issued.
+    issued_list: Issued attestations
