@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'member.space.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'member.space.title'|trans }}</h1>
+    <h2>{{ 'member.space.structures'|trans }}</h2>
+    {% if habilitations is empty %}
+        <p>{{ 'member.space.no_structure'|trans }} <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a></p>
+    {% else %}
+        <div class="grid">
+            {% for habilitation in habilitations %}
+                <twig:Card title="{{ habilitation.structureName }}">
+                    <p><span class="badge">{{ ('habilitation.roles.' ~ habilitation.role)|trans }}</span></p>
+                    {% if habilitation.role != 'member' %}
+                        <p><a href="{{ path('structure_members', {id: habilitation.structureId}) }}">{{ 'habilitation.members'|trans }}</a></p>
+                    {% endif %}
+                </twig:Card>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

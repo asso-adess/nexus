@@ -1,5 +1,6 @@
 <a href="{{ path('home') }}">{{ 'nav.home'|trans }}</a>
 <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a>
+{% if is_granted('ROLE_USER') %}<a href="{{ path('my_space') }}">{{ 'nav.my_space'|trans }}</a>{% endif %}
 {% if is_granted('ROLE_PLATFORM_ADMIN') %}<a href="{{ path('admin_accounts') }}">{{ 'nav.admin'|trans }}</a>{% endif %}
 <span class="spacer"></span>
 {% if app.user %}
