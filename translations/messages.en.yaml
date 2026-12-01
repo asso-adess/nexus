@@ -2,6 +2,7 @@ app:
     name: ADESS ecosystem
     footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
 nav:
+    admin: Administration
     login: Sign in
     logout: Sign out
     register: Register
@@ -59,6 +60,11 @@ structure:
         national: National association
     languages: Languages
 account:
+    status:
+        pending: Pending
+        active: Active
+        rejected: Rejected
+        suspended: Suspended
     email: Email address
     display_name: Display name
     password: Password
@@ -72,3 +78,19 @@ account:
         title: Sign in
         submit: Sign in
         no_account: No account yet?
+admin:
+    accounts:
+        title: Accounts
+        empty: No account in this state.
+        status: Status
+        created: Registered
+        action:
+            validate: Validate
+            reject: Reject
+            suspend: Suspend
+            reinstate: Reinstate
+        reviewed:
+            validate: The account has been validated.
+            reject: The account has been rejected.
+            suspend: The account has been suspended.
+            reinstate: The account has been reinstated.

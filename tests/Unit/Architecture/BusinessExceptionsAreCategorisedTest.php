@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Architecture;
 
 use App\Domain\Exception\AlreadyExistException;
 use App\Domain\Exception\DomainException;
+use App\Domain\Exception\ForbiddenException;
 use App\Domain\Exception\InvalidDataException;
 use App\Domain\Exception\NotFoundException;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,7 @@ final class BusinessExceptionsAreCategorisedTest extends TestCase
         NotFoundException::class,
         AlreadyExistException::class,
         InvalidDataException::class,
+        ForbiddenException::class,
     ];
 
     public function testEveryConcreteBusinessExceptionExtendsAMappedCategory(): void
