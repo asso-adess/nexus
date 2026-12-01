@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\MemberSkill" table="member_skills">
+        <unique-constraints>
+            <unique-constraint name="uniq_member_skills_account_skill" columns="account_id,skill_id"/>
+        </unique-constraints>
+        <indexes>
+            <index name="idx_member_skills_skill" columns="skill_id,status"/>
+        </indexes>
+        <id name="id" type="member_skill_id" column="id"/>
+        <field name="accountId" type="account_id"/>
+        <field name="skillId" type="skill_id"/>
+        <field name="level" type="string" length="20" enum-type="App\Domain\ValueObject\Skill\SkillLevel"/>
+        <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Skill\SkillStatus"/>
+        <field name="verifiedBy" type="account_id" nullable="true"/>
+        <field name="verifiedAt" type="datetime_immutable" nullable="true"/>
+        <field name="declaredAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

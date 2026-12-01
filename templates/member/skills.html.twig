@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'skill.mine'|trans }}{% endblock %}
+
+{% block body %}
+    {% set locale = app.request.locale %}
+    <h1>{{ 'skill.mine'|trans }}</h1>
+    <table>
+        <thead><tr><th>{{ 'skill.skill'|trans }}</th><th>{{ 'skill.level'|trans }}</th><th>{{ 'skill.status'|trans }}</th></tr></thead>
+        <tbody>
+        {% for skill in mine %}
+            <tr>
+                <td>{{ locale == 'en' ? skill.labelEn : skill.labelFr }}</td>
+                <td>{{ ('skill.levels.' ~ skill.level)|trans }}</td>
+                <td><span class="badge">{{ ('skill.statuses.' ~ skill.status)|trans }}</span></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">{{ 'skill.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'skill.declare'|trans }}</h2>
+    <form method="post">
+        <div class="field">
+            <label for="skill">{{ 'skill.skill'|trans }}</label>
+            <select id="skill" name="skill">
+                {% for skill in skills %}<option value="{{ skill.code }}">{{ locale == 'en' ? skill.labelEn : skill.labelFr }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="level">{{ 'skill.level'|trans }}</label>
+            <select id="level" name="level">
+                {% for level in ['beginner', 'intermediate', 'expert'] %}<option value="{{ level }}">{{ ('skill.levels.' ~ level)|trans }}</option>{% endfor %}
+            </select>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('declare-skill') }}">
+        <button type="submit">{{ 'skill.declare_submit'|trans }}</button>
+    </form>
+{% endblock %}

@@ -87,6 +87,23 @@ final readonly class AccessControl
     }
 
     /**
+     * Whether the actor coordinates a structure the member belongs to (or administers the platform).
+     */
+    public function supervises(Account $actor, AccountId $member): bool
+    {
+        if ($actor->isPlatformAdmin()) {
+            return true;
+        }
+        foreach ($this->habilitations->ofAccount($member) as $habilitation) {
+            if ($this->has($actor, $habilitation->structureId(), HabilitationRole::Coordinator)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Structures whose internal data the actor may read; null means all of them.
      *
      * @return list<StructureId>|null

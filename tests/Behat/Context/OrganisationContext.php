@@ -7,6 +7,7 @@ namespace App\Tests\Behat\Context;
 use App\Application\UseCase\Structure\CreateStructure\CreateStructureRequest;
 use App\Application\UseCase\Structure\CreateStructure\CreateStructureUseCase;
 use App\Tests\Support\HabilitationFactory;
+use App\Tests\Support\SkillFactory;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
@@ -20,6 +21,7 @@ final readonly class OrganisationContext implements Context
     public function __construct(
         private CreateStructureUseCase $createStructure,
         private HabilitationFactory $habilitations,
+        private SkillFactory $skills,
         private SharedStorage $storage,
     ) {}
 
@@ -51,6 +53,14 @@ final readonly class OrganisationContext implements Context
         foreach ($table->getColumnsHash() as $row) {
             $id = $this->habilitations->grant($row['email'], $this->storage->get(self::key($row['structure'])), $roles[$row['rôle']] ?? $row['rôle']);
             $this->storage->set('habilitation_'.AuthContext::key($row['email']).'_'.self::key($row['structure']), $id);
+        }
+    }
+
+    #[Given('le référentiel de compétences contient :')]
+    public function skillsExist(TableNode $table): void
+    {
+        foreach ($table->getColumnsHash() as $row) {
+            $this->skills->create($row['code'], $row['libellé'], $row['libellé anglais'] ?? null);
         }
     }
 

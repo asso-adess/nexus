@@ -39,6 +39,7 @@ services:
     # —— Repositories (Doctrine, ADR 0015) ——
     App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
     App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'
+    App\Domain\Port\Repository\SkillRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineSkillRepository'
     App\Domain\Port\Repository\StructureRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStructureRepository'
 
     # —— Use cases needing scalar configuration ——
