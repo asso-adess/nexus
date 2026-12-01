@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\UseCase\Publication\WritePublication;
+
+use App\Application\Service\Security\AccessControl;
+use App\Application\UseCase\UseCaseInterface;
+use App\Application\UseCase\UseCaseRequestInterface;
+use App\Domain\Entity\Publication;
+use App\Domain\Exception\InvalidValueException;
+use App\Domain\Exception\Publication\InvalidPublicationException;
+use App\Domain\Exception\Security\ActionNotAllowedException;
+use App\Domain\Exception\Structure\StructureNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
+use App\Domain\Port\Identity\IdGeneratorInterface;
+use App\Domain\Port\Identity\IdValidatorInterface;
+use App\Domain\Port\Repository\PublicationRepositoryInterface;
+use App\Domain\Port\Repository\StructureRepositoryInterface;
+use App\Domain\ReadModel\Publication\PublicationDetails;
+use App\Domain\ValueObject\Habilitation\HabilitationRole;
+use App\Domain\ValueObject\Publication\PublicationId;
+use App\Domain\ValueObject\Shared\Label;
+use App\Domain\ValueObject\Shared\LanguageCode;
+use App\Domain\ValueObject\Shared\Text;
+use App\Domain\ValueObject\Structure\StructureId;
+
+/**
+ * A coordinator writes a news item of the structure's public site, in one of its languages (draft).
+ *
+ * @implements UseCaseInterface<WritePublicationRequest, WritePublicationResponse>
+ */
+final readonly class WritePublicationUseCase implements UseCaseInterface
+{
+    public function __construct(
+        private AccessControl $accessControl,
+        private StructureRepositoryInterface $structures,
+        private PublicationRepositoryInterface $publications,
+        private IdGeneratorInterface $idGenerator,
+        private IdValidatorInterface $idValidator,
+        private ClockInterface $clock,
+    ) {}
+
+    /**
+     * @param WritePublicationRequest $request
+     *
+     * @throws ActionNotAllowedException
+     * @throws StructureNotFoundException
+     * @throws InvalidPublicationException
+     * @throws InvalidValueException
+     */
+    public function execute(UseCaseRequestInterface $request): WritePublicationResponse
+    {
+        $actor = $this->accessControl->actor($request->actorId);
+        try {
+            $structure = $this->structures->get(StructureId::make($request->structureId, $this->idValidator));
+        } catch (InvalidValueException) {
+            throw StructureNotFoundException::withId($request->structureId);
+        }
+        $this->accessControl->require($actor, $structure->id(), HabilitationRole::Coordinator);
+
+        $publication = Publication::write(
+            PublicationId::make($this->idGenerator->generate()),
+            $structure,
+            new LanguageCode($request->language),
+            new Label($request->title, 160),
+            new Text($request->body, 10000),
+            $actor->id(),
+            $this->clock->now(),
+        );
+        $this->publications->save($publication);
+
+        return new WritePublicationResponse(PublicationDetails::of($publication));
+    }
+}

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ site.structureName }}{% endblock %}
+
+{% block body %}
+    <article lang="{{ site.language }}">
+        <h1>{{ site.structureName }}</h1>
+        <p class="muted">
+            {% if site.country %}{{ site.country|country_name(site.language) }} · {% endif %}
+            {% for language in site.languages %}
+                {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
+            {% endfor %}
+        </p>
+        {% for publication in site.publications %}
+            <twig:Card title="{{ publication.title }}">
+                <p class="muted">{{ publication.publishedAt|date('d/m/Y') }}</p>
+                <p>{{ publication.body|nl2br }}</p>
+            </twig:Card>
+        {% else %}
+            <p>{{ 'publication.site_empty'|trans }}</p>
+        {% endfor %}
+    </article>
+{% endblock %}

@@ -1,0 +1,46 @@
+# language: fr
+@sites
+Fonctionnalité: Site public par structure et publications multilingues
+  Afin de m'informer
+  En tant que visiteur
+  Je veux consulter le site de l'association de mon pays dans ma langue
+
+  Contexte:
+    Étant donné le réseau suivant existe :
+      | code      | nom                 | type           | pays | langues |
+      | ADESS-INT | ADESS International | internationale |      | en,fr   |
+      | ADESS-BE  | ADESS Belgique      | nationale      | BE   | fr,nl   |
+    Et les comptes suivants existent :
+      | email            | nom          | statut | administrateur |
+      | chef@adess.test  | Chloé Coordo | actif  | non            |
+      | admin@adess.test | Ada Admin    | actif  | non            |
+    Et les habilitations suivantes existent :
+      | email            | structure | rôle           |
+      | chef@adess.test  | ADESS-BE  | coordinateur   |
+      | admin@adess.test | ADESS-BE  | administrateur |
+
+  Scénario: Une actualité rédigée en néerlandais est publiée par l'administratrice
+    Étant donné je suis connecté en tant que "chef@adess.test"
+    Quand je visite la page "/fr/structures/{structure_ADESS_BE}/publications"
+    Et je sélectionne "nl" dans "Langue"
+    Et je remplis "Titre" avec "Inzameling van kleding"
+    Et je remplis "Texte" avec "Zaterdag in Brussel."
+    Et je soumets le formulaire avec le bouton "Enregistrer le brouillon"
+    Alors je vois "La publication a été enregistrée en brouillon."
+    Et je ne vois pas "Publier « Inzameling van kleding »"
+    Étant donné je suis connecté en tant que "admin@adess.test"
+    Quand je visite la page "/fr/structures/{structure_ADESS_BE}/publications"
+    Et je soumets le formulaire avec le bouton "Publier « Inzameling van kleding »"
+    Alors je vois "La publication est en ligne."
+    Étant donné je ne suis pas connecté
+    Quand je visite la page "/fr/site/ADESS-BE/nl"
+    Alors je vois "Inzameling van kleding"
+    Et je vois "Zaterdag in Brussel."
+    Quand je visite la page "/fr/site/ADESS-BE/fr"
+    Alors je ne vois pas "Inzameling van kleding"
+    Et je vois "Aucune actualité pour le moment."
+
+  Scénario: Une langue non proposée par la structure n'a pas de site
+    Étant donné je ne suis pas connecté
+    Quand je visite la page "/fr/site/ADESS-BE/en"
+    Alors la page répond avec le code 404
