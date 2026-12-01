@@ -15,6 +15,7 @@
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Mission\ParticipationStatus"/>
         <field name="assignedBy" type="account_id" nullable="true"/>
         <field name="assignedAt" type="datetime_immutable" nullable="true"/>
+        <field name="remindedAt" type="datetime_immutable" nullable="true"/>
         <field name="createdAt" type="datetime_immutable"/>
     </entity>
 </doctrine-mapping>

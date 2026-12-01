@@ -27,6 +27,11 @@ final readonly class ApiContext implements Context
     public function interpolate(string $text): string
     {
         $variables = $this->storage->all();
+        $text = (string) preg_replace_callback(
+            '/\{J([+-]\d+)\}/',
+            static fn (array $match): string => new \DateTimeImmutable('today', new \DateTimeZone('UTC'))->modify($match[1].' days')->format('Y-m-d'),
+            $text,
+        );
 
         return (string) preg_replace_callback(
             '/\{([a-zA-Z0-9_]+)\}/',
