@@ -26,6 +26,8 @@ doctrine:
             slug: App\Infrastructure\Persistence\Doctrine\Type\SlugType
             membership_application_id: App\Infrastructure\Persistence\Doctrine\Type\MembershipApplicationIdType
             text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
+            project_id: App\Infrastructure\Persistence\Doctrine\Type\ProjectIdType
+            slug_list: App\Infrastructure\Persistence\Doctrine\Type\SlugListType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

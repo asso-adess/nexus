@@ -40,6 +40,7 @@ services:
     App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
     App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'
     App\Domain\Port\Repository\MembershipApplicationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMembershipApplicationRepository'
+    App\Domain\Port\Repository\ProjectRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineProjectRepository'
     App\Domain\Port\Repository\SkillRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineSkillRepository'
     App\Domain\Port\Repository\StructureRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStructureRepository'
 
