@@ -242,3 +242,16 @@ attestation:
     issue_submit: Issue the attestation
     issued: The attestation has been issued.
     issued_list: Issued attestations
+notification:
+    title: Notifications
+    unread: "%count% unread notification(s)"
+    read_all: Mark all as read
+    mark_read: Mark as read
+    none: No notification.
+    types:
+        account_validated: Your account has been validated. Welcome!
+        membership_accepted: Your membership of %subject% has been accepted.
+        membership_rejected: Your membership application to %subject% has been rejected.
+        mission_assigned: "You have been assigned to the mission “%subject%”."
+        contribution_validated: "Your contribution to the mission “%subject%” has been validated."
+        mission_due_soon: "The mission “%subject%” is due soon."

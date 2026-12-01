@@ -4,6 +4,7 @@
 {% if is_granted('ROLE_PLATFORM_ADMIN') %}<a href="{{ path('admin_dashboard') }}">{{ 'nav.admin'|trans }}</a>{% endif %}
 <span class="spacer"></span>
 {% if app.user %}
+    <twig:NotificationBell />
     <span class="badge">{{ app.user.displayName }}</span>
     <a href="{{ path('logout') }}">{{ 'nav.logout'|trans }}</a>
 {% else %}

@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'notification.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'notification.title'|trans }}</h1>
+    <p>{{ 'notification.unread'|trans({'%count%': inbox.unread}) }}</p>
+    {% if inbox.unread > 0 %}
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('notifications') }}">
+            <button type="submit">{{ 'notification.read_all'|trans }}</button>
+        </form>
+    {% endif %}
+    <ul class="notifications">
+        {% for notification in inbox.notifications %}
+            <li class="{{ notification.read ? 'muted' : '' }}">
+                {{ ('notification.types.' ~ notification.type)|trans({'%subject%': notification.subject}) }}
+                <small class="muted">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+                {% if not notification.read %}
+                    <form method="post" class="inline">
+                        <input type="hidden" name="notification" value="{{ notification.id }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('notifications') }}">
+                        <button type="submit">{{ 'notification.mark_read'|trans }}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% else %}
+            <li>{{ 'notification.none'|trans }}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
