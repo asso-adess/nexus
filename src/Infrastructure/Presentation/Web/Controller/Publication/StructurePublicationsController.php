@@ -45,7 +45,7 @@ final class StructurePublicationsController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body));
+                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription));
                 $this->addFlash('success', 'publication.written');
 
                 return $this->redirectToRoute('structure_publications', ['id' => $id]);

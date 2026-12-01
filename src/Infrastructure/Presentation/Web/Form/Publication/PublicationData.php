@@ -18,4 +18,13 @@ final class PublicationData
     #[Assert\NotBlank]
     #[Assert\Length(max: 10000)]
     public string $body = '';
+
+    #[Assert\Regex('/^[a-z0-9][a-z0-9-]{1,59}$/')]
+    public ?string $slug = null;
+
+    #[Assert\Length(max: 70)]
+    public ?string $metaTitle = null;
+
+    #[Assert\Length(max: 160)]
+    public ?string $metaDescription = null;
 }

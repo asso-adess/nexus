@@ -10,6 +10,7 @@ use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
+use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
@@ -25,11 +26,16 @@ final class Publication
 
     private ?\DateTimeImmutable $publishedAt = null;
 
+    private ?Label $metaTitle = null;
+
+    private ?Label $metaDescription = null;
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
         private LanguageCode $language,
         private Label $title,
+        private Slug $slug,
         private Text $body,
         private AccountId $authorId,
         private \DateTimeImmutable $createdAt,
@@ -38,13 +44,23 @@ final class Publication
     /**
      * @throws InvalidPublicationException when the structure does not publish in this language
      */
-    public static function write(PublicationId $id, Structure $structure, LanguageCode $language, Label $title, Text $body, AccountId $authorId, \DateTimeImmutable $now): self
+    public static function write(PublicationId $id, Structure $structure, LanguageCode $language, Label $title, Slug $slug, Text $body, AccountId $authorId, \DateTimeImmutable $now): self
     {
         if (!$structure->speaks($language)) {
             throw InvalidPublicationException::languageNotOffered();
         }
 
-        return new self($id, $structure->id(), $language, $title, $body, $authorId, $now);
+        return new self($id, $structure->id(), $language, $title, $slug, $body, $authorId, $now);
+    }
+
+    /**
+     * Title and description shown by search engines and social networks; the title and the start
+     * of the text are used when they are not given.
+     */
+    public function describeForSearchEngines(?Label $metaTitle, ?Label $metaDescription): void
+    {
+        $this->metaTitle = $metaTitle;
+        $this->metaDescription = $metaDescription;
     }
 
     /**
@@ -78,6 +94,21 @@ final class Publication
     public function title(): Label
     {
         return $this->title;
+    }
+
+    public function slug(): Slug
+    {
+        return $this->slug;
+    }
+
+    public function metaTitle(): ?Label
+    {
+        return $this->metaTitle;
+    }
+
+    public function metaDescription(): ?Label
+    {
+        return $this->metaDescription;
     }
 
     public function body(): Text

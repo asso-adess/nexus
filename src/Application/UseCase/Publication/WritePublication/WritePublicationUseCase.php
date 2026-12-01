@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Publication\WritePublication;
 
+use App\Application\Service\Publication\PublicationAccess;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Publication\InvalidPublicationException;
+use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Exception\Structure\StructureNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
@@ -34,6 +36,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
 {
     public function __construct(
         private AccessControl $accessControl,
+        private PublicationAccess $access,
         private StructureRepositoryInterface $structures,
         private PublicationRepositoryInterface $publications,
         private IdGeneratorInterface $idGenerator,
@@ -47,6 +50,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
      * @throws ActionNotAllowedException
      * @throws StructureNotFoundException
      * @throws InvalidPublicationException
+     * @throws PublicationSlugAlreadyUsedException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): WritePublicationResponse
@@ -59,14 +63,21 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
         }
         $this->accessControl->require($actor, $structure->id(), HabilitationRole::Coordinator);
 
+        $language = new LanguageCode($request->language);
+        $title = new Label($request->title, 160);
         $publication = Publication::write(
             PublicationId::make($this->idGenerator->generate()),
             $structure,
-            new LanguageCode($request->language),
-            new Label($request->title, 160),
+            $language,
+            $title,
+            $this->access->freeSlug($structure->id(), $language, $title, $request->slug),
             new Text($request->body, 10000),
             $actor->id(),
             $this->clock->now(),
+        );
+        $publication->describeForSearchEngines(
+            PublicationAccess::optionalLabel($request->metaTitle, 70),
+            PublicationAccess::optionalLabel($request->metaDescription, 160),
         );
         $this->publications->save($publication);
 

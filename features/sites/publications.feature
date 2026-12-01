@@ -44,3 +44,22 @@ Fonctionnalité: Site public par structure et publications multilingues
     Étant donné je ne suis pas connecté
     Quand je visite la page "/fr/site/ADESS-BE/en"
     Alors la page répond avec le code 404
+
+  Scénario: Un article publié a sa propre adresse, référencée par les moteurs de recherche
+    Étant donné je suis connecté en tant que "admin@adess.test"
+    Quand je visite la page "/fr/structures/{structure_ADESS_BE}/publications"
+    Et je sélectionne "fr" dans "Langue"
+    Et je remplis "Titre" avec "Premiers secours à l'école"
+    Et je remplis "Texte" avec "Apprendre les gestes qui sauvent dès 10 ans."
+    Et je remplis "Titre pour les moteurs de recherche" avec "Gestes qui sauvent à l'école"
+    Et je soumets le formulaire avec le bouton "Enregistrer le brouillon"
+    Et je soumets le formulaire avec le bouton "Publier « Premiers secours à l'école »"
+    Étant donné je ne suis pas connecté
+    Quand je visite la page "/fr/site/ADESS-BE/fr"
+    Et je clique sur le lien "Lire l'article"
+    Alors le titre de la page contient "Gestes qui sauvent à l'école"
+    Et je vois "Apprendre les gestes qui sauvent dès 10 ans."
+    Quand je visite la page "/site/ADESS-BE/sitemap.xml"
+    Alors je vois "/fr/site/ADESS-BE/fr/articles/premiers-secours-a-l-ecole"
+    Quand je visite la page "/fr/site/ADESS-BE/fr/articles/article-inconnu"
+    Alors la page répond avec le code 404

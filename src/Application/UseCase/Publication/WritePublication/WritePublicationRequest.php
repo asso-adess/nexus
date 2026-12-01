@@ -14,5 +14,8 @@ final readonly class WritePublicationRequest implements UseCaseRequestInterface
         public string $language,
         public string $title,
         public string $body,
+        public ?string $slug = null,
+        public ?string $metaTitle = null,
+        public ?string $metaDescription = null,
     ) {}
 }
