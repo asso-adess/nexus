@@ -110,6 +110,9 @@ cc: c=c:c ## Clear the cache
 cc: sf
 
 ## —— Doctrine 🗄️ ——————————————————————————————————————————————————————————————
+fixtures: ## Reload the development database with the demo data (docs/functional/README.md)
+	@$(SYMFONY) doctrine:fixtures:load --no-interaction
+
 migration-diff: ## Generate a migration from the differences between the XML mapping and the database
 	@$(SYMFONY) doctrine:migrations:diff
 
