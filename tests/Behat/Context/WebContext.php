@@ -23,6 +23,7 @@ final class WebContext implements Context
     public function __construct(
         private readonly Browser $browser,
         private readonly ApiContext $api,
+        private readonly SharedStorage $storage,
     ) {}
 
     #[Given('je suis sur la page :uri')]
@@ -31,6 +32,12 @@ final class WebContext implements Context
     {
         $this->fields = [];
         $this->browser->client()->request('GET', $this->api->interpolate($uri));
+    }
+
+    #[Then('je mémorise l\'adresse de la page sous :name')]
+    public function rememberPage(string $name): void
+    {
+        $this->storage->set($name, (string) parse_url($this->browser->client()->getRequest()->getUri(), \PHP_URL_PATH));
     }
 
     #[When('je clique sur le lien :text')]

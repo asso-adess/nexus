@@ -46,6 +46,8 @@ final class PublicationApiTest extends ApiTestCase
         self::assertResponseStatusCodeSame(403);
         $client->request('POST', '/api/v1/publications/00000000-0000-7000-8000-000000000000/publish', ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(404);
+        $client->request('POST', '/api/v1/publications/unknown/publish', ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(404);
 
         self::accounts()->create('admin@adess.test', 'Ada Admin');
         self::habilitations()->grant('admin@adess.test', $network['belgium'], 'admin');

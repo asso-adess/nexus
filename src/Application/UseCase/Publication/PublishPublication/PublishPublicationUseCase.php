@@ -12,6 +12,7 @@ use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Clock\ClockInterface;
+use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ReadModel\Publication\PublicationDetails;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
@@ -28,6 +29,7 @@ final readonly class PublishPublicationUseCase implements UseCaseInterface
         private AccessControl $accessControl,
         private PublicationRepositoryInterface $publications,
         private ClockInterface $clock,
+        private IdValidatorInterface $idValidator,
     ) {}
 
     /**
@@ -41,7 +43,7 @@ final readonly class PublishPublicationUseCase implements UseCaseInterface
     {
         $actor = $this->accessControl->actor($request->actorId);
         try {
-            $publication = $this->publications->get(PublicationId::make($request->publicationId));
+            $publication = $this->publications->get(PublicationId::make($request->publicationId, $this->idValidator));
         } catch (InvalidValueException) {
             throw PublicationNotFoundException::withId($request->publicationId);
         }

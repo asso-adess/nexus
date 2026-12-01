@@ -58,3 +58,20 @@ framework:
             transitions:
                 start:  { from: planned, to: running }
                 finish: { from: running, to: finished }
+
+        # Collaborative studies (issue #41): the lead and the contributors submit, a coordinator
+        # other than the lead validates, and the validated study is published as a knowledge article.
+        study:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Study
+            initial_marking: draft
+            places: [draft, in_review, validated, published]
+            transitions:
+                submit:          { from: draft,     to: in_review }
+                request_changes: { from: in_review, to: draft }
+                validate:        { from: in_review, to: validated }
+                publish:         { from: validated, to: published }

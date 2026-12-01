@@ -456,3 +456,33 @@ publication:
     see_site: Voir le site
     site_empty: Aucune actualité pour le moment.
     site_link: Site public
+study:
+    title: Études
+    none: Aucune étude.
+    title_field: Titre
+    problem: Problématique
+    analysis: Analyse
+    no_analysis: L'analyse n'est pas encore rédigée.
+    status: Statut
+    updated: Mise à jour
+    statuses:
+        draft: Brouillon
+        in_review: En relecture
+        validated: Validée
+        published: Publiée
+    open: Ouvrir une étude
+    open_submit: Ouvrir l'étude
+    opened: L'étude est ouverte.
+    lead: Pilote
+    contributors: Contributeurs
+    invite: Inviter un contributeur
+    contributor_email: E-mail du membre
+    invite_submit: Inviter
+    save_analysis: Enregistrer l'analyse
+    saved: L'étude a été mise à jour.
+    see_article: Voir la fiche de connaissance
+    transitions:
+        submit: Soumettre à relecture
+        request_changes: Demander des modifications
+        validate: Valider l'étude
+        publish: Publier en fiche de connaissance

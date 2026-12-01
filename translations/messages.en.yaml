@@ -456,3 +456,33 @@ publication:
     see_site: See the site
     site_empty: No news yet.
     site_link: Public site
+study:
+    title: Studies
+    none: No study.
+    title_field: Title
+    problem: Problem statement
+    analysis: Analysis
+    no_analysis: The analysis is not written yet.
+    status: Status
+    updated: Updated
+    statuses:
+        draft: Draft
+        in_review: In review
+        validated: Validated
+        published: Published
+    open: Open a study
+    open_submit: Open the study
+    opened: The study is open.
+    lead: Lead
+    contributors: Contributors
+    invite: Invite a contributor
+    contributor_email: Member's e-mail
+    invite_submit: Invite
+    save_analysis: Save the analysis
+    saved: The study has been updated.
+    see_article: See the knowledge article
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        validate: Validate the study
+        publish: Publish as a knowledge article
