@@ -64,6 +64,14 @@ final readonly class OrganisationContext implements Context
         }
     }
 
+    #[Given('les compétences vérifiées suivantes existent :')]
+    public function verifiedSkillsExist(TableNode $table): void
+    {
+        foreach ($table->getColumnsHash() as $row) {
+            $this->skills->verified($row['email'], $row['compétence']);
+        }
+    }
+
     public static function key(string $code): string
     {
         return 'structure_'.str_replace('-', '_', strtoupper($code));

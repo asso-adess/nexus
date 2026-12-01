@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Participation" table="mission_participations">
+        <unique-constraints>
+            <unique-constraint name="uniq_participations_mission_account" columns="mission_id,account_id"/>
+        </unique-constraints>
+        <indexes>
+            <index name="idx_participations_account" columns="account_id,status"/>
+        </indexes>
+        <id name="id" type="participation_id" column="id"/>
+        <field name="missionId" type="mission_id"/>
+        <field name="accountId" type="account_id"/>
+        <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Mission\ParticipationStatus"/>
+        <field name="assignedBy" type="account_id" nullable="true"/>
+        <field name="assignedAt" type="datetime_immutable" nullable="true"/>
+        <field name="createdAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

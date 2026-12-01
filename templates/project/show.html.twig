@@ -7,6 +7,42 @@
     <h1>{{ project.name }}</h1>
     <p>{{ project.description|nl2br }}</p>
     <h2>{{ 'project.required_skills'|trans }}</h2>
-    {% for code in project.requiredSkills %}<span class="badge">{{ code }}</span> {% else %}<p>{{ 'project.no_skill'|trans }}</p>{% endfor %}
-    {% block project_extra %}{% endblock %}
+    {% for code in project.requiredSkills %}<span class="badge">{{ skills[code] ?? code }}</span> {% else %}<p>{{ 'project.no_skill'|trans }}</p>{% endfor %}
+
+    <h2>{{ 'mission.title'|trans }}</h2>
+    <table>
+        <thead><tr><th>{{ 'mission.title_field'|trans }}</th><th>{{ 'mission.due_on'|trans }}</th><th>{{ 'mission.required_skill'|trans }}</th><th></th></tr></thead>
+        <tbody>
+        {% for mission in missions.missions %}
+            <tr>
+                <td>{{ mission.title }}</td>
+                <td>{{ mission.dueOn|date('d/m/Y') }}</td>
+                <td>{{ mission.requiredSkill ? (skills[mission.requiredSkill] ?? mission.requiredSkill) : '—' }}</td>
+                <td>
+                    {% if mission.myParticipation %}
+                        <span class="badge">{{ ('mission.participation.' ~ mission.myParticipation)|trans }}</span>
+                    {% else %}
+                        <form method="post" action="{{ path('mission_apply', {id: mission.id}) }}" class="inline">
+                            <input type="hidden" name="project" value="{{ project.id }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('apply-mission-' ~ mission.id) }}">
+                            <button type="submit">{{ 'mission.apply'|trans }}</button>
+                        </form>
+                    {% endif %}
+                    {% if missions.canManage %}<a href="{{ path('mission_staffing', {id: mission.id}) }}">{{ 'mission.staff'|trans }}</a>{% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">{{ 'mission.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if missions.canManage %}
+        <h2>{{ 'mission.publish'|trans }}</h2>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'mission.publish_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
 {% endblock %}

@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Entity;
+
+use App\Domain\ValueObject\Account\AccountId;
+use App\Domain\ValueObject\Mission\MissionId;
+use App\Domain\ValueObject\Mission\ParticipationId;
+use App\Domain\ValueObject\Mission\ParticipationStatus;
+
+/**
+ * A member applying to, then assigned to, a mission. A coordinator may also assign a member directly.
+ */
+final class Participation
+{
+    private ?AccountId $assignedBy = null;
+    private ?\DateTimeImmutable $assignedAt = null;
+
+    private function __construct(
+        private ParticipationId $id,
+        private MissionId $missionId,
+        private AccountId $accountId,
+        private ParticipationStatus $status,
+        private \DateTimeImmutable $createdAt,
+    ) {}
+
+    public static function apply(ParticipationId $id, MissionId $missionId, AccountId $accountId, \DateTimeImmutable $now): self
+    {
+        return new self($id, $missionId, $accountId, ParticipationStatus::Applied, $now);
+    }
+
+    public static function assignDirectly(ParticipationId $id, MissionId $missionId, AccountId $accountId, AccountId $coordinator, \DateTimeImmutable $now): self
+    {
+        $participation = new self($id, $missionId, $accountId, ParticipationStatus::Applied, $now);
+        $participation->assign($coordinator, $now);
+
+        return $participation;
+    }
+
+    /**
+     * Assigning an already assigned member changes nothing.
+     */
+    public function assign(AccountId $coordinator, \DateTimeImmutable $now): void
+    {
+        if ($this->isAssigned()) {
+            return;
+        }
+        $this->status = ParticipationStatus::Assigned;
+        $this->assignedBy = $coordinator;
+        $this->assignedAt = $now;
+    }
+
+    public function isAssigned(): bool
+    {
+        return ParticipationStatus::Assigned === $this->status;
+    }
+
+    public function id(): ParticipationId
+    {
+        return $this->id;
+    }
+
+    public function missionId(): MissionId
+    {
+        return $this->missionId;
+    }
+
+    public function accountId(): AccountId
+    {
+        return $this->accountId;
+    }
+
+    public function status(): ParticipationStatus
+    {
+        return $this->status;
+    }
+
+    public function assignedBy(): ?AccountId
+    {
+        return $this->assignedBy;
+    }
+
+    public function assignedAt(): ?\DateTimeImmutable
+    {
+        return $this->assignedAt;
+    }
+
+    public function createdAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+}
