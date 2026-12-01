@@ -10,7 +10,24 @@
         <span class="badge">{{ ('knowledge.statuses.' ~ article.status)|trans }}</span>
         <span class="muted">{{ 'knowledge.updated'|trans({'%date%': article.updatedAt|date('d/m/Y')}) }}</span>
     </p>
+    {% set themeLabels = {} %}
+    {% for theme in themes %}{% set themeLabels = themeLabels|merge({(theme.code): app.request.locale == 'en' ? theme.labelEn : theme.labelFr}) %}{% endfor %}
+    {% if article.themes is not empty %}
+        <p>{{ 'knowledge.themes'|trans }} : {% for code in article.themes %}<a class="badge" href="{{ path('knowledge_list', {theme: code}) }}">{{ themeLabels[code] ?? code }}</a> {% endfor %}</p>
+    {% endif %}
     <div class="article">{{ article.content|nl2br }}</div>
+    {% if article.canEdit and themes is not empty %}
+        <details>
+            <summary>{{ 'knowledge.classify'|trans }}</summary>
+            <form method="post" action="{{ path('knowledge_classify', {id: article.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('classify-' ~ article.id) }}">
+                {% for theme in themes %}
+                    <label><input type="checkbox" name="themes[]" value="{{ theme.code }}" {{ theme.code in article.themes ? 'checked' }}> {{ themeLabels[theme.code] }}</label>
+                {% endfor %}
+                <button type="submit">{{ 'knowledge.classify_submit'|trans }}</button>
+            </form>
+        </details>
+    {% endif %}
     {% if article.transitions is not empty %}
         <h2>{{ 'knowledge.qualification'|trans }}</h2>
         {% for transition in article.transitions %}

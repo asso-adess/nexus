@@ -31,6 +31,15 @@ final readonly class SlugList implements \IteratorAggregate, \Countable, \String
         $this->slugs = array_values($slugs);
     }
 
+    public static function none(): self
+    {
+        try {
+            return new self([]);
+        } catch (InvalidValueException $exception) {
+            throw new \LogicException('An empty list is always valid.', 0, $exception);
+        }
+    }
+
     /**
      * @throws InvalidValueException
      */

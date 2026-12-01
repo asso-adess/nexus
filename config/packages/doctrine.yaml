@@ -28,6 +28,7 @@ doctrine:
             text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
             project_id: App\Infrastructure\Persistence\Doctrine\Type\ProjectIdType
             slug_list: App\Infrastructure\Persistence\Doctrine\Type\SlugListType
+            keyword_list: App\Infrastructure\Persistence\Doctrine\Type\KeywordListType
             mission_id: App\Infrastructure\Persistence\Doctrine\Type\MissionIdType
             participation_id: App\Infrastructure\Persistence\Doctrine\Type\ParticipationIdType
             day: App\Infrastructure\Persistence\Doctrine\Type\DayType
@@ -44,6 +45,7 @@ doctrine:
             exercise_participant_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseParticipantIdType
             inject_id: App\Infrastructure\Persistence\Doctrine\Type\InjectIdType
             lesson_id: App\Infrastructure\Persistence\Doctrine\Type\LessonIdType
+            theme_id: App\Infrastructure\Persistence\Doctrine\Type\ThemeIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

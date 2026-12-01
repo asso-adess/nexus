@@ -10,6 +10,7 @@ final readonly class KnowledgeArticleOutput
 {
     /**
      * @param list<string> $transitions
+     * @param list<string> $themes
      */
     public function __construct(
         public string $id,
@@ -20,10 +21,11 @@ final readonly class KnowledgeArticleOutput
         public string $status,
         public string $updatedAt,
         public array $transitions,
+        public array $themes,
     ) {}
 
     public static function fromReadModel(KnowledgeArticleDetails $article): self
     {
-        return new self($article->id, $article->structureId, $article->title, $article->content, $article->level, $article->status, $article->updatedAt->format(\DATE_ATOM), $article->transitions);
+        return new self($article->id, $article->structureId, $article->title, $article->content, $article->level, $article->status, $article->updatedAt->format(\DATE_ATOM), $article->transitions, $article->themes);
     }
 }

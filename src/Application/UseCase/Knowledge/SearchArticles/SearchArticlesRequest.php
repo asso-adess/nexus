@@ -12,5 +12,6 @@ final readonly class SearchArticlesRequest implements UseCaseRequestInterface
         public ?string $actorId,
         public ?string $query = null,
         public ?string $structureId = null,
+        public ?string $theme = null,
     ) {}
 }

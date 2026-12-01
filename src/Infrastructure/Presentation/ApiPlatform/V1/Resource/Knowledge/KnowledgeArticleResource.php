@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model\Operation;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\ClassifyArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\QualifyArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\RewriteArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\WriteArticleProcessor;
@@ -21,7 +22,7 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\Sear
     operations: [
         new GetCollection(
             uriTemplate: '/knowledge-articles',
-            openapi: new Operation(tags: self::TAGS, summary: 'Search the articles I may read (?q=, ?structureId=); anonymous visitors see public ones'),
+            openapi: new Operation(tags: self::TAGS, summary: 'Search the articles I may read (?q=, ?structureId=, ?theme=); anonymous visitors see public ones'),
             paginationEnabled: false,
             output: KnowledgeArticleOutput::class,
             provider: SearchArticlesProvider::class,
@@ -58,6 +59,16 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\Sear
             output: KnowledgeArticleOutput::class,
             read: false,
             processor: QualifyArticleProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/knowledge-articles/{id}/themes',
+            openapi: new Operation(tags: self::TAGS, summary: 'Attach an article to themes of the master referential (its author or a coordinator)'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ClassifyArticleInput::class,
+            output: KnowledgeArticleOutput::class,
+            read: false,
+            processor: ClassifyArticleProcessor::class,
         ),
     ],
     routePrefix: '/v1',

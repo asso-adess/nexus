@@ -29,6 +29,6 @@ final readonly class SearchArticlesProvider implements ProviderInterface
     {
         $query = QueryParameters::fromContext($context);
 
-        return array_map(KnowledgeArticleOutput::fromReadModel(...), $this->useCase->execute(new SearchArticlesRequest($this->currentUser->idOrNull(), $query->string('q'), $query->string('structureId')))->readModel);
+        return array_map(KnowledgeArticleOutput::fromReadModel(...), $this->useCase->execute(new SearchArticlesRequest($this->currentUser->idOrNull(), $query->string('q'), $query->string('structureId'), $query->string('theme')))->readModel);
     }
 }

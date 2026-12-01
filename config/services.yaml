@@ -53,6 +53,7 @@ services:
     App\Domain\Port\Repository\ProjectRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineProjectRepository'
     App\Domain\Port\Repository\SkillRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineSkillRepository'
     App\Domain\Port\Repository\StructureRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStructureRepository'
+    App\Domain\Port\Repository\ThemeRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineThemeRepository'
 
     # —— Use cases needing scalar configuration ——
     App\Application\UseCase\System\CheckSystemStatus\CheckSystemStatusUseCase:

@@ -10,6 +10,7 @@ use App\Domain\ValueObject\Knowledge\ArticleStatus;
 use App\Domain\ValueObject\Knowledge\DiffusionLevel;
 use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
 use App\Domain\ValueObject\Shared\Label;
+use App\Domain\ValueObject\Shared\SlugList;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
@@ -19,6 +20,9 @@ use App\Domain\ValueObject\Structure\StructureId;
 final class KnowledgeArticle
 {
     private ArticleStatus $status = ArticleStatus::Draft;
+
+    private SlugList $themes;
+
     private \DateTimeImmutable $updatedAt;
 
     public function __construct(
@@ -31,6 +35,21 @@ final class KnowledgeArticle
         private \DateTimeImmutable $createdAt,
     ) {
         $this->updatedAt = $createdAt;
+        $this->themes = SlugList::none();
+    }
+
+    /**
+     * Attaches the article to themes of the master referential (codes checked by the caller).
+     */
+    public function classify(SlugList $themes, \DateTimeImmutable $now): void
+    {
+        $this->themes = $themes;
+        $this->updatedAt = $now;
+    }
+
+    public function themes(): SlugList
+    {
+        return $this->themes;
     }
 
     /**

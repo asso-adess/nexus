@@ -54,6 +54,14 @@ final readonly class KnowledgeAccess
     }
 
     /**
+     * The author and the coordinators of the structure edit (rewrite, classify) the article.
+     */
+    public function canEdit(?Account $reader, KnowledgeArticle $article): bool
+    {
+        return null !== $reader && ($article->isWrittenBy($reader->id()) || $this->canCurate($reader, $article));
+    }
+
+    /**
      * The qualification transitions the reader may apply among those enabled by the workflow:
      * the author submits their draft, coordinators submit, request changes, validate (not their own
      * article) and archive.
