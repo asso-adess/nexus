@@ -8,7 +8,6 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
-use PHPUnit\Framework\Assert;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -73,25 +72,31 @@ final class WebContext implements Context
     #[Then('je vois :text')]
     public function assertSee(string $text): void
     {
-        Assert::assertStringContainsString($this->api->interpolate($text), $this->pageText());
+        $text = $this->api->interpolate($text);
+        if (!str_contains($this->pageText(), $text)) {
+            throw new \RuntimeException(\sprintf('"%s" not found in the page (%d): %s', $text, $this->client->getResponse()->getStatusCode(), mb_substr($this->pageText(), 0, 1500)));
+        }
     }
 
     #[Then('je ne vois pas :text')]
     public function assertNotSee(string $text): void
     {
-        Assert::assertStringNotContainsString($this->api->interpolate($text), $this->pageText());
+        $text = $this->api->interpolate($text);
+        if (str_contains($this->pageText(), $text)) {
+            throw new \RuntimeException(\sprintf('"%s" should not be in the page.', $text));
+        }
     }
 
     #[Then('la page répond avec le code :status')]
     public function assertStatus(int $status): void
     {
-        Assert::assertSame($status, $this->client->getResponse()->getStatusCode());
+        Expect::same($status, $this->client->getResponse()->getStatusCode());
     }
 
     #[Then('le titre de la page contient :text')]
     public function assertTitle(string $text): void
     {
-        Assert::assertStringContainsString($text, $this->client->getCrawler()->filter('title')->text());
+        Expect::true(str_contains($this->client->getCrawler()->filter('title')->text(), $text), 'Title does not contain '.$text);
     }
 
     private function pageText(): string
