@@ -211,3 +211,16 @@ contribution:
         declared: To validate
         validated: Validated
         rejected: Rejected
+activity:
+    title: My activity log
+    validated_time: validated in total
+    day: Date
+    entry_title: Activity
+    minutes: Duration (minutes)
+    none: Your log is empty.
+    add: Add an entry
+    add_submit: Add to my log
+    added: The entry has been added to your log.
+    sources:
+        validated_contribution: Validated contribution
+        personal: Personal note
