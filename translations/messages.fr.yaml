@@ -277,3 +277,26 @@ digest:
     greeting: Bonjour %name%,
     intro: "Voici ce qui s'est passé depuis votre dernier récapitulatif :"
     open: Voir mes notifications
+knowledge:
+    title: Connaissances
+    none: Aucune fiche à afficher.
+    read: Lire la fiche
+    write: Rédiger une fiche
+    write_submit: Enregistrer la fiche
+    written: La fiche a été enregistrée.
+    no_structure: Rejoignez une structure pour rédiger des fiches en son nom.
+    structure: Structure
+    article_title: Titre de la fiche
+    content: Contenu
+    level: Niveau de diffusion
+    updated: Mise à jour le %date%
+    levels:
+        public: Public
+        members: Membres de l'écosystème
+        structure: Membres de la structure
+        restricted: Restreint (coordination)
+    statuses:
+        draft: Brouillon
+        in_review: En relecture
+        validated: Validée
+        archived: Archivée

@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('knowledge_list') }}">← {{ 'knowledge.title'|trans }}</a></p>
+    <h1>{{ article.title }}</h1>
+    <p>
+        <span class="badge">{{ ('knowledge.levels.' ~ article.level)|trans }}</span>
+        <span class="badge">{{ ('knowledge.statuses.' ~ article.status)|trans }}</span>
+        <span class="muted">{{ 'knowledge.updated'|trans({'%date%': article.updatedAt|date('d/m/Y')}) }}</span>
+    </p>
+    <div class="article">{{ article.content|nl2br }}</div>
+    {% block workflow %}{% endblock %}
+{% endblock %}

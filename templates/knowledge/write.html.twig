@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'knowledge.write'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'knowledge.write'|trans }}</h1>
+    {% if hasStructure %}
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'knowledge.write_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% else %}
+        <p>{{ 'knowledge.no_structure'|trans }}</p>
+    {% endif %}
+{% endblock %}
