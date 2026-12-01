@@ -76,3 +76,9 @@ ul.form-errors { color: var(--c-error); }
 .media-grid img { width: 100%; height: auto; border-radius: .25rem; }
 .content-block { border: 1px solid #ddd; border-radius: .5rem; padding: .75rem; margin-bottom: .75rem; }
 .block-tools { display: flex; gap: .5rem; justify-content: flex-end; }
+
+/* Blog search and pagination (#78). */
+.search { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+.search input[type="search"] { flex: 1 1 16rem; }
+.search .error { flex-basis: 100%; margin: 0; }
+.pagination { display: flex; gap: 1rem; justify-content: space-between; align-items: center; margin: 1.5rem 0; }

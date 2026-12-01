@@ -17,10 +17,11 @@ final readonly class MediaView
         public int $width,
         public int $height,
         public \DateTimeImmutable $createdAt,
+        public int $bytes = 0,
     ) {}
 
     public static function of(Media $media, string $url): self
     {
-        return new self($media->id()->value(), $url, $media->alt()->value(), $media->fileName()->value(), $media->type()->value, $media->width(), $media->height(), $media->createdAt());
+        return new self($media->id()->value(), $url, $media->alt()->value(), $media->fileName()->value(), $media->type()->value, $media->width(), $media->height(), $media->createdAt(), $media->bytes());
     }
 }

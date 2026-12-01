@@ -54,6 +54,14 @@
 - **Blog du réseau** (`/fr/blog`, `GET /api/v1/blog`) : les articles en ligne de toutes les
   structures, du plus récent au plus ancien, filtrables par pays (`?country=BE`) et par langue
   (`?language=nl`) ; chaque article indique la structure et le pays qui le publient.
+- **Recherche et pagination** : le site public propose « Rechercher un article » (`?q=`, 1 à 8 mots
+  d'au moins 2 lettres, accents et majuscules ignorés, chaque mot devant figurer dans le titre, le
+  chapô ou le contenu) et affiche 10 articles par page (`?page=2`), filtres de catégorie, tag ou
+  auteur conservés. L'API publique renvoie `query`, `page`, `pages` et `total` ; une recherche ou
+  une page invalide donne 422. Les pages de recherche et suivantes ne sont pas indexées (`noindex`).
+- **Flux RSS** : `/site/{code}/{langue}/rss.xml` (RSS 2.0) publie les 20 derniers articles d'un site
+  dans une langue, avec auteur, catégorie, tags, chapô et image à la une ; chaque page du site le
+  signale (`<link rel="alternate">`) et propose « S'abonner (RSS) ».
 - **Démo** : les articles du blog français sont illustrés (images générées aux couleurs de leur
   catégorie, en attendant les visuels des maquettes) et « Massage cardiaque : le guide pas à pas »
   montre les intertitres, une image et une citation. ADESS Belgique publie « Vague de froid : les

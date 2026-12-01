@@ -23,6 +23,8 @@ use App\Domain\ReadModel\Publication\BlogCategoryView;
 use App\Domain\ReadModel\Publication\PublicSite;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Publication\PublicationFilter;
+use App\Domain\ValueObject\Publication\SearchQuery;
+use App\Domain\ValueObject\Shared\Page;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
 
@@ -50,11 +52,17 @@ final readonly class GetPublicSiteUseCase implements UseCaseInterface
      * @throws SiteNotFoundException
      * @throws BlogCategoryNotFoundException
      * @throws AccountNotFoundException
+     * @throws InvalidValueException when the search or the page is not valid
      */
     public function execute(UseCaseRequestInterface $request): GetPublicSiteResponse
     {
         [$structure, $language] = $this->sites->find($request->structureCode, $request->language);
         [$filter, $type, $label] = $this->filter($structure, $language, $request);
+        $query = null === $request->query || '' === trim($request->query) ? null : new SearchQuery($request->query);
+        $filter = $filter->searching($query);
+        $page = new Page($request->page, $request->perPage);
+        $now = $this->clock->now();
+        $total = $this->publications->countPublished($structure->id(), $language, $now, $filter);
 
         return new GetPublicSiteResponse(new PublicSite(
             $structure->code()->value(),
@@ -62,10 +70,14 @@ final readonly class GetPublicSiteUseCase implements UseCaseInterface
             $structure->country()?->value(),
             $language->value(),
             $structure->languages()->codes(),
-            $this->views->many($this->publications->published($structure->id(), $language, $this->clock->now(), $filter)),
+            $this->views->many($this->publications->published($structure->id(), $language, $now, $filter, $page->size, $page->offset())),
             array_map(static fn (BlogCategory $category): BlogCategoryView => BlogCategoryView::of($category, $language), $this->categories->ofStructure($structure->id())),
             $type,
             $label,
+            $query?->text(),
+            $page->number,
+            $page->count($total),
+            $total,
         ));
     }
 

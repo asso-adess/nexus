@@ -11,6 +11,7 @@ use App\Domain\ValueObject\Media\MediaId;
 use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
+use App\Domain\ValueObject\Publication\SearchQuery;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
@@ -52,6 +53,11 @@ final class Publication
      */
     private PublicationId $translationKey;
 
+    /**
+     * Title, excerpt and content as they are searched (see SearchQuery::normalize()).
+     */
+    private string $searchText = '';
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
@@ -65,6 +71,7 @@ final class Publication
         $this->tags = SlugList::none();
         $this->updatedAt = $createdAt;
         $this->translationKey = $id;
+        $this->index();
     }
 
     /**
@@ -99,6 +106,7 @@ final class Publication
         $translation->tags = $source->tags;
         $translation->coverId = $source->coverId;
         $translation->excerpt = $source->excerpt;
+        $translation->index();
 
         return $translation;
     }
@@ -144,6 +152,7 @@ final class Publication
         $this->slug = $slug;
         $this->content = $content;
         $this->updatedAt = $now;
+        $this->index();
     }
 
     /**
@@ -154,6 +163,17 @@ final class Publication
     {
         $this->coverId = $coverId;
         $this->excerpt = $excerpt;
+        $this->index();
+    }
+
+    public function searchText(): string
+    {
+        return $this->searchText;
+    }
+
+    private function index(): void
+    {
+        $this->searchText = SearchQuery::normalize(implode(' ', [$this->title->value(), $this->excerpt?->value() ?? '', $this->content->plainText()]));
     }
 
     /**

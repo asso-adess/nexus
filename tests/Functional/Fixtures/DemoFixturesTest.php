@@ -42,6 +42,12 @@ final class DemoFixturesTest extends ApiTestCase
         self::assertCount(3, $blog['publications']);
         self::assertIsArray($blog['categories']);
         self::assertCount(4, $blog['categories']);
+        $search = $client->request('GET', '/api/v1/sites/ADESS-FR/fr?q=defibrillateur', ['headers' => self::json()])->toArray();
+        self::assertSame(2, $search['total'], 'The three gestures and the guide mention the defibrillator.');
+        $blogTotal = $client->request('GET', '/api/v1/sites/ADESS-FR/fr', ['headers' => self::json()])->toArray()['total'];
+        self::assertSame(8, $blogTotal);
+        $client->getKernelBrowser()->request('GET', '/site/ADESS-FR/fr/rss.xml');
+        self::assertSame($blogTotal, substr_count((string) $client->getKernelBrowser()->getResponse()->getContent(), '<item>'), 'Every published article of the French blog is in its feed.');
         $guide = $client->request('GET', '/api/v1/sites/ADESS-FR/fr/articles/massage-cardiaque-le-guide-pas-a-pas', ['headers' => self::json()])->toArray();
         self::assertIsArray($guide['article']);
         self::assertIsArray($guide['article']['cover']);
