@@ -41,7 +41,7 @@ final readonly class DoctrineKnowledgeArticleRepository implements KnowledgeArti
         $words = null === $query ? [] : array_values(array_filter(preg_split('/\s+/u', mb_strtolower($query)) ?: [], static fn (string $word): bool => '' !== $word));
         foreach (\array_slice($words, 0, 8) as $index => $word) {
             $builder
-                ->andWhere(\sprintf('(LOWER(CAST(a.title AS string)) LIKE :w%1$d OR LOWER(CAST(a.content AS string)) LIKE :w%1$d)', $index))
+                ->andWhere(\sprintf('(LOWER(a.title) LIKE :w%1$d OR LOWER(a.content) LIKE :w%1$d)', $index))
                 ->setParameter('w'.$index, '%'.addcslashes($word, '%_\\').'%');
         }
 

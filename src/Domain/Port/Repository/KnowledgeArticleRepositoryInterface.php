@@ -19,7 +19,7 @@ interface KnowledgeArticleRepositoryInterface
     public function get(KnowledgeArticleId $id): KnowledgeArticle;
 
     /**
-     * Articles whose title or content contains every word of $query (case and accent insensitive),
+     * Articles whose title or content contains every word of $query (case insensitive),
      * most recently updated first. The caller filters what the reader may read.
      *
      * @return list<KnowledgeArticle>

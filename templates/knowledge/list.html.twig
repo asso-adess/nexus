@@ -5,13 +5,5 @@
 {% block body %}
     <h1>{{ 'knowledge.title'|trans }}</h1>
     {% if is_granted('ROLE_USER') %}<p><a class="button" href="{{ path('knowledge_write') }}">{{ 'knowledge.write'|trans }}</a></p>{% endif %}
-    {% block search %}
-        <div class="grid">
-            {% for article in articles %}
-                {% include 'knowledge/_card.html.twig' %}
-            {% else %}
-                <p>{{ 'knowledge.none'|trans }}</p>
-            {% endfor %}
-        </div>
-    {% endblock %}
+    <twig:KnowledgeSearch />
 {% endblock %}

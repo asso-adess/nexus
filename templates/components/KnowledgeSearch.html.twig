@@ -1,0 +1,15 @@
+<div {{ attributes }}>
+    <div class="field">
+        <label for="knowledge-search">{{ 'knowledge.search'|trans }}</label>
+        <input id="knowledge-search" type="search" data-model="debounce(300)|q" value="{{ q }}" placeholder="{{ 'knowledge.search_placeholder'|trans }}">
+    </div>
+    {% set articles = this.articles %}
+    <p class="muted" data-loading="addClass(loading)">{{ 'knowledge.results'|trans({'%count%': articles|length}) }}</p>
+    <div class="grid">
+        {% for article in articles %}
+            {% include 'knowledge/_card.html.twig' %}
+        {% else %}
+            <p>{{ 'knowledge.none'|trans }}</p>
+        {% endfor %}
+    </div>
+</div>

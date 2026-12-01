@@ -278,6 +278,9 @@ digest:
     intro: "Here is what happened since your last digest:"
     open: See my notifications
 knowledge:
+    search: Search the articles
+    search_placeholder: Words of the title or content
+    results: "%count% article(s)"
     qualification: Qualification
     transitions:
         submit: Submit for review

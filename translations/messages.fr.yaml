@@ -278,6 +278,9 @@ digest:
     intro: "Voici ce qui s'est passé depuis votre dernier récapitulatif :"
     open: Voir mes notifications
 knowledge:
+    search: Rechercher dans les fiches
+    search_placeholder: Mots du titre ou du contenu
+    results: "%count% fiche(s)"
     qualification: Qualification
     transitions:
         submit: Soumettre à la relecture
