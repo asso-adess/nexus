@@ -410,3 +410,16 @@ brain:
         title: "Word “%value%” in the title"
         content: "Word “%value%” in the content"
         skill: "Verified skill: %value%"
+ai:
+    title: AI assistant
+    notice: AI proposals are never published without your validation; an accepted summary goes into the draft, which is reviewed again.
+    suggest: Suggest a summary (AI)
+    suggested: A summary proposal has been produced. Review it before accepting it.
+    accept: Accept into the draft
+    reject: Reject
+    accepted: The summary has been added to the draft.
+    rejected: The proposal has been rejected.
+    statuses:
+        proposed: Proposal
+        accepted: Accepted
+        rejected: Rejected

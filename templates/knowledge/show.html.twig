@@ -28,6 +28,28 @@
             </form>
         </details>
     {% endif %}
+    {% if article.canEdit %}
+        <h2>{{ 'ai.title'|trans }}</h2>
+        <p class="muted">{{ 'ai.notice'|trans }}</p>
+        <form method="post" action="{{ path('knowledge_suggest_summary', {id: article.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('suggest-' ~ article.id) }}">
+            <button type="submit" class="secondary">{{ 'ai.suggest'|trans }}</button>
+        </form>
+        {% for suggestion in suggestions %}
+            <twig:Card title="{{ ('ai.statuses.' ~ suggestion.status)|trans }} · {{ suggestion.provider }}">
+                <p>{{ suggestion.text|nl2br }}</p>
+                {% if suggestion.status == 'proposed' %}
+                    {% for decision in ['accept', 'reject'] %}
+                        <form method="post" action="{{ path('knowledge_decide_suggestion', {articleId: article.id, id: suggestion.id}) }}" class="inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('decide-' ~ suggestion.id) }}">
+                            <input type="hidden" name="decision" value="{{ decision }}">
+                            <button type="submit" class="{{ decision == 'reject' ? 'secondary' }}">{{ ('ai.' ~ decision)|trans }}</button>
+                        </form>
+                    {% endfor %}
+                {% endif %}
+            </twig:Card>
+        {% endfor %}
+    {% endif %}
     {% if article.transitions is not empty %}
         <h2>{{ 'knowledge.qualification'|trans }}</h2>
         {% for transition in article.transitions %}
