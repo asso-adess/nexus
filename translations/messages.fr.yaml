@@ -2,6 +2,7 @@ app:
     name: Écosystème ADESS
     footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
 nav:
+    network: Le réseau
     label: Navigation principale
     languages: Langues
     home: Accueil
@@ -45,3 +46,12 @@ principle:
     human_validation: Validation humaine
     volunteering: Reconnaissance du bénévolat
     costs: Maîtrise des coûts et pérennité
+structure:
+    list:
+        title: Le réseau ADESS
+        lead: ADESS International et les associations nationales, juridiquement autonomes.
+        empty: Aucune structure n'est encore enregistrée.
+    type:
+        international: Internationale
+        national: Association nationale
+    languages: Langues

@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'structure.list.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'structure.list.title'|trans }}</h1>
+    <p class="lead">{{ 'structure.list.lead'|trans }}</p>
+    {% if structures is empty %}
+        <p>{{ 'structure.list.empty'|trans }}</p>
+    {% else %}
+        <div class="grid">
+            {% for structure in structures %}
+                <twig:Card title="{{ structure.name }}">
+                    <p><span class="badge">{{ ('structure.type.' ~ structure.type)|trans }}</span> {{ structure.code }}{% if structure.country %} · {{ structure.country|country_name(app.request.locale) }}{% endif %}</p>
+                    <p>{{ 'structure.languages'|trans }} : {{ structure.languages|map(l => l|language_name(app.request.locale))|join(', ') }}</p>
+                </twig:Card>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

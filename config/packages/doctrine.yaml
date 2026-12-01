@@ -8,9 +8,17 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
 
-        # One custom type per Value Object stored in a column (ADR 0015), e.g.:
-        # types:
-        #     order_id: App\Infrastructure\Persistence\Doctrine\Type\OrderIdType
+        # One custom type per Value Object stored in a column (ADR 0015).
+        types:
+            # Shared
+            label: App\Infrastructure\Persistence\Doctrine\Type\LabelType
+            email_address: App\Infrastructure\Persistence\Doctrine\Type\EmailAddressType
+            country_code: App\Infrastructure\Persistence\Doctrine\Type\CountryCodeType
+            language_code: App\Infrastructure\Persistence\Doctrine\Type\LanguageCodeType
+            language_list: App\Infrastructure\Persistence\Doctrine\Type\LanguageListType
+            # Structure
+            structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
+            structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore

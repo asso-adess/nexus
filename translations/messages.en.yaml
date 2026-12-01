@@ -2,6 +2,7 @@ app:
     name: ADESS ecosystem
     footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
 nav:
+    network: Network
     label: Main navigation
     languages: Languages
     home: Home
@@ -45,3 +46,12 @@ principle:
     human_validation: Human validation
     volunteering: Recognition of volunteering
     costs: Cost control and sustainability
+structure:
+    list:
+        title: The ADESS network
+        lead: ADESS International and the legally autonomous national associations.
+        empty: No structure has been registered yet.
+    type:
+        international: International
+        national: National association
+    languages: Languages

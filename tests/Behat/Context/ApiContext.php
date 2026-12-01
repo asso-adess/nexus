@@ -9,7 +9,6 @@ use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use PHPUnit\Framework\Assert;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -67,13 +66,13 @@ final readonly class ApiContext implements Context
     public function assertStatus(int $status): void
     {
         $response = $this->client->getResponse();
-        Assert::assertSame($status, $response->getStatusCode(), (string) $response->getContent());
+        Expect::same($status, $response->getStatusCode(), (string) $response->getContent());
     }
 
     #[Then('la réponse contient :path égal à :expected')]
     public function assertJsonValue(string $path, string $expected): void
     {
-        Assert::assertSame($this->interpolate($expected), $this->stringify($this->valueAt($path)));
+        Expect::same($this->interpolate($expected), $this->stringify($this->valueAt($path)), (string) json_encode($this->json(), \JSON_UNESCAPED_UNICODE));
     }
 
     #[Then('la réponse contient les valeurs :')]
@@ -93,7 +92,7 @@ final readonly class ApiContext implements Context
     #[Then('la réponse ne contient pas le champ :path')]
     public function assertJsonHasNotPath(string $path): void
     {
-        Assert::assertFalse($this->hasPath($path), \sprintf('The response should not contain "%s".', $path));
+        Expect::true(!$this->hasPath($path), \sprintf('The response should not contain "%s".', $path));
     }
 
     #[Then('la liste contient :count élément(s)')]
@@ -101,8 +100,9 @@ final readonly class ApiContext implements Context
     {
         $data = $this->json();
         $items = $data['member'] ?? $data['hydra:member'] ?? $data;
-        Assert::assertIsArray($items);
-        Assert::assertCount($count, $items);
+        Expect::true(\is_array($items), 'The response is not a list.');
+        \assert(\is_array($items));
+        Expect::same($count, \count($items), (string) json_encode($data, \JSON_UNESCAPED_UNICODE));
     }
 
     #[Then('je mémorise :path sous :name')]
@@ -118,7 +118,8 @@ final readonly class ApiContext implements Context
     {
         $content = (string) $this->client->getResponse()->getContent();
         $data = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
-        Assert::assertIsArray($data, $content);
+        Expect::true(\is_array($data), 'The response is not a JSON object: '.$content);
+        \assert(\is_array($data));
 
         return $data;
     }
@@ -127,8 +128,9 @@ final readonly class ApiContext implements Context
     {
         $current = $this->json();
         foreach (explode('.', $path) as $segment) {
-            Assert::assertIsArray($current, \sprintf('Cannot read "%s" in the response.', $path));
-            Assert::assertArrayHasKey($segment, $current, \sprintf('Missing "%s" in %s', $path, json_encode($this->json())));
+            if (!\is_array($current) || !\array_key_exists($segment, $current)) {
+                throw new \RuntimeException(\sprintf('Missing "%s" in %s', $path, json_encode($this->json(), \JSON_UNESCAPED_UNICODE)));
+            }
             $current = $current[$segment];
         }
 
