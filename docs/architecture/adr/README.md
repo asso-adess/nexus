@@ -27,6 +27,7 @@ utilisent un domaine fictif (`Order`, `Customer`).
 | [0019](0019-web-presentation-with-symfony-ux.md)             | Couche Web Symfony UX (contrôleurs invocables, Live Components), pages fr/en | `tests/Web`, `make behat`                                   |
 | [0020](0020-session-authentication-and-account-validation.md) | Authentification par session (formulaire + JSON), comptes validés par un humain | `tests/Api/Account`, `features/identite`                    |
 | [0021](0021-scheduled-jobs-and-digest-emails.md) | Tâches planifiées (Scheduler) et récapitulatifs par e-mail via un port Mailer | `tests/Functional/Scheduled`, `features/notifications` |
+| [0022](0022-ai-behind-a-port-disabled-by-default.md) | IA derrière un port, désactivée par défaut, propositions validées par un humain, budget par structure | `tests/Unit/Infrastructure`, `tests/Api/Ai`, `features/knowledge/assistant-ia.feature` |
 
 ## Origine
 

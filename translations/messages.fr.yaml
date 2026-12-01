@@ -410,3 +410,16 @@ brain:
         title: "Mot « %value% » dans le titre"
         content: "Mot « %value% » dans le contenu"
         skill: "Compétence vérifiée : %value%"
+ai:
+    title: Assistant IA
+    notice: Les propositions de l'IA ne sont jamais publiées sans votre validation ; un résumé accepté rejoint le brouillon, qui repasse en relecture.
+    suggest: Suggérer un résumé (IA)
+    suggested: Une proposition de résumé a été produite. Relisez-la avant de l'accepter.
+    accept: Accepter dans le brouillon
+    reject: Rejeter
+    accepted: Le résumé a été ajouté au brouillon.
+    rejected: La proposition a été rejetée.
+    statuses:
+        proposed: Proposition
+        accepted: Acceptée
+        rejected: Rejetée

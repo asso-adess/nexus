@@ -32,6 +32,7 @@ services:
     App\Domain\Port\Event\DomainEventPublisherInterface: '@App\Infrastructure\Event\Symfony\SymfonyDomainEventPublisher'
     App\Domain\Port\Identity\IdGeneratorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidGenerator'
     App\Domain\Port\Identity\IdValidatorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidValidator'
+    App\Domain\Port\Ai\LanguageModelInterface: '@App\Infrastructure\Ai\ConfiguredLanguageModel'
     App\Domain\Port\Identity\VerificationCodeGeneratorInterface: '@App\Infrastructure\Identity\Php\RandomVerificationCodeGenerator'
     App\Domain\Port\Mailer\DigestMailerInterface: '@App\Infrastructure\Mailer\Symfony\SymfonyDigestMailer'
     App\Domain\Port\Security\PasswordHasherInterface: '@App\Infrastructure\Security\Symfony\SymfonyPasswordHasher'
@@ -40,6 +41,7 @@ services:
 
     # —— Repositories (Doctrine, ADR 0015) ——
     App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
+    App\Domain\Port\Repository\AiSuggestionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiSuggestionRepository'
     App\Domain\Port\Repository\ActivityLogRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineActivityLogRepository'
     App\Domain\Port\Repository\AttestationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAttestationRepository'
     App\Domain\Port\Repository\ContributionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineContributionRepository'
@@ -75,6 +77,9 @@ when@test:
         App\Tests\Support\:
             resource: '../tests/Support/*'
             public: true
+
+        # AI is disabled by default in tests too; a scenario enables the fake model when it needs it.
+        App\Domain\Port\Ai\LanguageModelInterface: '@App\Tests\Support\FakeLanguageModel'
 
         # No Monolog bundle is installed: the framework's fallback logger writes
         # every record to stderr, including the expected exceptions of negative

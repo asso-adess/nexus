@@ -46,6 +46,7 @@ doctrine:
             inject_id: App\Infrastructure\Persistence\Doctrine\Type\InjectIdType
             lesson_id: App\Infrastructure\Persistence\Doctrine\Type\LessonIdType
             theme_id: App\Infrastructure\Persistence\Doctrine\Type\ThemeIdType
+            ai_suggestion_id: App\Infrastructure\Persistence\Doctrine\Type\AiSuggestionIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
