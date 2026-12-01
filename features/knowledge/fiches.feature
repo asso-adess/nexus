@@ -12,13 +12,15 @@ Fonctionnalité: Fiches de connaissance et niveaux de diffusion
       | ADESS-FR  | ADESS France        | nationale      | FR   | fr      |
       | ADESS-BE  | ADESS Belgique      | nationale      | BE   | fr,nl   |
     Et les comptes suivants existent :
-      | email          | nom          | statut |
-      | lea@adess.test | Léa Bénévole | actif  |
-      | bob@adess.test | Bob Belge    | actif  |
+      | email            | nom          | statut |
+      | lea@adess.test   | Léa Bénévole | actif  |
+      | bob@adess.test   | Bob Belge    | actif  |
+      | coord@adess.test | Chloé Coordo | actif  |
     Et les habilitations suivantes existent :
-      | email          | structure | rôle   |
-      | lea@adess.test | ADESS-FR  | membre |
-      | bob@adess.test | ADESS-BE  | membre |
+      | email            | structure | rôle         |
+      | lea@adess.test   | ADESS-FR  | membre       |
+      | bob@adess.test   | ADESS-BE  | membre       |
+      | coord@adess.test | ADESS-FR  | coordinateur |
 
   Scénario: Une membre rédige une fiche réservée à sa structure
     Étant donné je suis connecté en tant que "lea@adess.test"
@@ -42,6 +44,16 @@ Fonctionnalité: Fiches de connaissance et niveaux de diffusion
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
       {"structureId": "{structure_ADESS_FR}", "title": "Kit d'urgence familial", "content": "Eau, lampe, radio.", "level": "public"}
+      """
+    Et je mémorise "id" sous "fiche_publique"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_publique}/qualification" avec le corps :
+      """
+      {"transition": "submit"}
+      """
+    Étant donné je suis connecté en tant que "coord@adess.test"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_publique}/qualification" avec le corps :
+      """
+      {"transition": "validate"}
       """
     Étant donné je suis connecté en tant que "bob@adess.test"
     Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_interne}"

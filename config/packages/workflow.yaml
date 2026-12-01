@@ -27,3 +27,20 @@ framework:
                 reject:    { from: pending,   to: rejected }
                 suspend:   { from: active,    to: suspended }
                 reinstate: { from: suspended, to: active }
+
+        # Human qualification of knowledge articles (issue #31): a coordinator of the article's
+        # structure validates it, never its author.
+        knowledge_article:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\KnowledgeArticle
+            initial_marking: draft
+            places: [draft, in_review, validated, archived]
+            transitions:
+                submit:          { from: draft,     to: in_review }
+                request_changes: { from: in_review, to: draft }
+                validate:        { from: in_review, to: validated }
+                archive:         { from: validated, to: archived }

@@ -278,6 +278,17 @@ digest:
     intro: "Here is what happened since your last digest:"
     open: See my notifications
 knowledge:
+    qualification: Qualification
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        validate: Validate the article
+        archive: Archive
+    qualified:
+        submit: The article has been submitted for review.
+        request_changes: The article is back to draft.
+        validate: The article has been validated.
+        archive: The article has been archived.
     title: Knowledge
     none: No article to show.
     read: Read the article

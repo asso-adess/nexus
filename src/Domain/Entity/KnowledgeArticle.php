@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\Knowledge\InvalidQualificationException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Knowledge\ArticleStatus;
 use App\Domain\ValueObject\Knowledge\DiffusionLevel;
@@ -32,11 +33,34 @@ final class KnowledgeArticle
         $this->updatedAt = $createdAt;
     }
 
+    /**
+     * @throws InvalidQualificationException
+     */
     public function rewrite(Label $title, Text $content, DiffusionLevel $level, \DateTimeImmutable $now): void
     {
+        if (ArticleStatus::Draft !== $this->status) {
+            throw InvalidQualificationException::notADraft();
+        }
         $this->title = $title;
         $this->content = $content;
         $this->level = $level;
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * The qualification is a human check by someone else than the author.
+     *
+     * @throws InvalidQualificationException
+     */
+    public function assertValidatableBy(AccountId $reviewer): void
+    {
+        if ($this->isWrittenBy($reviewer)) {
+            throw InvalidQualificationException::ownArticle();
+        }
+    }
+
+    public function touch(\DateTimeImmutable $now): void
+    {
         $this->updatedAt = $now;
     }
 

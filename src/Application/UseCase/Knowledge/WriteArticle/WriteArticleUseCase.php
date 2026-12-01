@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Knowledge\WriteArticle;
 
+use App\Application\Service\Knowledge\KnowledgePresenter;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
@@ -16,7 +17,6 @@ use App\Domain\Port\Identity\IdGeneratorInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\KnowledgeArticleRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
-use App\Domain\ReadModel\Knowledge\KnowledgeArticleDetails;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 use App\Domain\ValueObject\Knowledge\DiffusionLevel;
 use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
@@ -38,6 +38,7 @@ final readonly class WriteArticleUseCase implements UseCaseInterface
         private IdGeneratorInterface $idGenerator,
         private IdValidatorInterface $idValidator,
         private ClockInterface $clock,
+        private KnowledgePresenter $presenter,
     ) {}
 
     /**
@@ -68,6 +69,6 @@ final readonly class WriteArticleUseCase implements UseCaseInterface
         );
         $this->articles->save($article);
 
-        return new WriteArticleResponse(KnowledgeArticleDetails::of($article));
+        return new WriteArticleResponse($this->presenter->present($actor, $article));
     }
 }
