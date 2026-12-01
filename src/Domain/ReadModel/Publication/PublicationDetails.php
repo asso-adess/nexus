@@ -8,6 +8,9 @@ use App\Domain\Entity\Publication;
 
 final readonly class PublicationDetails
 {
+    /**
+     * @param list<string> $tags
+     */
     public function __construct(
         public string $id,
         public string $structureId,
@@ -19,10 +22,29 @@ final readonly class PublicationDetails
         public string $body,
         public string $status,
         public ?\DateTimeImmutable $publishedAt,
+        public string $authorId,
+        public string $authorName,
+        public ?BlogCategoryView $category,
+        public array $tags,
     ) {}
 
-    public static function of(Publication $publication): self
+    public static function of(Publication $publication, string $authorName, ?BlogCategoryView $category): self
     {
-        return new self($publication->id()->value(), $publication->structureId()->value(), $publication->language()->value(), $publication->title()->value(), $publication->slug()->value(), $publication->metaTitle()?->value(), $publication->metaDescription()?->value(), $publication->body()->value(), $publication->status()->value, $publication->publishedAt());
+        return new self(
+            $publication->id()->value(),
+            $publication->structureId()->value(),
+            $publication->language()->value(),
+            $publication->title()->value(),
+            $publication->slug()->value(),
+            $publication->metaTitle()?->value(),
+            $publication->metaDescription()?->value(),
+            $publication->body()->value(),
+            $publication->status()->value,
+            $publication->publishedAt(),
+            $publication->authorId()->value(),
+            $authorName,
+            $category,
+            $publication->tags()->values(),
+        );
     }
 }

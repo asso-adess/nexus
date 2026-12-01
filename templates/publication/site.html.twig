@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ site.structureName }}{% endblock %}
+{% block title %}{{ site.filterLabel ? site.filterLabel ~ ' · ' : '' }}{{ site.structureName }}{% endblock %}
 
 {% block body %}
     <article lang="{{ site.language }}">
@@ -11,9 +11,20 @@
                 {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
             {% endfor %}
         </p>
+        {% if site.categories is not empty %}
+            <nav class="filters" aria-label="{{ 'publication.categories'|trans }}">
+                <a href="{{ path('public_site', {code: site.structureCode, language: site.language}) }}" {% if not site.filter %}aria-current="page"{% endif %}>{{ 'publication.all_articles'|trans }}</a>
+                {% for category in site.categories %}
+                    <a href="{{ path('public_site_category', {code: site.structureCode, language: site.language, category: category.slug}) }}" {% if site.filter == 'category' and site.filterLabel == category.name %}aria-current="page"{% endif %}>{{ category.name }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% if site.filter %}
+            <h2>{{ ('publication.filters.' ~ site.filter)|trans({'%label%': site.filterLabel}) }}</h2>
+        {% endif %}
         {% for publication in site.publications %}
             <twig:Card title="{{ publication.title }}">
-                <p class="muted">{{ publication.publishedAt|date('d/m/Y') }}</p>
+                {% include 'publication/_byline.html.twig' with {publication: publication, site: site} %}
                 <p>{{ publication.body|u.truncate(300, '…', false)|nl2br }}</p>
                 <p><a href="{{ path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug}) }}">{{ 'publication.read_more'|trans }}<span class="visually-hidden"> : {{ publication.title }}</span></a></p>
             </twig:Card>

@@ -20,7 +20,7 @@ français dans `features/` : ce sont eux qui font foi.
 | 8  | [ADESS Global Crisis](08-crise.md)                          | Exercices de simulation, injects, RETEX                             | `features/crise`                   |
 | 9  | [Cerveau ADESS](09-cerveau.md)                              | Référentiel de thématiques, assistance par règles                   | `features/cerveau`                 |
 | 10 | [ADESS AI](10-ia.md)                                        | Suggestions d'IA validées par un humain, budget par structure       | `features/knowledge/*-ia.feature`  |
-| 11 | [Sites institutionnels](11-sites.md)                        | Site public par structure et par langue, publications               | `features/sites`                   |
+| 11 | [Sites institutionnels](11-sites.md)                        | Site public par structure et par langue, blog de sensibilisation    | `features/sites`                   |
 | 12 | [Études](12-etudes.md)                                      | Études collaboratives, relecture, publication en fiche              | `features/etudes`                  |
 
 ## Rôles

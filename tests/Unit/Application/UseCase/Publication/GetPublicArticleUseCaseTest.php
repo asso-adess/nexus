@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\UseCase\Publication;
 
+use App\Application\Service\Publication\PublicationViews;
 use App\Application\Service\Publication\PublicSites;
 use App\Application\UseCase\Publication\GetPublicArticle\GetPublicArticleRequest;
 use App\Application\UseCase\Publication\GetPublicArticle\GetPublicArticleUseCase;
+use App\Domain\Entity\Account;
 use App\Domain\Entity\Publication;
 use App\Domain\Entity\Structure;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
+use App\Domain\Port\Repository\AccountRepositoryInterface;
+use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ValueObject\Account\AccountId;
+use App\Domain\ValueObject\Account\PasswordHash;
 use App\Domain\ValueObject\Publication\PublicationId;
+use App\Domain\ValueObject\Shared\EmailAddress;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\LanguageList;
@@ -38,6 +44,7 @@ final class GetPublicArticleUseCaseTest extends TestCase
         $page = $this->useCase($publications)->execute(new GetPublicArticleRequest('ADESS-BE', 'nl', 'nieuws'))->readModel;
 
         self::assertSame('nieuws', $page->article->slug);
+        self::assertSame('Ada Auteur', $page->article->authorName);
         self::assertSame(['ADESS-BE', 'nl', ['fr', 'nl']], [$page->site->structureCode, $page->site->language, $page->site->languages]);
     }
 
@@ -57,8 +64,10 @@ final class GetPublicArticleUseCaseTest extends TestCase
     {
         $structures = $this->createStub(StructureRepositoryInterface::class);
         $structures->method('getByCode')->willReturn(self::structure());
+        $accounts = $this->createStub(AccountRepositoryInterface::class);
+        $accounts->method('get')->willReturn(Account::register(AccountId::make('a'), new EmailAddress('a@adess.test'), new Label('Ada Auteur'), new PasswordHash('h'), new LanguageCode('fr'), new \DateTimeImmutable()));
 
-        return new GetPublicArticleUseCase(new PublicSites($structures), $publications);
+        return new GetPublicArticleUseCase(new PublicSites($structures), $publications, new PublicationViews($accounts, $this->createStub(BlogCategoryRepositoryInterface::class)));
     }
 
     private static function structure(): Structure

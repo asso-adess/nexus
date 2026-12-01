@@ -20,10 +20,13 @@ final readonly class GetPublicSiteProvider implements ProviderInterface
     ) {}
 
     /**
-     * @param array{code?: string, language?: string} $uriVariables
+     * @param array{code?: string, language?: string}                                 $uriVariables
+     * @param array{filters?: array{category?: string, tag?: string, author?: string}} $context
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): PublicSiteOutput
     {
-        return PublicSiteOutput::fromReadModel($this->useCase->execute(new GetPublicSiteRequest($uriVariables['code'] ?? '', $uriVariables['language'] ?? ''))->readModel);
+        $filters = $context['filters'] ?? [];
+
+        return PublicSiteOutput::fromReadModel($this->useCase->execute(new GetPublicSiteRequest($uriVariables['code'] ?? '', $uriVariables['language'] ?? '', $filters['category'] ?? null, $filters['tag'] ?? null, $filters['author'] ?? null))->readModel);
     }
 }

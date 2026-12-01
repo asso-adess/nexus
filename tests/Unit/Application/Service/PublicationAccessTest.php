@@ -9,6 +9,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
+use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
 use App\Domain\Port\Repository\HabilitationRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ValueObject\Shared\Label;
@@ -42,6 +43,6 @@ final class PublicationAccessTest extends TestCase
         $publications = self::createStub(PublicationRepositoryInterface::class);
         $publications->method('slugTaken')->willReturnCallback(static fn (StructureId $structure, LanguageCode $language, Slug $slug): bool => \in_array($slug->value(), $taken, true));
 
-        return new PublicationAccess($publications, new AccessControl(self::createStub(AccountRepositoryInterface::class), self::createStub(HabilitationRepositoryInterface::class)), self::createStub(IdValidatorInterface::class));
+        return new PublicationAccess($publications, self::createStub(BlogCategoryRepositoryInterface::class), new AccessControl(self::createStub(AccountRepositoryInterface::class), self::createStub(HabilitationRepositoryInterface::class)), self::createStub(IdValidatorInterface::class));
     }
 }

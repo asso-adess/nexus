@@ -15,13 +15,26 @@
     <meta property="og:url" content="{{ url('public_article', {code: page.site.structureCode, language: page.site.language, slug: article.slug}) }}">
     <meta property="og:locale" content="{{ page.site.language }}">
     {% if article.publishedAt %}<meta property="article:published_time" content="{{ article.publishedAt|date('c') }}">{% endif %}
+    <meta property="article:author" content="{{ article.authorName }}">
+    {% if article.category %}<meta property="article:section" content="{{ article.category.name }}">{% endif %}
+    {% for tag in article.tags %}<meta property="article:tag" content="{{ tag }}">{% endfor %}
 {% endblock %}
 
 {% block body %}
     <article lang="{{ page.site.language }}" class="article">
         <p class="muted"><a href="{{ path('public_site', {code: page.site.structureCode, language: page.site.language}) }}">{{ page.site.structureName }}</a></p>
         <h1>{{ article.title }}</h1>
-        {% if article.publishedAt %}<p class="muted"><time datetime="{{ article.publishedAt|date('Y-m-d') }}">{{ article.publishedAt|date('d/m/Y') }}</time></p>{% endif %}
+        {% include 'publication/_byline.html.twig' with {publication: article, site: page.site} %}
         <div class="article-body">{{ article.body|nl2br }}</div>
     </article>
+    {% if page.related is not empty %}
+        <aside aria-labelledby="related-title">
+            <h2 id="related-title">{{ 'publication.related'|trans }}</h2>
+            <ul>
+                {% for related in page.related %}
+                    <li><a href="{{ path('public_article', {code: page.site.structureCode, language: page.site.language, slug: related.slug}) }}">{{ related.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </aside>
+    {% endif %}
 {% endblock %}

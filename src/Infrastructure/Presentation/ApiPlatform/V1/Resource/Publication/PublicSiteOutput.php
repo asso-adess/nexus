@@ -10,7 +10,8 @@ final readonly class PublicSiteOutput
 {
     /**
      * @param list<string>            $languages
-     * @param list<PublicationOutput> $publications
+     * @param list<PublicationOutput>  $publications
+     * @param list<BlogCategoryOutput> $categories
      */
     public function __construct(
         public string $code,
@@ -19,10 +20,13 @@ final readonly class PublicSiteOutput
         public string $language,
         public array $languages,
         public array $publications,
+        public array $categories,
+        public ?string $filter,
+        public ?string $filterLabel,
     ) {}
 
     public static function fromReadModel(PublicSite $site): self
     {
-        return new self($site->structureCode, $site->structureName, $site->country, $site->language, $site->languages, array_map(PublicationOutput::fromReadModel(...), $site->publications));
+        return new self($site->structureCode, $site->structureName, $site->country, $site->language, $site->languages, array_map(PublicationOutput::fromReadModel(...), $site->publications), array_map(BlogCategoryOutput::fromReadModel(...), $site->categories), $site->filter, $site->filterLabel);
     }
 }

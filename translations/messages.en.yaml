@@ -461,6 +461,23 @@ publication:
     slug_help: Leave empty to derive it from the title.
     meta_title: Search engine title
     meta_description: Search engine description
+    category: Category
+    no_category: No category
+    categories: Categories
+    no_categories: No category yet.
+    category_name: Name (%language%)
+    category_slug_help: Leave empty to derive it from the name.
+    category_create: Add the category
+    category_created: The category has been added.
+    category_invalid: The category could not be added.
+    tags: Tags
+    tags_help: Lower-case keywords separated by commas (e.g. prevention, school).
+    all_articles: All articles
+    related: Related articles
+    filters:
+        category: 'Category: %label%'
+        tag: 'Tag: #%label%'
+        author: 'Articles by %label%'
 study:
     title: Studies
     none: No study.

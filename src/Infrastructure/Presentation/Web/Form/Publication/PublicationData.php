@@ -27,4 +27,12 @@ final class PublicationData
 
     #[Assert\Length(max: 160)]
     public ?string $metaDescription = null;
+
+    public ?string $categoryId = null;
+
+    /**
+     * Tags separated by commas.
+     */
+    #[Assert\Regex('/^\s*([a-z0-9][a-z0-9-]{1,59}\s*(,\s*|$))*$/', message: 'publication.tags_invalid')]
+    public ?string $tags = null;
 }

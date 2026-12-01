@@ -8,6 +8,7 @@ use App\Domain\Entity\Publication;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
+use App\Domain\ValueObject\Publication\PublicationFilter;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\LanguageCode;
@@ -15,6 +16,7 @@ use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Structure\StructureId;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 
 final readonly class DoctrinePublicationRepository implements PublicationRepositoryInterface
 {
@@ -42,13 +44,59 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return $this->entityManager->getRepository(Publication::class)->findBy(['structureId' => $structureId], ['createdAt' => 'DESC']);
     }
 
-    public function published(StructureId $structureId, LanguageCode $language, int $limit = 50): array
+    public function published(StructureId $structureId, LanguageCode $language, ?PublicationFilter $filter = null, int $limit = 50): array
     {
-        return $this->entityManager->getRepository(Publication::class)->findBy(
-            ['structureId' => $structureId, 'language' => $language, 'status' => PublicationStatus::Published],
-            ['publishedAt' => 'DESC'],
-            $limit,
-        );
+        $builder = $this->online($structureId, $language)->setMaxResults($limit);
+        $filter ??= PublicationFilter::none();
+        if (null !== $filter->categoryId) {
+            $builder->andWhere('p.categoryId = :category')->setParameter('category', $filter->categoryId->value());
+        }
+        if (null !== $filter->tag) {
+            $builder->andWhere("CONCAT(',', p.tags, ',') LIKE :tag")->setParameter('tag', '%,'.$filter->tag->value().',%');
+        }
+        if (null !== $filter->authorId) {
+            $builder->andWhere('p.authorId = :author')->setParameter('author', $filter->authorId->value());
+        }
+
+        /** @var list<Publication> */
+        return $builder->getQuery()->getResult();
+    }
+
+    public function related(Publication $publication, int $limit = 3): array
+    {
+        $builder = $this->online($publication->structureId(), $publication->language())
+            ->andWhere('p.id <> :self')
+            ->setParameter('self', $publication->id()->value())
+            ->setMaxResults($limit);
+        $shared = [];
+        if (null !== $publication->categoryId()) {
+            $shared[] = 'p.categoryId = :category';
+            $builder->setParameter('category', $publication->categoryId()->value());
+        }
+        foreach ($publication->tags()->values() as $index => $tag) {
+            $shared[] = \sprintf("CONCAT(',', p.tags, ',') LIKE :tag%d", $index);
+            $builder->setParameter('tag'.$index, '%,'.$tag.',%');
+        }
+        if ([] === $shared) {
+            return [];
+        }
+        $builder->andWhere('('.implode(' OR ', $shared).')');
+
+        /** @var list<Publication> */
+        return $builder->getQuery()->getResult();
+    }
+
+    private function online(StructureId $structureId, LanguageCode $language): QueryBuilder
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from(Publication::class, 'p')
+            ->where('p.structureId = :structure AND p.language = :language AND p.status = :status')
+            ->setParameter('structure', $structureId->value())
+            ->setParameter('language', $language->value())
+            ->setParameter('status', PublicationStatus::Published->value)
+            ->orderBy('p.publishedAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC');
     }
 
     public function slugTaken(StructureId $structureId, LanguageCode $language, Slug $slug, ?PublicationId $except = null): bool

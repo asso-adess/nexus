@@ -7,6 +7,7 @@ namespace App\Domain\Port\Repository;
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
+use App\Domain\ValueObject\Publication\PublicationFilter;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
@@ -36,7 +37,15 @@ interface PublicationRepositoryInterface
      *
      * @return list<Publication>
      */
-    public function published(StructureId $structureId, LanguageCode $language, int $limit = 50): array;
+    public function published(StructureId $structureId, LanguageCode $language, ?PublicationFilter $filter = null, int $limit = 50): array;
+
+    /**
+     * Other published articles of the same site sharing the category or a tag of this one, the most
+     * recently published first.
+     *
+     * @return list<Publication>
+     */
+    public function related(Publication $publication, int $limit = 3): array;
 
     /**
      * Whether another publication of the site (structure and language) already uses this slug.

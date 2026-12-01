@@ -9,8 +9,12 @@ namespace App\Domain\ReadModel\Publication;
  */
 final readonly class PublicArticle
 {
+    /**
+     * @param list<PublicationDetails> $related articles of the same site sharing its category or a tag
+     */
     public function __construct(
         public SiteHeader $site,
         public PublicationDetails $article,
+        public array $related = [],
     ) {}
 }

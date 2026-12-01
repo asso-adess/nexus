@@ -15,3 +15,10 @@
   `/fr/site/{code}/{langue}/articles/{slug}` (JSON : `GET /api/v1/sites/{code}/{langue}/articles/{slug}`),
   avec un titre et une description pour les moteurs de recherche (balises meta et Open Graph, URL
   canonique). Le plan du site, toutes langues confondues, est à `/site/{code}/sitemap.xml`.
+- **Catégories, tags et auteurs** : un administrateur de la structure crée les catégories du blog,
+  nommées dans les langues de la structure (`POST /api/v1/structures/{id}/blog-categories`, 409 si
+  l'adresse existe, 422 pour une langue non proposée). Chaque article a au plus une catégorie de sa
+  structure et jusqu'à 10 tags. Le site se filtre par catégorie (`/fr/site/{code}/{langue}/categories/{slug}`),
+  par tag (`.../tags/{tag}`) ou par auteur (`.../auteurs/{id}`) ; en JSON :
+  `?category=`, `?tag=`, `?author=`. Une page d'article propose jusqu'à 3 **articles liés** (même
+  catégorie ou tag commun).

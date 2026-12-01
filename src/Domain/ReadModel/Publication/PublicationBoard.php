@@ -9,6 +9,7 @@ final readonly class PublicationBoard
     /**
      * @param list<string>             $languages    languages the structure publishes in
      * @param list<PublicationDetails> $publications
+     * @param list<BlogCategoryView>   $categories   categories of the structure's blog
      */
     public function __construct(
         public string $structureId,
@@ -16,5 +17,6 @@ final readonly class PublicationBoard
         public bool $canPublish,
         public array $languages,
         public array $publications,
+        public array $categories,
     ) {}
 }

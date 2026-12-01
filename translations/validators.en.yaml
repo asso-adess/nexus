@@ -1,0 +1,2 @@
+publication:
+    tags_invalid: Tags are lower-case words, digits or dashes, separated by commas.
