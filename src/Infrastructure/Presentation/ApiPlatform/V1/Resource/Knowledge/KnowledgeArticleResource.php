@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Presentation\ApiPlatform\V1\Resource\Knowledge;
+
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\OpenApi\Model\Operation;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\WriteArticleProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\GetArticleProvider;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\SearchArticlesProvider;
+
+#[ApiResource(
+    shortName: 'KnowledgeArticle',
+    operations: [
+        new GetCollection(
+            uriTemplate: '/knowledge-articles',
+            openapi: new Operation(tags: self::TAGS, summary: 'Search the articles I may read (?q=, ?structureId=); anonymous visitors see public ones'),
+            paginationEnabled: false,
+            output: KnowledgeArticleOutput::class,
+            provider: SearchArticlesProvider::class,
+        ),
+        new Post(
+            uriTemplate: '/knowledge-articles',
+            openapi: new Operation(tags: self::TAGS, summary: 'Write an article on behalf of one of my structures'),
+            security: "is_granted('ROLE_USER')",
+            input: WriteArticleInput::class,
+            output: KnowledgeArticleOutput::class,
+            processor: WriteArticleProcessor::class,
+        ),
+        new Get(
+            uriTemplate: '/knowledge-articles/{id}',
+            openapi: new Operation(tags: self::TAGS, summary: 'An article, when I may read it (404 otherwise)'),
+            output: KnowledgeArticleOutput::class,
+            provider: GetArticleProvider::class,
+        ),
+    ],
+    routePrefix: '/v1',
+)]
+final class KnowledgeArticleResource
+{
+    public const array TAGS = ['V1 - Knowledge'];
+}

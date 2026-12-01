@@ -277,3 +277,26 @@ digest:
     greeting: Hello %name%,
     intro: "Here is what happened since your last digest:"
     open: See my notifications
+knowledge:
+    title: Knowledge
+    none: No article to show.
+    read: Read the article
+    write: Write an article
+    write_submit: Save the article
+    written: The article has been saved.
+    no_structure: Join a structure to write articles on its behalf.
+    structure: Structure
+    article_title: Article title
+    content: Content
+    level: Diffusion level
+    updated: Updated on %date%
+    levels:
+        public: Public
+        members: Ecosystem members
+        structure: Members of the structure
+        restricted: Restricted (coordination)
+    statuses:
+        draft: Draft
+        in_review: In review
+        validated: Validated
+        archived: Archived

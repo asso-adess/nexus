@@ -47,6 +47,16 @@ final readonly class AccessControl
     }
 
     /**
+     * The reader of a public resource: an active account, or null for an anonymous visitor.
+     *
+     * @throws ActionNotAllowedException
+     */
+    public function visitor(?string $actorId): ?Account
+    {
+        return null === $actorId ? null : $this->actor($actorId);
+    }
+
+    /**
      * @throws ActionNotAllowedException
      */
     public function platformAdmin(string $actorId): Account

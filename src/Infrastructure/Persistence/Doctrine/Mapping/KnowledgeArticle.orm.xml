@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\KnowledgeArticle" table="knowledge_articles">
+        <indexes>
+            <index name="idx_knowledge_structure" columns="structure_id,status"/>
+            <index name="idx_knowledge_updated" columns="updated_at"/>
+        </indexes>
+        <id name="id" type="knowledge_article_id" column="id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="authorId" type="account_id"/>
+        <field name="title" type="label" length="120"/>
+        <field name="content" type="text_value"/>
+        <field name="level" type="string" length="20" enum-type="App\Domain\ValueObject\Knowledge\DiffusionLevel"/>
+        <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Knowledge\ArticleStatus"/>
+        <field name="createdAt" type="datetime_immutable"/>
+        <field name="updatedAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>
