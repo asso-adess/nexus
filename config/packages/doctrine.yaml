@@ -31,6 +31,8 @@ doctrine:
             mission_id: App\Infrastructure\Persistence\Doctrine\Type\MissionIdType
             participation_id: App\Infrastructure\Persistence\Doctrine\Type\ParticipationIdType
             day: App\Infrastructure\Persistence\Doctrine\Type\DayType
+            contribution_id: App\Infrastructure\Persistence\Doctrine\Type\ContributionIdType
+            duration: App\Infrastructure\Persistence\Doctrine\Type\DurationType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
