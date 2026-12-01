@@ -314,3 +314,24 @@ knowledge:
         in_review: En relecture
         validated: Validée
         archived: Archivée
+exercise:
+    title: Exercices
+    none: Aucun exercice planifié.
+    open: Voir l'exercice
+    plan: Planifier un exercice
+    plan_submit: Planifier l'exercice
+    planned: L'exercice a été planifié.
+    title_field: Titre de l'exercice
+    scenario: Scénario
+    scheduled_on: Date de l'exercice
+    on: Le %date%
+    participants: Participants
+    participant_count: "%count% participant(s)"
+    no_participant: Aucun participant inscrit.
+    register: M'inscrire à l'exercice
+    registered: Vous êtes inscrit à l'exercice.
+    you_are_registered: Vous êtes inscrit
+    statuses:
+        planned: Planifié
+        running: En cours
+        finished: Terminé

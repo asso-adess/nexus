@@ -39,6 +39,8 @@ doctrine:
             notification_id: App\Infrastructure\Persistence\Doctrine\Type\NotificationIdType
             quiet_hours: App\Infrastructure\Persistence\Doctrine\Type\QuietHoursType
             knowledge_article_id: App\Infrastructure\Persistence\Doctrine\Type\KnowledgeArticleIdType
+            exercise_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseIdType
+            exercise_participant_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseParticipantIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

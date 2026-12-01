@@ -314,3 +314,24 @@ knowledge:
         in_review: In review
         validated: Validated
         archived: Archived
+exercise:
+    title: Exercises
+    none: No exercise planned.
+    open: Open the exercise
+    plan: Plan an exercise
+    plan_submit: Plan the exercise
+    planned: The exercise has been planned.
+    title_field: Exercise title
+    scenario: Scenario
+    scheduled_on: Exercise date
+    on: On %date%
+    participants: Participants
+    participant_count: "%count% participant(s)"
+    no_participant: No participant registered.
+    register: Register to the exercise
+    registered: You are registered to the exercise.
+    you_are_registered: You are registered
+    statuses:
+        planned: Planned
+        running: Running
+        finished: Finished

@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ exercise.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_exercises', {id: exercise.structureId}) }}">← {{ 'exercise.title'|trans }}</a></p>
+    <h1>{{ exercise.title }}</h1>
+    <p>
+        <span class="badge">{{ ('exercise.statuses.' ~ exercise.status)|trans }}</span>
+        {{ 'exercise.on'|trans({'%date%': exercise.scheduledOn|date('d/m/Y')}) }}
+    </p>
+    <h2>{{ 'exercise.scenario'|trans }}</h2>
+    <div class="article">{{ exercise.scenario|nl2br }}</div>
+
+    <h2>{{ 'exercise.participants'|trans }}</h2>
+    <ul>
+        {% for participant in exercise.participants %}
+            <li>{{ participant.displayName }}</li>
+        {% else %}
+            <li>{{ 'exercise.no_participant'|trans }}</li>
+        {% endfor %}
+    </ul>
+    {% if exercise.registered %}
+        <p><span class="badge">{{ 'exercise.you_are_registered'|trans }}</span></p>
+    {% elseif exercise.status != 'finished' %}
+        <form method="post" action="{{ path('exercise_register', {id: exercise.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('register-' ~ exercise.id) }}">
+            <button type="submit">{{ 'exercise.register'|trans }}</button>
+        </form>
+    {% endif %}
+    {% block conduct %}{% endblock %}
+{% endblock %}

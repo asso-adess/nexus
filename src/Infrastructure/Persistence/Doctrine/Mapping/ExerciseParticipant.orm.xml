@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\ExerciseParticipant" table="exercise_participants">
+        <unique-constraints>
+            <unique-constraint name="uniq_exercise_participants" columns="exercise_id,account_id"/>
+        </unique-constraints>
+        <id name="id" type="exercise_participant_id" column="id"/>
+        <field name="exerciseId" type="exercise_id"/>
+        <field name="accountId" type="account_id"/>
+        <field name="registeredAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>
