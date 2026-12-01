@@ -14,6 +14,11 @@ use App\Domain\ValueObject\Ai\Prompt;
  */
 final readonly class DisabledLanguageModel implements LanguageModelInterface
 {
+    public function isEnabled(): bool
+    {
+        return false;
+    }
+
     public function complete(Prompt $prompt): Completion
     {
         throw LanguageModelUnavailableException::disabled();

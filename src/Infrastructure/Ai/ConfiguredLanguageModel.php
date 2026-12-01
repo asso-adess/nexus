@@ -24,11 +24,18 @@ final readonly class ConfiguredLanguageModel implements LanguageModelInterface
         private string $provider,
     ) {}
 
+    public function isEnabled(): bool
+    {
+        return $this->model()->isEnabled();
+    }
+
     public function complete(Prompt $prompt): Completion
     {
-        return match ($this->provider) {
-            'openai_compatible' => $this->openAiCompatible->complete($prompt),
-            default => $this->disabled->complete($prompt),
-        };
+        return $this->model()->complete($prompt);
+    }
+
+    private function model(): LanguageModelInterface
+    {
+        return 'openai_compatible' === $this->provider ? $this->openAiCompatible : $this->disabled;
     }
 }

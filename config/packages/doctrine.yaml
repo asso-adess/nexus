@@ -35,6 +35,7 @@ doctrine:
             contribution_id: App\Infrastructure\Persistence\Doctrine\Type\ContributionIdType
             duration: App\Infrastructure\Persistence\Doctrine\Type\DurationType
             inject_offset: App\Infrastructure\Persistence\Doctrine\Type\InjectOffsetType
+            usage_units: App\Infrastructure\Persistence\Doctrine\Type\UsageUnitsType
             activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
             attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
             verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
@@ -47,6 +48,7 @@ doctrine:
             lesson_id: App\Infrastructure\Persistence\Doctrine\Type\LessonIdType
             theme_id: App\Infrastructure\Persistence\Doctrine\Type\ThemeIdType
             ai_suggestion_id: App\Infrastructure\Persistence\Doctrine\Type\AiSuggestionIdType
+            ai_usage_id: App\Infrastructure\Persistence\Doctrine\Type\AiUsageIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

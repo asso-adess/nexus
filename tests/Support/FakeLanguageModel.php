@@ -22,6 +22,11 @@ final class FakeLanguageModel implements LanguageModelInterface
         self::$available = $available;
     }
 
+    public function isEnabled(): bool
+    {
+        return self::$available;
+    }
+
     public function complete(Prompt $prompt): Completion
     {
         if (!self::$available) {

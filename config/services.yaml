@@ -42,6 +42,7 @@ services:
     # —— Repositories (Doctrine, ADR 0015) ——
     App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
     App\Domain\Port\Repository\AiSuggestionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiSuggestionRepository'
+    App\Domain\Port\Repository\AiUsageRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiUsageRepository'
     App\Domain\Port\Repository\ActivityLogRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineActivityLogRepository'
     App\Domain\Port\Repository\AttestationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAttestationRepository'
     App\Domain\Port\Repository\ContributionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineContributionRepository'

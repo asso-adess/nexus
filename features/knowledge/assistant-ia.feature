@@ -33,6 +33,7 @@ Fonctionnalité: Assistant IA sous validation humaine
 
   Scénario: Une proposition de l'IA n'entre dans le brouillon qu'après acceptation
     Étant donné l'assistant IA est activé
+    Et la structure "ADESS-FR" dispose d'un budget IA de 1000 unités
     Quand je visite la page "/fr/connaissances/{fiche}"
     Et je soumets le formulaire avec le bouton "Suggérer un résumé (IA)"
     Alors je vois "Une proposition de résumé a été produite."

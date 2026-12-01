@@ -411,6 +411,21 @@ brain:
         content: "Mot « %value% » dans le contenu"
         skill: "Compétence vérifiée : %value%"
 ai:
+    budget:
+        title: Budget IA
+        monthly: unités par mois
+        used: unités utilisées ce mois-ci
+        remaining: unités restantes
+        monthly_field: Budget mensuel (unités)
+        save: Enregistrer le budget
+        saved: Le budget IA a été enregistré.
+        log: Journal des usages
+        when: Date
+        member: Membre
+        purpose: Usage
+        provider: Fournisseur
+        units: Unités
+        no_usage: Aucun usage de l'IA.
     title: Assistant IA
     notice: Les propositions de l'IA ne sont jamais publiées sans votre validation ; un résumé accepté rejoint le brouillon, qui repasse en relecture.
     suggest: Suggérer un résumé (IA)
