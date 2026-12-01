@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure\Persistence\Doctrine\Fixtures;
+
+use App\Application\UseCase\Account\CreatePlatformAdmin\CreatePlatformAdminRequest;
+use App\Application\UseCase\Account\CreatePlatformAdmin\CreatePlatformAdminUseCase;
+use App\Application\UseCase\Account\RegisterAccount\RegisterAccountRequest;
+use App\Application\UseCase\Account\RegisterAccount\RegisterAccountUseCase;
+use App\Application\UseCase\Account\ReviewAccount\ReviewAccountRequest;
+use App\Application\UseCase\Account\ReviewAccount\ReviewAccountUseCase;
+use App\Application\UseCase\Ai\SetAiBudget\SetAiBudgetRequest;
+use App\Application\UseCase\Ai\SetAiBudget\SetAiBudgetUseCase;
+use App\Application\UseCase\Habilitation\GrantHabilitation\GrantHabilitationRequest;
+use App\Application\UseCase\Habilitation\GrantHabilitation\GrantHabilitationUseCase;
+use App\Application\UseCase\Skill\CreateSkill\CreateSkillRequest;
+use App\Application\UseCase\Skill\CreateSkill\CreateSkillUseCase;
+use App\Application\UseCase\Structure\CreateStructure\CreateStructureRequest;
+use App\Application\UseCase\Structure\CreateStructure\CreateStructureUseCase;
+use App\Application\UseCase\Theme\CreateTheme\CreateThemeRequest;
+use App\Application\UseCase\Theme\CreateTheme\CreateThemeUseCase;
+use App\Domain\Exception\DomainException;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Persistence\ObjectManager;
+
+/**
+ * Demo network: the international structure and three national ones, validated accounts with
+ * their roles, the skill and theme referentials, an AI budget. Built through the use cases, so
+ * every Domain invariant holds.
+ */
+final class NetworkFixtures extends Fixture
+{
+    public function __construct(
+        private readonly CreateStructureUseCase $createStructure,
+        private readonly CreatePlatformAdminUseCase $createAdmin,
+        private readonly RegisterAccountUseCase $register,
+        private readonly ReviewAccountUseCase $review,
+        private readonly GrantHabilitationUseCase $grant,
+        private readonly CreateSkillUseCase $createSkill,
+        private readonly CreateThemeUseCase $createTheme,
+        private readonly SetAiBudgetUseCase $setAiBudget,
+    ) {}
+
+    /**
+     * @throws DomainException
+     */
+    public function load(ObjectManager $manager): void
+    {
+        $international = $this->createStructure->execute(new CreateStructureRequest('ADESS-INT', 'ADESS International', 'international', ['fr', 'en']))->readModel->id;
+        $structures = [
+            'ADESS-FR' => $this->createStructure->execute(new CreateStructureRequest('ADESS-FR', 'ADESS France', 'national', ['fr'], 'FR', $international))->readModel->id,
+            'ADESS-BE' => $this->createStructure->execute(new CreateStructureRequest('ADESS-BE', 'ADESS Belgique', 'national', ['fr', 'nl'], 'BE', $international))->readModel->id,
+            'ADESS-CI' => $this->createStructure->execute(new CreateStructureRequest('ADESS-CI', 'ADESS Côte d\'Ivoire', 'national', ['fr'], 'CI', $international))->readModel->id,
+        ];
+
+        $admin = $this->createAdmin->execute(new CreatePlatformAdminRequest(DemoDirectory::ADMIN, 'Ada Admin', DemoDirectory::PASSWORD))->readModel->id;
+        $members = [
+            DemoDirectory::COORDINATOR => ['Chloé Martin', 'ADESS-FR', 'coordinator'],
+            DemoDirectory::STRUCTURE_ADMIN => ['Marc Durand', 'ADESS-FR', 'admin'],
+            DemoDirectory::REVIEWER => ['Rémi Bernard', 'ADESS-FR', 'coordinator'],
+            DemoDirectory::VOLUNTEER => ['Léa Petit', 'ADESS-FR', 'member'],
+            DemoDirectory::BELGIAN_ADMIN => ['Sofie Peeters', 'ADESS-BE', 'admin'],
+            DemoDirectory::APPLICANT => ['Nina Kouassi', null, null],
+        ];
+        foreach ($members as $email => [$name, $structure, $role]) {
+            $id = $this->register->execute(new RegisterAccountRequest($email, $name, DemoDirectory::PASSWORD))->readModel->id;
+            $this->review->execute(new ReviewAccountRequest($admin, $id, 'validate'));
+            if (null !== $structure && null !== $role) {
+                $this->grant->execute(new GrantHabilitationRequest($admin, $structures[$structure], $email, $role));
+            }
+        }
+        $this->register->execute(new RegisterAccountRequest(DemoDirectory::PENDING, 'Paul Attente', DemoDirectory::PASSWORD));
+
+        foreach ([['first-aid', 'Premiers secours', 'First aid'], ['logistics', 'Logistique', 'Logistics'], ['crisis-management', 'Gestion de crise', 'Crisis management']] as [$code, $fr, $en]) {
+            $this->createSkill->execute(new CreateSkillRequest($admin, $code, $fr, $en));
+        }
+        $this->createTheme->execute(new CreateThemeRequest($admin, 'food-aid', 'Aide alimentaire', 'Food aid', 'alimentaire, distribution, colis, repas, food'));
+        $this->createTheme->execute(new CreateThemeRequest($admin, 'emergency', 'Urgence et crise', 'Emergency and crisis', 'crise, inondation, urgence, évacuation, flood'));
+
+        $this->setAiBudget->execute(new SetAiBudgetRequest($admin, $structures['ADESS-FR'], 5000));
+    }
+}
