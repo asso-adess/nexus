@@ -82,10 +82,16 @@ final class Account
 
     /**
      * Written by the workflow engine only: use cases go through WorkflowEngineInterface.
+     *
+     * @param array<mixed> $context
      */
-    public function setStatus(AccountStatus $status, \DateTimeImmutable $now = new \DateTimeImmutable()): void
+    public function setStatus(AccountStatus $status, array $context = []): void
     {
         $this->status = $status;
+    }
+
+    public function markReviewed(\DateTimeImmutable $now): void
+    {
         $this->reviewedAt = $now;
     }
 

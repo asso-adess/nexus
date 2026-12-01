@@ -2,6 +2,7 @@ app:
     name: Écosystème ADESS
     footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
 nav:
+    admin: Administration
     login: Connexion
     logout: Déconnexion
     register: Inscription
@@ -59,6 +60,11 @@ structure:
         national: Association nationale
     languages: Langues
 account:
+    status:
+        pending: En attente
+        active: Actif
+        rejected: Refusé
+        suspended: Suspendu
     email: Adresse e-mail
     display_name: Nom affiché
     password: Mot de passe
@@ -72,3 +78,19 @@ account:
         title: Connexion
         submit: Se connecter
         no_account: Pas encore de compte ?
+admin:
+    accounts:
+        title: Comptes
+        empty: Aucun compte dans cet état.
+        status: Statut
+        created: Inscription
+        action:
+            validate: Valider
+            reject: Refuser
+            suspend: Suspendre
+            reinstate: Réactiver
+        reviewed:
+            validate: Le compte a été validé.
+            reject: Le compte a été refusé.
+            suspend: Le compte a été suspendu.
+            reinstate: Le compte a été réactivé.

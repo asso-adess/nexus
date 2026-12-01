@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.accounts.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'admin.accounts.title'|trans }}</h1>
+    <nav class="tabs">
+        {% for s in ['pending', 'active', 'suspended', 'rejected'] %}
+            <a href="{{ path('admin_accounts', {statut: s}) }}" class="button {{ s == status ? '' : 'secondary' }}">{{ ('account.status.' ~ s)|trans }}</a>
+        {% endfor %}
+    </nav>
+    {% include 'admin/_accounts_table.html.twig' %}
+{% endblock %}

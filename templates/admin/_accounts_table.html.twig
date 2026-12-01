@@ -1,0 +1,26 @@
+{% set transitions = {pending: ['validate', 'reject'], active: ['suspend'], suspended: ['reinstate'], rejected: []} %}
+{% if accounts is empty %}
+    <p>{{ 'admin.accounts.empty'|trans }}</p>
+{% else %}
+    <table>
+        <thead><tr><th>{{ 'account.display_name'|trans }}</th><th>{{ 'account.email'|trans }}</th><th>{{ 'admin.accounts.status'|trans }}</th><th>{{ 'admin.accounts.created'|trans }}</th><th></th></tr></thead>
+        <tbody>
+        {% for account in accounts %}
+            <tr>
+                <td>{{ account.displayName }}{% if account.platformAdmin %} <span class="badge">admin</span>{% endif %}</td>
+                <td>{{ account.email }}</td>
+                <td><span class="badge">{{ ('account.status.' ~ account.status)|trans }}</span></td>
+                <td>{{ account.createdAt|date('d/m/Y') }}</td>
+                <td>
+                    {% for transition in transitions[account.status] ?? [] %}
+                        <form method="post" action="{{ path('admin_account_review', {id: account.id, transition: transition, statut: account.status}) }}" class="inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('review-' ~ account.id) }}">
+                            <button type="submit" class="{{ transition in ['reject', 'suspend'] ? 'danger' : '' }}">{{ ('admin.accounts.action.' ~ transition)|trans }}</button>
+                        </form>
+                    {% endfor %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}

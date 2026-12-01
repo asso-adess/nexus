@@ -25,8 +25,8 @@ reasons.
 - **Value Objects** for every business scalar (`final readonly`, validated in the constructor, throwing
   `App\Domain\Exception\InvalidValueException`). Never throw `\InvalidArgumentException` in the Domain
   or Application layers.
-- **Business exceptions** extend `NotFoundException` (404), `AlreadyExistException` (409) or
-  `InvalidDataException` (422); the HTTP mapping lives only in `config/packages/api_platform.yaml`.
+- **Business exceptions** extend `NotFoundException` (404), `AlreadyExistException` (409),
+  `InvalidDataException` (422) or `ForbiddenException` (403); the HTTP mapping lives only in `config/packages/api_platform.yaml`.
   Messages never contain personal data.
 - **Doctrine**: entities are mapped in XML in `src/Infrastructure/Persistence/Doctrine/Mapping/`, never
   with attributes; one DBAL type per stored Value Object in `.../Doctrine/Type/`; repositories in

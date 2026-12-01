@@ -6,9 +6,12 @@ namespace App\Infrastructure\Presentation\ApiPlatform\V1\Resource\Account;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Account\RegisterAccountProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Account\ReviewAccountProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\ListAccountsProvider;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\MeProvider;
 
 #[ApiResource(
@@ -20,6 +23,24 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\MeProv
             input: RegisterAccountInput::class,
             output: AccountOutput::class,
             processor: RegisterAccountProcessor::class,
+        ),
+        new GetCollection(
+            uriTemplate: '/accounts',
+            openapi: new Operation(tags: self::TAGS, summary: 'List accounts, filtered by ?status= and ?search= (platform administrators)'),
+            paginationEnabled: false,
+            security: "is_granted('ROLE_USER')",
+            output: AccountOutput::class,
+            provider: ListAccountsProvider::class,
+        ),
+        new Post(
+            uriTemplate: '/accounts/{id}/review',
+            openapi: new Operation(tags: self::TAGS, summary: 'Validate, reject, suspend or reinstate an account (platform administrators)'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ReviewAccountInput::class,
+            output: AccountOutput::class,
+            read: false,
+            processor: ReviewAccountProcessor::class,
         ),
         new Get(
             uriTemplate: '/me',
