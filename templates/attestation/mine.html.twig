@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'attestation.mine'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'attestation.mine'|trans }}</h1>
+    {% for attestation in attestations %}
+        {% include 'attestation/_attestation.html.twig' %}
+    {% else %}
+        <p>{{ 'attestation.none'|trans }}</p>
+    {% endfor %}
+{% endblock %}

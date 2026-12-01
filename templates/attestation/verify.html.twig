@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'attestation.verify'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'attestation.verify'|trans }}</h1>
+    <form method="get">
+        <div class="field">
+            <label for="code">{{ 'attestation.code'|trans }}</label>
+            <input id="code" name="code" value="{{ code }}" placeholder="XXXX-XXXX-XXXX" required>
+        </div>
+        <button type="submit">{{ 'attestation.verify_submit'|trans }}</button>
+    </form>
+    {% if attestation %}
+        <twig:Alert type="success">{{ 'attestation.authentic'|trans }}</twig:Alert>
+        {% include 'attestation/_attestation.html.twig' %}
+    {% elseif unknown %}
+        <twig:Alert type="error">{{ 'attestation.unknown'|trans }}</twig:Alert>
+    {% endif %}
+{% endblock %}

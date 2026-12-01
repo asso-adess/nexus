@@ -224,3 +224,21 @@ activity:
     sources:
         validated_contribution: Contribution validée
         personal: Note personnelle
+attestation:
+    title: Attestations
+    mine: Mes attestations
+    none: Aucune attestation.
+    certifies: "%structure% atteste l'engagement bénévole de"
+    time: "%hours% h de bénévolat validées"
+    skills: Compétences vérifiées
+    issued_on: Délivrée le %date%
+    code: Code de vérification
+    verify: Vérifier une attestation
+    verify_submit: Vérifier
+    authentic: Cette attestation est authentique.
+    unknown: Aucune attestation ne correspond à ce code.
+    issue: Délivrer une attestation
+    member: Membre
+    issue_submit: Délivrer l'attestation
+    issued: L'attestation a été délivrée.
+    issued_list: Attestations délivrées
