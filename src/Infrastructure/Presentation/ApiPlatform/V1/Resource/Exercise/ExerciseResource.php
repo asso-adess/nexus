@@ -9,8 +9,11 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ConductExerciseProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\PlanExerciseProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\RegisterToExerciseProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ReleaseInjectProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ScheduleInjectProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Exercise\GetExerciseProvider;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Exercise\ListExercisesProvider;
 
@@ -50,6 +53,36 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Exercise\ListE
             read: false,
             deserialize: false,
             processor: RegisterToExerciseProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/exercises/{id}/conduct',
+            openapi: new Operation(tags: self::TAGS, summary: 'Start or finish an exercise (coordinators)'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: ConductExerciseInput::class,
+            output: ExerciseOutput::class,
+            read: false,
+            processor: ConductExerciseProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/exercises/{id}/injects',
+            openapi: new Operation(tags: self::TAGS, summary: 'Schedule an inject at T+N minutes (coordinators)'),
+            security: "is_granted('ROLE_USER')",
+            input: ScheduleInjectInput::class,
+            output: ExerciseOutput::class,
+            read: false,
+            processor: ScheduleInjectProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/injects/{id}/release',
+            openapi: new Operation(tags: self::TAGS, summary: 'Release an inject to the players while the exercise runs (coordinators)'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            output: ExerciseOutput::class,
+            read: false,
+            deserialize: false,
+            processor: ReleaseInjectProcessor::class,
         ),
     ],
     routePrefix: '/v1',

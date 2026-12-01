@@ -9,6 +9,8 @@ use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Exercise\ExerciseParticipantId;
 use App\Domain\ValueObject\Exercise\ExerciseStatus;
+use App\Domain\ValueObject\Exercise\InjectId;
+use App\Domain\ValueObject\Exercise\InjectOffset;
 use App\Domain\ValueObject\Shared\Day;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
@@ -21,6 +23,10 @@ use App\Domain\ValueObject\Structure\StructureId;
 final class Exercise
 {
     private ExerciseStatus $status = ExerciseStatus::Planned;
+
+    private ?\DateTimeImmutable $startedAt = null;
+
+    private ?\DateTimeImmutable $finishedAt = null;
 
     public function __construct(
         private ExerciseId $id,
@@ -42,6 +48,56 @@ final class Exercise
         }
 
         return new ExerciseParticipant($participantId, $this->id, $accountId, $now);
+    }
+
+    /**
+     * Schedules an inject of the scenario, while the exercise is not finished.
+     *
+     * @throws ExerciseClosedException
+     */
+    public function scheduleInject(InjectId $injectId, Label $title, Text $message, InjectOffset $offset): Inject
+    {
+        if (ExerciseStatus::Finished === $this->status) {
+            throw ExerciseClosedException::finished();
+        }
+
+        return new Inject($injectId, $this->id, $title, $message, $offset);
+    }
+
+    /**
+     * Releases an inject to the players, while the exercise is running.
+     *
+     * @throws ExerciseClosedException
+     */
+    public function release(Inject $inject, \DateTimeImmutable $now): void
+    {
+        if (ExerciseStatus::Running !== $this->status) {
+            throw ExerciseClosedException::notRunning();
+        }
+        $inject->release($now);
+    }
+
+    /**
+     * Records when the exercise started or finished, after a workflow transition.
+     */
+    public function recordConduct(\DateTimeImmutable $now): void
+    {
+        if (ExerciseStatus::Running === $this->status) {
+            $this->startedAt ??= $now;
+        }
+        if (ExerciseStatus::Finished === $this->status) {
+            $this->finishedAt ??= $now;
+        }
+    }
+
+    public function startedAt(): ?\DateTimeImmutable
+    {
+        return $this->startedAt;
+    }
+
+    public function finishedAt(): ?\DateTimeImmutable
+    {
+        return $this->finishedAt;
     }
 
     public function id(): ExerciseId

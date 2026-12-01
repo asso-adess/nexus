@@ -13,20 +13,27 @@ use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\ExerciseRepositoryInterface;
+use App\Domain\Port\Workflow\WorkflowEngineInterface;
 use App\Domain\ReadModel\Exercise\ExerciseDetails;
 use App\Domain\ReadModel\Exercise\ExerciseParticipantView;
+use App\Domain\ReadModel\Exercise\InjectView;
+use App\Domain\ReadModel\Exercise\TimelineEntry;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 
 /**
- * Loads an exercise for an actor of its structure, and presents it.
+ * Loads an exercise for an actor of its structure, and presents it: coordinators see every inject
+ * and the conduct steps, players only the injects already released.
  */
 final readonly class ExerciseAccess
 {
+    public const string WORKFLOW = 'exercise';
+
     public function __construct(
         private ExerciseRepositoryInterface $exercises,
         private AccountRepositoryInterface $accounts,
         private AccessControl $accessControl,
+        private WorkflowEngineInterface $workflow,
     ) {}
 
     /**
@@ -57,6 +64,26 @@ final readonly class ExerciseAccess
             $participants[] = new ExerciseParticipantView($participant->accountId()->value(), $this->accounts->get($participant->accountId())->displayName()->value(), $participant->registeredAt());
         }
 
+        $canManage = $this->accessControl->has($actor, $exercise->structureId(), HabilitationRole::Coordinator);
+        $injects = [];
+        $timeline = [];
+        foreach ($this->exercises->injectsOf($exercise->id()) as $inject) {
+            if ($canManage || $inject->isReleased()) {
+                $injects[] = InjectView::of($inject);
+            }
+            if (null !== $releasedAt = $inject->releasedAt()) {
+                $timeline[] = new TimelineEntry($releasedAt, 'inject', $inject->title()->value());
+            }
+        }
+        if (null !== $startedAt = $exercise->startedAt()) {
+            $timeline[] = new TimelineEntry($startedAt, 'started');
+        }
+        if (null !== $finishedAt = $exercise->finishedAt()) {
+            $timeline[] = new TimelineEntry($finishedAt, 'finished');
+        }
+        $order = ['started' => 0, 'inject' => 1, 'finished' => 2];
+        usort($timeline, static fn (TimelineEntry $a, TimelineEntry $b): int => [$a->at, $order[$a->event] ?? 1] <=> [$b->at, $order[$b->event] ?? 1]);
+
         return new ExerciseDetails(
             $exercise->id()->value(),
             $exercise->structureId()->value(),
@@ -66,7 +93,10 @@ final readonly class ExerciseAccess
             $exercise->status()->value,
             $participants,
             $registered,
-            $this->accessControl->has($actor, $exercise->structureId(), HabilitationRole::Coordinator),
+            $canManage,
+            $injects,
+            $timeline,
+            $canManage ? $this->workflow->enabledTransitions(self::WORKFLOW, $exercise) : [],
         );
     }
 }

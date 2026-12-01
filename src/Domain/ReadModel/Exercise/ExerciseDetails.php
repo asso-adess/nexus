@@ -8,6 +8,9 @@ final readonly class ExerciseDetails
 {
     /**
      * @param list<ExerciseParticipantView> $participants
+     * @param list<InjectView>              $injects     all of them for coordinators, the released ones for players
+     * @param list<TimelineEntry>           $timeline    chronological
+     * @param list<string>                  $transitions conduct steps the reader may take
      */
     public function __construct(
         public string $id,
@@ -19,5 +22,8 @@ final readonly class ExerciseDetails
         public array $participants,
         public bool $registered,
         public bool $canManage,
+        public array $injects = [],
+        public array $timeline = [],
+        public array $transitions = [],
     ) {}
 }

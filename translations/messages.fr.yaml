@@ -315,6 +315,32 @@ knowledge:
         validated: Validée
         archived: Archivée
 exercise:
+    conduct: Conduite de l'exercice
+    transitions:
+        start: Démarrer l'exercice
+        finish: Terminer l'exercice
+    conducted:
+        start: L'exercice a démarré.
+        finish: L'exercice est terminé.
+    timeline: Chronologie
+    timeline_empty: L'exercice n'a pas encore démarré.
+    events:
+        started: Début de l'exercice
+        inject: Inject
+        finished: Fin de l'exercice
+    inject:
+        title: Injects
+        none: Aucun inject.
+        title_field: Titre de l'inject
+        message: Message
+        offset: Moment (minutes après le début)
+        offset_short: Moment
+        schedule: Programmer un inject
+        schedule_submit: Programmer l'inject
+        scheduled: L'inject a été programmé.
+        release: Déclencher
+        released: L'inject a été déclenché.
+        released_at: Déclenché à %time%
     title: Exercices
     none: Aucun exercice planifié.
     open: Voir l'exercice

@@ -55,4 +55,53 @@ final class ExerciseApiTest extends ApiTestCase
         $client->request('POST', "/api/v1/exercises/{$exercise['id']}/registrations", ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(403);
     }
+
+    public function testACoordinatorConductsTheExerciseWithInjects(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::accounts()->create('lea@adess.test');
+        self::habilitations()->grant('lea@adess.test', $network['france'], 'member');
+        self::signedInAs($client, 'chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        $exercise = $client->request('POST', "/api/v1/structures/{$network['france']}/exercises", ['headers' => self::json(), 'json' => ['title' => 'Crue', 'scenario' => 'Montée des eaux.', 'scheduledOn' => '2027-03-15']])->toArray();
+        self::assertIsString($exercise['id']);
+        $url = "/api/v1/exercises/{$exercise['id']}";
+        self::assertSame(['start'], $exercise['transitions']);
+
+        $scheduled = $client->request('POST', "{$url}/injects", ['headers' => self::json(), 'json' => ['title' => 'Appel du maire', 'message' => 'Il demande un point de situation.', 'offsetMinutes' => 30]])->toArray();
+        self::assertResponseStatusCodeSame(201);
+        $client->request('POST', "{$url}/injects", ['headers' => self::json(), 'json' => ['title' => 'X', 'message' => 'Y', 'offsetMinutes' => -5]]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertIsArray($scheduled['injects']);
+        self::assertIsArray($scheduled['injects'][0]);
+        self::assertSame('T+00:30', $scheduled['injects'][0]['offset']);
+        $injectId = $scheduled['injects'][0]['id'];
+        self::assertIsString($injectId);
+        $client->request('POST', "/api/v1/injects/{$injectId}/release", ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422);
+        $client->request('POST', '/api/v1/injects/00000000-0000-7000-8000-000000000000/release', ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser(self::accounts()->securityUser('lea@adess.test'));
+        self::assertSame([], $client->request('GET', $url, ['headers' => self::json()])->toArray()['injects']);
+        $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'start']]);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        self::assertSame('running', $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'start']])->toArray()['status']);
+        self::assertResponseStatusCodeSame(200);
+        $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'start']]);
+        self::assertResponseStatusCodeSame(422);
+        $client->request('POST', "/api/v1/injects/{$injectId}/release", ['headers' => self::json()]);
+        self::assertResponseIsSuccessful();
+        $finished = $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'finish']])->toArray();
+        self::assertSame('finished', $finished['status']);
+        self::assertSame(['started', 'inject', 'finished'], array_map(static fn (mixed $entry): mixed => \is_array($entry) ? $entry['event'] : null, \is_array($finished['timeline']) ? $finished['timeline'] : []));
+
+        $client->loginUser(self::accounts()->securityUser('lea@adess.test'));
+        self::assertCount(1, (array) $client->request('GET', $url, ['headers' => self::json()])->toArray()['injects']);
+        $client->request('POST', "{$url}/registrations", ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422);
+    }
 }
