@@ -23,6 +23,7 @@ utilisent un domaine fictif (`Order`, `Customer`).
 | [0015](0015-persistence-doctrine-xml-mapping.md)              | Mapping Doctrine XML, types personnalisés, unicité garantie par la base     | `doctrine:schema:validate`                                  |
 | [0016](0016-quality-gate.md)                                  | Gate qualité : PHPStan max, Deptrac, PHPUnit, tests d'architecture          | CI, pre-commit                                              |
 | [0017](0017-issue-driven-delivery-workflow.md)                | Issue → branche → commits conventionnels → pull request                     | Templates GitHub                                            |
+| [0018](0018-behat-acceptance-scenarios-in-french.md)          | Scénarios d'acceptation Behat en français, exécutés contre le noyau          | `make behat`                                                |
 
 ## Origine
 

@@ -59,6 +59,8 @@ jobs:
         run: docker compose exec -T php bin/console -e test doctrine:migrations:migrate --no-interaction --allow-no-migration
       - name: Run PHPUnit
         run: docker compose exec -T php bin/phpunit
+      - name: Run Behat (acceptance scenarios in French)
+        run: docker compose exec -T -e APP_ENV=test php vendor/bin/behat --format=progress
       - name: Doctrine Schema Validator
         run: docker compose exec -T php bin/console -e test doctrine:schema:validate
   lint:
