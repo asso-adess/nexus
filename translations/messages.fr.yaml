@@ -394,3 +394,19 @@ theme:
     create: Ajouter une thématique
     create_submit: Ajouter la thématique
     created: La thématique a été ajoutée.
+brain:
+    title: Cerveau ADESS
+    intro: Décrivez un besoin ; des règles explicables recommandent des fiches validées et des membres aux compétences vérifiées, sans IA.
+    need: Votre besoin
+    need_placeholder: "Ex. : organiser l'accueil de sinistrés après une crue"
+    submit: Obtenir des recommandations
+    themes: Thématiques reconnues
+    articles: Fiches recommandées
+    members: Membres compétents
+    no_article: Aucune fiche validée ne correspond.
+    no_member: Aucun membre de vos structures ne correspond.
+    reasons:
+        theme: "Thématique %value%"
+        title: "Mot « %value% » dans le titre"
+        content: "Mot « %value% » dans le contenu"
+        skill: "Compétence vérifiée : %value%"

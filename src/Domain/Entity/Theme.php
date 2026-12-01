@@ -31,6 +31,11 @@ final class Theme
         $this->keywords = $keywords;
     }
 
+    public function label(string $language): Label
+    {
+        return 'en' === $language ? $this->labelEn : $this->labelFr;
+    }
+
     public function id(): ThemeId
     {
         return $this->id;

@@ -394,3 +394,19 @@ theme:
     create: Add a theme
     create_submit: Add the theme
     created: The theme has been added.
+brain:
+    title: ADESS Brain
+    intro: Describe a need; explainable rules recommend validated articles and members with verified skills, without AI.
+    need: Your need
+    need_placeholder: "E.g. organise the reception of victims after a flood"
+    submit: Get recommendations
+    themes: Recognised themes
+    articles: Recommended articles
+    members: Skilled members
+    no_article: No validated article matches.
+    no_member: No member of your structures matches.
+    reasons:
+        theme: "Theme %value%"
+        title: "Word “%value%” in the title"
+        content: "Word “%value%” in the content"
+        skill: "Verified skill: %value%"

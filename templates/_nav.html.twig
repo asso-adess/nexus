@@ -1,6 +1,7 @@
 <a href="{{ path('home') }}">{{ 'nav.home'|trans }}</a>
 <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a>
 <a href="{{ path('knowledge_list') }}">{{ 'knowledge.title'|trans }}</a>
+{% if is_granted('ROLE_USER') %}<a href="{{ path('brain_assist') }}">{{ 'brain.title'|trans }}</a>{% endif %}
 {% if is_granted('ROLE_USER') %}<a href="{{ path('my_space') }}">{{ 'nav.my_space'|trans }}</a>{% endif %}
 {% if is_granted('ROLE_PLATFORM_ADMIN') %}<a href="{{ path('admin_dashboard') }}">{{ 'nav.admin'|trans }}</a>{% endif %}
 <span class="spacer"></span>

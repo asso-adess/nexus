@@ -1,0 +1,5 @@
+<ul>
+    {% for reason in recommendation.reasons %}
+        <li>{{ ('brain.reasons.' ~ reason.rule)|trans({'%value%': reason.value}) }}</li>
+    {% endfor %}
+</ul>
