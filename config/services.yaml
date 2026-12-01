@@ -42,6 +42,14 @@ services:
 
 when@test:
     services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        # Behat contexts are services of the test container (features/, behat.dist.php, ADR 0018).
+        App\Tests\Behat\:
+            resource: '../tests/Behat/*'
+
         # No Monolog bundle is installed: the framework's fallback logger writes
         # every record to stderr, including the expected exceptions of negative
         # path tests (404, 409, 422...). Silence it in tests only.
