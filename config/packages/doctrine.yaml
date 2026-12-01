@@ -49,6 +49,7 @@ doctrine:
             theme_id: App\Infrastructure\Persistence\Doctrine\Type\ThemeIdType
             ai_suggestion_id: App\Infrastructure\Persistence\Doctrine\Type\AiSuggestionIdType
             ai_usage_id: App\Infrastructure\Persistence\Doctrine\Type\AiUsageIdType
+            publication_id: App\Infrastructure\Persistence\Doctrine\Type\PublicationIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

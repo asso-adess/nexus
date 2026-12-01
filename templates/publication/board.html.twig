@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'publication.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'publication.title'|trans }} · {{ board.structureCode }}</h1>
+    <p>
+        {% for language in board.languages %}
+            <a class="badge" href="{{ path('public_site', {code: board.structureCode, language: language}) }}">{{ 'publication.see_site'|trans }} ({{ language|language_name(app.request.locale) }})</a>
+        {% endfor %}
+    </p>
+    <table>
+        <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
+        <tbody>
+            {% for publication in board.publications %}
+                <tr>
+                    <td>{{ publication.language|language_name(app.request.locale) }}</td>
+                    <td>{{ publication.title }}</td>
+                    <td><span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span></td>
+                    <td>
+                        {% if board.canPublish and publication.status == 'draft' %}
+                            <form method="post" action="{{ path('publication_publish', {structureId: board.structureId, id: publication.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('publish-' ~ publication.id) }}">
+                                <button type="submit">{{ 'publication.publish'|trans }} « {{ publication.title }} »</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">{{ 'publication.none'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'publication.write'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        <button type="submit">{{ 'publication.write_submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

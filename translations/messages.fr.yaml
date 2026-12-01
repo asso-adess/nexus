@@ -438,3 +438,21 @@ ai:
         proposed: Proposition
         accepted: Acceptée
         rejected: Rejetée
+publication:
+    title: Publications du site public
+    none: Aucune publication.
+    language: Langue
+    title_field: Titre
+    body: Texte
+    status: Statut
+    statuses:
+        draft: Brouillon
+        published: Publiée
+    write: Rédiger une publication
+    write_submit: Enregistrer le brouillon
+    written: La publication a été enregistrée en brouillon.
+    publish: Publier
+    published: La publication est en ligne.
+    see_site: Voir le site
+    site_empty: Aucune actualité pour le moment.
+    site_link: Site public

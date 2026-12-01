@@ -438,3 +438,21 @@ ai:
         proposed: Proposal
         accepted: Accepted
         rejected: Rejected
+publication:
+    title: Public site publications
+    none: No publication.
+    language: Language
+    title_field: Title
+    body: Text
+    status: Status
+    statuses:
+        draft: Draft
+        published: Published
+    write: Write a publication
+    write_submit: Save the draft
+    written: The publication has been saved as a draft.
+    publish: Publish
+    published: The publication is online.
+    see_site: See the site
+    site_empty: No news yet.
+    site_link: Public site
