@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Ai\SuggestSummary;
 
+use App\Application\Service\Ai\UsageMeter;
 use App\Application\Service\Knowledge\KnowledgeAccess;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\AiSuggestion;
+use App\Domain\Exception\Ai\AiBudgetExhaustedException;
 use App\Domain\Exception\Ai\LanguageModelUnavailableException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Knowledge\KnowledgeArticleNotFoundException;
@@ -16,6 +18,7 @@ use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Ai\LanguageModelInterface;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdGeneratorInterface;
+use App\Domain\Port\Persistence\TransactionInterface;
 use App\Domain\Port\Repository\AiSuggestionRepositoryInterface;
 use App\Domain\ReadModel\Ai\SuggestionDetails;
 use App\Domain\ValueObject\Ai\AiSuggestionId;
@@ -24,8 +27,9 @@ use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
 
 /**
- * The author or a coordinator asks a language model to suggest a summary of an article. The
- * suggestion is stored as a proposal; the article does not change.
+ * The author or a coordinator asks a language model to suggest a summary of an article, within the
+ * monthly AI budget of its structure. The suggestion is stored as a proposal (the article does not
+ * change) and the usage is logged.
  *
  * @implements UseCaseInterface<SuggestSummaryRequest, SuggestSummaryResponse>
  */
@@ -40,6 +44,8 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
         private AiSuggestionRepositoryInterface $suggestions,
         private IdGeneratorInterface $idGenerator,
         private ClockInterface $clock,
+        private UsageMeter $meter,
+        private TransactionInterface $transaction,
     ) {}
 
     /**
@@ -48,6 +54,7 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
      * @throws ActionNotAllowedException
      * @throws KnowledgeArticleNotFoundException
      * @throws LanguageModelUnavailableException
+     * @throws AiBudgetExhaustedException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): SuggestSummaryResponse
@@ -58,7 +65,11 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
             throw ActionNotAllowedException::missingRole('coordinator');
         }
 
-        $completion = $this->languageModel->complete(new Prompt(self::INSTRUCTION, $article->title()->value()."\n\n".$article->content()->value()));
+        if (!$this->languageModel->isEnabled()) {
+            throw LanguageModelUnavailableException::disabled();
+        }
+        $allowance = $this->meter->allowance($article->structureId(), 400);
+        $completion = $this->languageModel->complete(new Prompt(self::INSTRUCTION, $article->title()->value()."\n\n".$article->content()->value(), $allowance));
         $suggestion = new AiSuggestion(
             AiSuggestionId::make($this->idGenerator->generate()),
             $article->id(),
@@ -68,7 +79,10 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
             new Label(mb_substr($completion->provider, 0, 120), 120),
             $this->clock->now(),
         );
-        $this->suggestions->save($suggestion);
+        $this->transaction->run(function () use ($suggestion, $article, $actor, $completion): void {
+            $this->suggestions->save($suggestion);
+            $this->meter->record($article->structureId(), $actor->id(), 'summary', $completion);
+        });
 
         return new SuggestSummaryResponse(SuggestionDetails::of($suggestion));
     }

@@ -28,9 +28,14 @@ final readonly class OpenAiCompatibleLanguageModel implements LanguageModelInter
         private string $apiKey,
     ) {}
 
+    public function isEnabled(): bool
+    {
+        return '' !== $this->baseUrl && '' !== $this->model;
+    }
+
     public function complete(Prompt $prompt): Completion
     {
-        if ('' === $this->baseUrl || '' === $this->model) {
+        if (!$this->isEnabled()) {
             throw LanguageModelUnavailableException::disabled();
         }
         try {

@@ -411,6 +411,21 @@ brain:
         content: "Word “%value%” in the content"
         skill: "Verified skill: %value%"
 ai:
+    budget:
+        title: AI budget
+        monthly: units per month
+        used: units used this month
+        remaining: units left
+        monthly_field: Monthly budget (units)
+        save: Save the budget
+        saved: The AI budget has been saved.
+        log: Usage log
+        when: Date
+        member: Member
+        purpose: Purpose
+        provider: Provider
+        units: Units
+        no_usage: No AI usage.
     title: AI assistant
     notice: AI proposals are never published without your validation; an accepted summary goes into the draft, which is reviewed again.
     suggest: Suggest a summary (AI)

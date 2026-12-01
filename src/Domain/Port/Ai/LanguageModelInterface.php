@@ -15,6 +15,11 @@ use App\Domain\ValueObject\Ai\Prompt;
 interface LanguageModelInterface
 {
     /**
+     * Whether a provider is configured; a disabled model refuses every request.
+     */
+    public function isEnabled(): bool;
+
+    /**
      * @throws LanguageModelUnavailableException when AI is disabled or the provider fails
      */
     public function complete(Prompt $prompt): Completion;

@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace App\Tests\Api\Ai;
 
 use ApiPlatform\Test\ApiTestCase;
+use App\Domain\Entity\AiBudget;
+use App\Domain\Port\Repository\AiUsageRepositoryInterface;
+use App\Domain\ValueObject\Account\AccountId;
+use App\Domain\ValueObject\Ai\UsageUnits;
+use App\Domain\ValueObject\Structure\StructureId;
 use App\Tests\Api\AuthenticationTrait;
 use App\Tests\Api\DatabaseResetTrait;
 use App\Tests\Support\FakeLanguageModel;
@@ -40,6 +45,7 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::assertSame('draft', $client->request('GET', "/api/v1/knowledge-articles/{$article['id']}", ['headers' => self::json()])->toArray()['status']);
 
         FakeLanguageModel::enable();
+        self::grantBudget($network['france'], 1000);
         $suggestion = $client->request('POST', $url, ['headers' => self::json()])->toArray();
         self::assertResponseStatusCodeSame(201);
         self::assertSame(['proposed', 'Résumé : Couper le gaz.'], [$suggestion['status'], $suggestion['text']]);
@@ -63,5 +69,54 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::assertIsString($updated['content']);
         self::assertStringStartsWith('Résumé : Couper le gaz.', $updated['content']);
         self::assertCount(1, $client->request('GET', $url, ['headers' => self::json()])->toArray());
+    }
+
+    public function testTheMonthlyBudgetOfTheStructureCapsAiUsage(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        FakeLanguageModel::enable();
+        self::signedInAs($client, 'chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Crue', 'content' => str_repeat('Couper le gaz. ', 10), 'level' => 'members']])->toArray();
+        self::assertIsString($article['id']);
+        $url = "/api/v1/knowledge-articles/{$article['id']}/summary-suggestions";
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('AI budget', (string) $client->getResponse()?->getContent(false));
+        $client->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 50]]);
+        self::assertResponseStatusCodeSame(403);
+        $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()]);
+        self::assertResponseIsSuccessful();
+
+        self::accounts()->create('admin@adess.test', 'Ada Admin', 'active', true);
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $admin = $client;
+        $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => -1]]);
+        self::assertResponseStatusCodeSame(422);
+        $admin->request('PUT', '/api/v1/structures/00000000-0000-7000-8000-000000000000/ai-budget', ['headers' => self::json(), 'json' => ['monthlyUnits' => 50]]);
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(50, $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 50]])->toArray()['remaining']);
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(201);
+        $usage = $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()])->toArray();
+        self::assertSame(39, $usage['usedThisMonth']);
+        self::assertSame(11, $usage['remaining']);
+        self::assertIsArray($usage['log']);
+        self::assertIsArray($usage['log'][0]);
+        self::assertSame(['Membre chef@adess.test', 'summary', 'fake', 39], [$usage['log'][0]['member'], $usage['log'][0]['purpose'], $usage['log'][0]['provider'], $usage['log'][0]['units']]);
+
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(201);
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    private static function grantBudget(string $structureId, int $units): void
+    {
+        $usages = self::getContainer()->get(AiUsageRepositoryInterface::class);
+        $usages->saveBudget(new AiBudget(StructureId::make($structureId), new UsageUnits($units), AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable()));
     }
 }
