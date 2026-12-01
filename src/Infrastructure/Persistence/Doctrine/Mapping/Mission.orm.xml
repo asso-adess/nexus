@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Mission" table="missions">
+        <indexes>
+            <index name="idx_missions_project" columns="project_id"/>
+            <index name="idx_missions_due_on" columns="due_on"/>
+        </indexes>
+        <id name="id" type="mission_id" column="id"/>
+        <field name="projectId" type="project_id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="title" type="label" length="120"/>
+        <field name="description" type="text_value"/>
+        <field name="dueOn" type="day" length="10"/>
+        <field name="requiredSkill" type="slug" length="60" nullable="true"/>
+        <field name="publishedBy" type="account_id"/>
+        <field name="publishedAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

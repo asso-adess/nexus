@@ -28,6 +28,9 @@ doctrine:
             text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
             project_id: App\Infrastructure\Persistence\Doctrine\Type\ProjectIdType
             slug_list: App\Infrastructure\Persistence\Doctrine\Type\SlugListType
+            mission_id: App\Infrastructure\Persistence\Doctrine\Type\MissionIdType
+            participation_id: App\Infrastructure\Persistence\Doctrine\Type\ParticipationIdType
+            day: App\Infrastructure\Persistence\Doctrine\Type\DayType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

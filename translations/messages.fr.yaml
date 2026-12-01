@@ -164,3 +164,26 @@ project:
     create: Créer un projet
     create_submit: Créer le projet
     created: Le projet a été créé.
+mission:
+    title: Missions
+    title_field: Intitulé de la mission
+    description: Description de la mission
+    due_on: Échéance
+    required_skill: Compétence requise
+    no_skill: Aucune
+    none: Aucune mission pour le moment.
+    publish: Publier une mission
+    publish_submit: Publier la mission
+    published: La mission a été publiée.
+    apply: Me proposer
+    applied: Votre candidature a été enregistrée.
+    staff: Affecter
+    assign: Affecter
+    assigned: Le bénévole a été affecté à la mission.
+    participants: Candidats et affectés
+    no_participant: Personne ne s'est encore proposé.
+    suggestions: Suggestions (compétence vérifiée)
+    no_suggestion: Aucune suggestion.
+    participation:
+        applied: Candidature envoyée
+        assigned: Affecté

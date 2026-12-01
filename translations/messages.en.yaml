@@ -164,3 +164,26 @@ project:
     create: Create a project
     create_submit: Create the project
     created: The project has been created.
+mission:
+    title: Missions
+    title_field: Mission title
+    description: Mission description
+    due_on: Due date
+    required_skill: Required skill
+    no_skill: None
+    none: No mission yet.
+    publish: Publish a mission
+    publish_submit: Publish the mission
+    published: The mission has been published.
+    apply: Volunteer
+    applied: Your application has been recorded.
+    staff: Staff
+    assign: Assign
+    assigned: The volunteer has been assigned to the mission.
+    participants: Applicants and assigned volunteers
+    no_participant: Nobody has volunteered yet.
+    suggestions: Suggestions (verified skill)
+    no_suggestion: No suggestion.
+    participation:
+        applied: Application sent
+        assigned: Assigned
