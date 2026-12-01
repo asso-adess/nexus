@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'contribution.mine'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'contribution.mine'|trans }}</h1>
+    <div class="stats">
+        <div class="stat"><strong>{{ (mine.validatedMinutes / 60)|round(1) }} h</strong> {{ 'contribution.validated_time'|trans }}</div>
+    </div>
+    <table>
+        <thead><tr><th>{{ 'contribution.mission'|trans }}</th><th>{{ 'contribution.minutes'|trans }}</th><th>{{ 'contribution.status'|trans }}</th></tr></thead>
+        <tbody>
+        {% for contribution in mine.contributions %}
+            <tr><td>{{ contribution.missionTitle }}</td><td>{{ contribution.minutes }}</td><td><span class="badge">{{ ('contribution.statuses.' ~ contribution.status)|trans }}</span></td></tr>
+        {% else %}
+            <tr><td colspan="3">{{ 'contribution.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'contribution.declare'|trans }}</h2>
+    {% if mine.assignedMissions is empty %}
+        <p>{{ 'contribution.no_mission'|trans }}</p>
+    {% else %}
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'contribution.declare_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}

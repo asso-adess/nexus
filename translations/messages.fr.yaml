@@ -187,3 +187,27 @@ mission:
     participation:
         applied: Candidature envoyée
         assigned: Affecté
+contribution:
+    mine: Mes contributions
+    validated_time: de bénévolat validées
+    mission: Mission
+    minutes: Durée (minutes)
+    description: Ce que j'ai fait
+    status: Statut
+    none: Aucune contribution déclarée.
+    declare: Déclarer une contribution
+    declare_submit: Déclarer
+    declared: Votre contribution a été déclarée ; un coordinateur la validera.
+    no_mission: Vous n'êtes affecté à aucune mission pour le moment.
+    to_review: Contributions à valider
+    nothing_to_review: Aucune contribution à valider.
+    action:
+        validate: Valider
+        reject: Refuser
+    reviewed:
+        validate: La contribution a été validée.
+        reject: La contribution a été refusée.
+    statuses:
+        declared: À valider
+        validated: Validée
+        rejected: Refusée

@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\UseCase\Contribution\ReviewContribution;
+
+use App\Application\UseCase\UseCaseResponseInterface;
+use App\Domain\ReadModel\Contribution\ContributionDetails;
+
+final readonly class ReviewContributionResponse implements UseCaseResponseInterface
+{
+    public function __construct(
+        public ContributionDetails $readModel,
+    ) {}
+}
