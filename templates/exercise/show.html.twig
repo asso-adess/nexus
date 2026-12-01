@@ -83,4 +83,34 @@
             <li>{{ 'exercise.timeline_empty'|trans }}</li>
         {% endfor %}
     </ol>
+
+    {% if exercise.status == 'finished' %}
+        <h2>{{ 'exercise.lesson.title'|trans }}</h2>
+        {% for lesson in exercise.lessons %}
+            <twig:Card title="{{ ('exercise.lesson.kinds.' ~ lesson.kind)|trans }}">
+                <p>{{ lesson.content|nl2br }}</p>
+                {% if lesson.articleId %}
+                    <p><a href="{{ path('knowledge_show', {id: lesson.articleId}) }}">{{ 'exercise.lesson.see_article'|trans }}</a></p>
+                {% elseif exercise.canManage %}
+                    <form method="post" action="{{ path('exercise_capitalise_lesson', {exerciseId: exercise.id, id: lesson.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('capitalise-' ~ lesson.id) }}">
+                        <div class="field">
+                            <label for="title-{{ lesson.id }}">{{ 'exercise.lesson.article_title'|trans }}</label>
+                            <input id="title-{{ lesson.id }}" name="title" required maxlength="120" value="{{ ('RETEX · ' ~ exercise.title)|slice(0, 120) }}">
+                        </div>
+                        <button type="submit">{{ 'exercise.lesson.capitalise'|trans }}</button>
+                    </form>
+                {% endif %}
+            </twig:Card>
+        {% else %}
+            <p>{{ 'exercise.lesson.none'|trans }}</p>
+        {% endfor %}
+        {% if exercise.canManage %}
+            <h3>{{ 'exercise.lesson.record'|trans }}</h3>
+            {{ form_start(lessonForm) }}
+                {% for child in lessonForm %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+                <button type="submit">{{ 'exercise.lesson.record_submit'|trans }}</button>
+            {{ form_end(lessonForm) }}
+        {% endif %}
+    {% endif %}
 {% endblock %}

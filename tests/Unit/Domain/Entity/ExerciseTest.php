@@ -6,6 +6,7 @@ namespace App\Tests\Unit\Domain\Entity;
 
 use App\Domain\Entity\Exercise;
 use App\Domain\Exception\Exercise\ExerciseClosedException;
+use App\Domain\Exception\Exercise\LessonAlreadyCapitalisedException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Exercise\ExerciseId;
@@ -13,6 +14,9 @@ use App\Domain\ValueObject\Exercise\ExerciseParticipantId;
 use App\Domain\ValueObject\Exercise\ExerciseStatus;
 use App\Domain\ValueObject\Exercise\InjectId;
 use App\Domain\ValueObject\Exercise\InjectOffset;
+use App\Domain\ValueObject\Exercise\LessonId;
+use App\Domain\ValueObject\Exercise\LessonKind;
+use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
 use App\Domain\ValueObject\Shared\Day;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
@@ -40,6 +44,23 @@ final class ExerciseTest extends TestCase
 
         $this->expectException(ExerciseClosedException::class);
         $exercise->release($inject, new \DateTimeImmutable());
+    }
+
+    public function testLessonsAreLearntOnceFinishedAndCapitalisedOnce(): void
+    {
+        $exercise = self::exercise();
+        try {
+            $exercise->learn(LessonId::make('l'), LessonKind::Strength, new Text('Bonne coordination'), AccountId::make('coord'), new \DateTimeImmutable());
+            self::fail('A planned exercise has no lesson yet.');
+        } catch (ExerciseClosedException) {
+        }
+        $exercise->setStatus(ExerciseStatus::Finished);
+        $lesson = $exercise->learn(LessonId::make('l'), LessonKind::Strength, new Text('Bonne coordination'), AccountId::make('coord'), new \DateTimeImmutable());
+        $lesson->capitaliseAs(KnowledgeArticleId::make('a'));
+        self::assertSame('a', $lesson->articleId()?->value());
+
+        $this->expectException(LessonAlreadyCapitalisedException::class);
+        $lesson->capitaliseAs(KnowledgeArticleId::make('b'));
     }
 
     public function testAnInjectOffsetStaysWithinAWeek(): void

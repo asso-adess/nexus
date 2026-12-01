@@ -7,12 +7,15 @@ namespace App\Infrastructure\Persistence\Doctrine\Repository;
 use App\Domain\Entity\Exercise;
 use App\Domain\Entity\ExerciseParticipant;
 use App\Domain\Entity\Inject;
+use App\Domain\Entity\Lesson;
 use App\Domain\Exception\Exercise\AlreadyRegisteredException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\Exercise\InjectNotFoundException;
+use App\Domain\Exception\Exercise\LessonNotFoundException;
 use App\Domain\Port\Repository\ExerciseRepositoryInterface;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Exercise\InjectId;
+use App\Domain\ValueObject\Exercise\LessonId;
 use App\Domain\ValueObject\Structure\StructureId;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -68,5 +71,21 @@ final readonly class DoctrineExerciseRepository implements ExerciseRepositoryInt
     public function injectsOf(ExerciseId $exerciseId): array
     {
         return $this->entityManager->getRepository(Inject::class)->findBy(['exerciseId' => $exerciseId], ['offset' => 'ASC', 'title' => 'ASC']);
+    }
+
+    public function saveLesson(Lesson $lesson): void
+    {
+        $this->entityManager->persist($lesson);
+        $this->entityManager->flush();
+    }
+
+    public function getLesson(LessonId $id): Lesson
+    {
+        return $this->entityManager->find(Lesson::class, $id->value()) ?? throw LessonNotFoundException::withId($id->value());
+    }
+
+    public function lessonsOf(ExerciseId $exerciseId): array
+    {
+        return $this->entityManager->getRepository(Lesson::class)->findBy(['exerciseId' => $exerciseId], ['createdAt' => 'ASC']);
     }
 }

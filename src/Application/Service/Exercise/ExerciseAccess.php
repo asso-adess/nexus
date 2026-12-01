@@ -17,6 +17,7 @@ use App\Domain\Port\Workflow\WorkflowEngineInterface;
 use App\Domain\ReadModel\Exercise\ExerciseDetails;
 use App\Domain\ReadModel\Exercise\ExerciseParticipantView;
 use App\Domain\ReadModel\Exercise\InjectView;
+use App\Domain\ReadModel\Exercise\LessonView;
 use App\Domain\ReadModel\Exercise\TimelineEntry;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
@@ -97,6 +98,7 @@ final readonly class ExerciseAccess
             $injects,
             $timeline,
             $canManage ? $this->workflow->enabledTransitions(self::WORKFLOW, $exercise) : [],
+            array_map(LessonView::of(...), $this->exercises->lessonsOf($exercise->id())),
         );
     }
 }

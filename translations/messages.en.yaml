@@ -315,6 +315,21 @@ knowledge:
         validated: Validated
         archived: Archived
 exercise:
+    lesson:
+        title: After-action review
+        none: No lesson recorded.
+        kind: Kind
+        kinds:
+            strength: Strength
+            improvement: Area for improvement
+        content: Lesson
+        record: Record a lesson
+        record_submit: Record the lesson
+        recorded: The lesson has been recorded.
+        article_title: Article title
+        capitalise: Capitalise into an article
+        capitalised: The lesson has been capitalised into an article (draft).
+        see_article: See the article
     conduct: Conduct of the exercise
     transitions:
         start: Start the exercise

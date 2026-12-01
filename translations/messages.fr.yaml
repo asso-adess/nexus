@@ -315,6 +315,21 @@ knowledge:
         validated: Validée
         archived: Archivée
 exercise:
+    lesson:
+        title: Retour d'expérience (RETEX)
+        none: Aucun enseignement consigné.
+        kind: Nature
+        kinds:
+            strength: Point fort
+            improvement: Axe d'amélioration
+        content: Enseignement
+        record: Consigner un enseignement
+        record_submit: Consigner l'enseignement
+        recorded: L'enseignement a été consigné.
+        article_title: Titre de la fiche
+        capitalise: Capitaliser en fiche
+        capitalised: L'enseignement a été capitalisé en fiche (brouillon).
+        see_article: Voir la fiche
     conduct: Conduite de l'exercice
     transitions:
         start: Démarrer l'exercice

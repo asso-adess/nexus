@@ -9,8 +9,11 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
+use App\Infrastructure\Presentation\ApiPlatform\V1\Resource\Knowledge\KnowledgeArticleOutput;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\CapitaliseLessonProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ConductExerciseProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\PlanExerciseProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\RecordLessonProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\RegisterToExerciseProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ReleaseInjectProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Exercise\ScheduleInjectProcessor;
@@ -83,6 +86,24 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Exercise\ListE
             read: false,
             deserialize: false,
             processor: ReleaseInjectProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/exercises/{id}/lessons',
+            openapi: new Operation(tags: self::TAGS, summary: 'Record a lesson of the after-action review of a finished exercise (coordinators)'),
+            security: "is_granted('ROLE_USER')",
+            input: RecordLessonInput::class,
+            output: ExerciseOutput::class,
+            read: false,
+            processor: RecordLessonProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/lessons/{id}/capitalisation',
+            openapi: new Operation(tags: self::TAGS, summary: 'Capitalise a lesson into a draft knowledge article (coordinators)'),
+            security: "is_granted('ROLE_USER')",
+            input: CapitaliseLessonInput::class,
+            output: KnowledgeArticleOutput::class,
+            read: false,
+            processor: CapitaliseLessonProcessor::class,
         ),
     ],
     routePrefix: '/v1',

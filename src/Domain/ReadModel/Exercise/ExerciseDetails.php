@@ -11,6 +11,7 @@ final readonly class ExerciseDetails
      * @param list<InjectView>              $injects     all of them for coordinators, the released ones for players
      * @param list<TimelineEntry>           $timeline    chronological
      * @param list<string>                  $transitions conduct steps the reader may take
+     * @param list<LessonView>                $lessons     after-action review (RETEX)
      */
     public function __construct(
         public string $id,
@@ -25,5 +26,6 @@ final readonly class ExerciseDetails
         public array $injects = [],
         public array $timeline = [],
         public array $transitions = [],
+        public array $lessons = [],
     ) {}
 }

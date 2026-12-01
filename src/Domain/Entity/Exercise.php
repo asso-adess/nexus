@@ -11,6 +11,8 @@ use App\Domain\ValueObject\Exercise\ExerciseParticipantId;
 use App\Domain\ValueObject\Exercise\ExerciseStatus;
 use App\Domain\ValueObject\Exercise\InjectId;
 use App\Domain\ValueObject\Exercise\InjectOffset;
+use App\Domain\ValueObject\Exercise\LessonId;
+use App\Domain\ValueObject\Exercise\LessonKind;
 use App\Domain\ValueObject\Shared\Day;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
@@ -75,6 +77,20 @@ final class Exercise
             throw ExerciseClosedException::notRunning();
         }
         $inject->release($now);
+    }
+
+    /**
+     * Records a lesson of the after-action review, once the exercise is finished.
+     *
+     * @throws ExerciseClosedException
+     */
+    public function learn(LessonId $lessonId, LessonKind $kind, Text $content, AccountId $authorId, \DateTimeImmutable $now): Lesson
+    {
+        if (ExerciseStatus::Finished !== $this->status) {
+            throw ExerciseClosedException::notFinished();
+        }
+
+        return new Lesson($lessonId, $this->id, $kind, $content, $authorId, $now);
     }
 
     /**
