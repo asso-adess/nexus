@@ -43,6 +43,7 @@ doctrine:
             exercise_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseIdType
             exercise_participant_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseParticipantIdType
             inject_id: App\Infrastructure\Persistence\Doctrine\Type\InjectIdType
+            lesson_id: App\Infrastructure\Persistence\Doctrine\Type\LessonIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

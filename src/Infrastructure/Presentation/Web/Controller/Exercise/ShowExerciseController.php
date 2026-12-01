@@ -11,6 +11,8 @@ use App\Application\UseCase\Exercise\ScheduleInject\ScheduleInjectUseCase;
 use App\Domain\Exception\DomainException;
 use App\Infrastructure\Presentation\Web\Form\Exercise\InjectData;
 use App\Infrastructure\Presentation\Web\Form\Exercise\InjectType;
+use App\Infrastructure\Presentation\Web\Form\Exercise\LessonData;
+use App\Infrastructure\Presentation\Web\Form\Exercise\LessonType;
 use App\Infrastructure\Security\Symfony\CurrentUser;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -49,6 +51,10 @@ final class ShowExerciseController extends AbstractController
             }
         }
 
-        return $this->render('exercise/show.html.twig', ['exercise' => $exercise, 'form' => $form]);
+        return $this->render('exercise/show.html.twig', [
+            'exercise' => $exercise,
+            'form' => $form,
+            'lessonForm' => $this->createForm(LessonType::class, new LessonData(), ['action' => $this->generateUrl('exercise_record_lesson', ['id' => $id])]),
+        ]);
     }
 }

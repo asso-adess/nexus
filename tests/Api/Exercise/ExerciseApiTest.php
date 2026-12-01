@@ -104,4 +104,47 @@ final class ExerciseApiTest extends ApiTestCase
         $client->request('POST', "{$url}/registrations", ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(422);
     }
+
+    public function testTheLessonsOfAFinishedExerciseAreCapitalised(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::accounts()->create('lea@adess.test');
+        self::habilitations()->grant('lea@adess.test', $network['france'], 'member');
+        self::signedInAs($client, 'chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        $exercise = $client->request('POST', "/api/v1/structures/{$network['france']}/exercises", ['headers' => self::json(), 'json' => ['title' => 'Crue', 'scenario' => 'Montée des eaux.', 'scheduledOn' => '2027-03-15']])->toArray();
+        self::assertIsString($exercise['id']);
+        $url = "/api/v1/exercises/{$exercise['id']}";
+        $lesson = ['kind' => 'improvement', 'content' => 'Prévoir des radios de secours.'];
+        $client->request('POST', "{$url}/lessons", ['headers' => self::json(), 'json' => $lesson]);
+        self::assertResponseStatusCodeSame(422);
+        $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'start']]);
+        $client->request('POST', "{$url}/conduct", ['headers' => self::json(), 'json' => ['transition' => 'finish']]);
+
+        $recorded = $client->request('POST', "{$url}/lessons", ['headers' => self::json(), 'json' => $lesson])->toArray();
+        self::assertResponseStatusCodeSame(201);
+        self::assertIsArray($recorded['lessons']);
+        self::assertIsArray($recorded['lessons'][0]);
+        $lessonId = $recorded['lessons'][0]['id'];
+        self::assertIsString($lessonId);
+        $client->request('POST', '/api/v1/lessons/00000000-0000-7000-8000-000000000000/capitalisation', ['headers' => self::json(), 'json' => ['title' => 'Radios']]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser(self::accounts()->securityUser('lea@adess.test'));
+        $client->request('POST', "{$url}/lessons", ['headers' => self::json(), 'json' => $lesson]);
+        self::assertResponseStatusCodeSame(403);
+        $client->request('POST', "/api/v1/lessons/{$lessonId}/capitalisation", ['headers' => self::json(), 'json' => ['title' => 'Radios']]);
+        self::assertResponseStatusCodeSame(403);
+
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        $article = $client->request('POST', "/api/v1/lessons/{$lessonId}/capitalisation", ['headers' => self::json(), 'json' => ['title' => 'Radios de secours', 'level' => 'members']])->toArray();
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('draft', $article['status']);
+        self::assertIsString($article['content']);
+        self::assertStringContainsString('RETEX : Crue', $article['content']);
+        $client->request('POST', "/api/v1/lessons/{$lessonId}/capitalisation", ['headers' => self::json(), 'json' => ['title' => 'Radios de secours']]);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame($article['id'], ((array) ((array) $client->request('GET', $url, ['headers' => self::json()])->toArray()['lessons'])[0])['articleId']);
+    }
 }

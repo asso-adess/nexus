@@ -7,11 +7,14 @@ namespace App\Domain\Port\Repository;
 use App\Domain\Entity\Exercise;
 use App\Domain\Entity\ExerciseParticipant;
 use App\Domain\Entity\Inject;
+use App\Domain\Entity\Lesson;
 use App\Domain\Exception\Exercise\AlreadyRegisteredException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\Exercise\InjectNotFoundException;
+use App\Domain\Exception\Exercise\LessonNotFoundException;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Exercise\InjectId;
+use App\Domain\ValueObject\Exercise\LessonId;
 use App\Domain\ValueObject\Structure\StructureId;
 
 interface ExerciseRepositoryInterface
@@ -53,4 +56,16 @@ interface ExerciseRepositoryInterface
      * @return list<Inject>
      */
     public function injectsOf(ExerciseId $exerciseId): array;
+
+    public function saveLesson(Lesson $lesson): void;
+
+    /**
+     * @throws LessonNotFoundException
+     */
+    public function getLesson(LessonId $id): Lesson;
+
+    /**
+     * @return list<Lesson>
+     */
+    public function lessonsOf(ExerciseId $exerciseId): array;
 }
