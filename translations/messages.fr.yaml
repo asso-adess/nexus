@@ -278,6 +278,17 @@ digest:
     intro: "Voici ce qui s'est passé depuis votre dernier récapitulatif :"
     open: Voir mes notifications
 knowledge:
+    qualification: Qualification
+    transitions:
+        submit: Soumettre à la relecture
+        request_changes: Demander des modifications
+        validate: Valider la fiche
+        archive: Archiver
+    qualified:
+        submit: La fiche a été soumise à la relecture.
+        request_changes: La fiche est revenue en brouillon.
+        validate: La fiche a été validée.
+        archive: La fiche a été archivée.
     title: Connaissances
     none: Aucune fiche à afficher.
     read: Lire la fiche

@@ -8,7 +8,10 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model\Operation;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\QualifyArticleProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\RewriteArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\WriteArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\GetArticleProvider;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\SearchArticlesProvider;
@@ -36,6 +39,25 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\Sear
             openapi: new Operation(tags: self::TAGS, summary: 'An article, when I may read it (404 otherwise)'),
             output: KnowledgeArticleOutput::class,
             provider: GetArticleProvider::class,
+        ),
+        new Put(
+            uriTemplate: '/knowledge-articles/{id}',
+            openapi: new Operation(tags: self::TAGS, summary: 'Rewrite a draft (its author or a coordinator)'),
+            security: "is_granted('ROLE_USER')",
+            input: RewriteArticleInput::class,
+            output: KnowledgeArticleOutput::class,
+            read: false,
+            processor: RewriteArticleProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/knowledge-articles/{id}/qualification',
+            openapi: new Operation(tags: self::TAGS, summary: 'Submit, request changes, validate or archive an article'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: QualifyArticleInput::class,
+            output: KnowledgeArticleOutput::class,
+            read: false,
+            processor: QualifyArticleProcessor::class,
         ),
     ],
     routePrefix: '/v1',

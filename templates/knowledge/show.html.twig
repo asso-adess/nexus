@@ -11,5 +11,14 @@
         <span class="muted">{{ 'knowledge.updated'|trans({'%date%': article.updatedAt|date('d/m/Y')}) }}</span>
     </p>
     <div class="article">{{ article.content|nl2br }}</div>
-    {% block workflow %}{% endblock %}
+    {% if article.transitions is not empty %}
+        <h2>{{ 'knowledge.qualification'|trans }}</h2>
+        {% for transition in article.transitions %}
+            <form method="post" action="{{ path('knowledge_qualify', {id: article.id}) }}" class="inline">
+                <input type="hidden" name="transition" value="{{ transition }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('qualify-' ~ article.id) }}">
+                <button type="submit" class="{{ transition in ['request_changes', 'archive'] ? 'secondary' }}">{{ ('knowledge.transitions.' ~ transition)|trans }}</button>
+            </form>
+        {% endfor %}
+    {% endif %}
 {% endblock %}

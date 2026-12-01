@@ -41,6 +41,13 @@ final class KnowledgeArticleApiTest extends ApiTestCase
         $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'X', 'content' => 'Y', 'level' => 'secret']]);
         self::assertResponseStatusCodeSame(422);
 
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        foreach ($ids as $id) {
+            $client->request('POST', "/api/v1/knowledge-articles/{$id}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'submit']]);
+            $client->request('POST', "/api/v1/knowledge-articles/{$id}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'validate']]);
+            self::assertResponseIsSuccessful();
+        }
+
         $anonymous = static::createClient();
         self::assertSame(['Fiche public'], self::titles($anonymous));
         $anonymous->request('GET', "/api/v1/knowledge-articles/{$ids['members']}", ['headers' => self::json()]);
@@ -57,6 +64,46 @@ final class KnowledgeArticleApiTest extends ApiTestCase
         self::assertCount(4, self::titles($client));
         $client->request('GET', "/api/v1/knowledge-articles/{$ids['restricted']}", ['headers' => self::json()]);
         self::assertResponseIsSuccessful();
+    }
+
+    public function testACoordinatorQualifiesTheArticleOfAnother(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::accounts()->create('chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        self::accounts()->create('marc@adess.test');
+        self::habilitations()->grant('marc@adess.test', $network['france'], 'member');
+        self::signedInAs($client, 'lea@adess.test');
+        self::habilitations()->grant('lea@adess.test', $network['france'], 'coordinator');
+        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Fiche', 'content' => 'Contenu', 'level' => 'members']])->toArray();
+        self::assertIsString($article['id']);
+        $url = "/api/v1/knowledge-articles/{$article['id']}";
+        self::assertSame(['submit'], $article['transitions'] ?? null);
+
+        $client->loginUser(self::accounts()->securityUser('marc@adess.test'));
+        $client->request('GET', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser(self::accounts()->securityUser('lea@adess.test'));
+        $submitted = $client->request('POST', "{$url}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'submit']])->toArray();
+        self::assertSame('in_review', $submitted['status']);
+        self::assertSame(['request_changes'], $submitted['transitions']);
+        $client->request('POST', "{$url}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'validate']]);
+        self::assertResponseStatusCodeSame(422);
+        $client->request('PUT', $url, ['headers' => self::json(), 'json' => ['title' => 'Fiche', 'content' => 'Nouveau', 'level' => 'members']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        self::assertSame('validated', $client->request('POST', "{$url}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'validate']])->toArray()['status']);
+        $client->request('POST', "{$url}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'submit']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $client->loginUser(self::accounts()->securityUser('marc@adess.test'));
+        $client->request('GET', $url, ['headers' => self::json()]);
+        self::assertResponseIsSuccessful();
+        $client->request('POST', "{$url}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'archive']]);
+        self::assertResponseStatusCodeSame(403);
     }
 
     /**
