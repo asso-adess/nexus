@@ -14,6 +14,7 @@ use App\Domain\Exception\Publication\SiteNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ReadModel\Publication\PublicArticle;
+use App\Domain\ReadModel\Publication\TranslationView;
 use App\Domain\ValueObject\Shared\Slug;
 
 /**
@@ -51,6 +52,7 @@ final readonly class GetPublicArticleUseCase implements UseCaseInterface
             PublicSites::header($structure, $language),
             $this->views->one($publication),
             $this->views->many($this->publications->related($publication, $now)),
+            array_map(TranslationView::of(...), $this->publications->translations($publication, $now)),
         ));
     }
 }

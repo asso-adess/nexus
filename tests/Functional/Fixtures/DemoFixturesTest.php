@@ -31,7 +31,12 @@ final class DemoFixturesTest extends ApiTestCase
 
         $belgium = $client->request('GET', '/api/v1/sites/ADESS-BE/nl', ['headers' => self::json()])->toArray();
         self::assertIsArray($belgium['publications']);
-        self::assertCount(1, $belgium['publications']);
+        self::assertCount(2, $belgium['publications']);
+        $dutch = $client->request('GET', '/api/v1/sites/ADESS-BE/nl/articles/koudegolf-de-juiste-reflexen', ['headers' => self::json()])->toArray();
+        self::assertSame([['language' => 'fr', 'slug' => 'vague-de-froid-les-bons-reflexes']], array_map(static fn (mixed $translation): array => \is_array($translation) ? ['language' => $translation['language'], 'slug' => $translation['slug']] : [], \is_array($dutch['translations']) ? $dutch['translations'] : []));
+        $network = $client->request('GET', '/api/v1/blog?country=BE', ['headers' => self::json()])->toArray();
+        self::assertIsArray($network['articles']);
+        self::assertCount(4, $network['articles'], 'Every Belgian article, in French and Dutch.');
         $blog = $client->request('GET', '/api/v1/sites/ADESS-FR/fr?category=prevention', ['headers' => self::json()])->toArray();
         self::assertIsArray($blog['publications']);
         self::assertCount(3, $blog['publications']);

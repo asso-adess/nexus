@@ -13,6 +13,11 @@ final class InvalidPublicationException extends InvalidDataException
         return new self('This structure does not publish in this language.');
     }
 
+    public static function sameLanguage(): self
+    {
+        return new self('A translation is written in another language than its source.');
+    }
+
     public static function scheduledInThePast(): self
     {
         return new self('A publication can only be scheduled at a future date.');

@@ -8,12 +8,14 @@
         </indexes>
         <unique-constraints>
             <unique-constraint name="uniq_publications_slug" columns="structure_id,language,slug"/>
+            <unique-constraint name="uniq_publications_translation" columns="translation_key,language"/>
         </unique-constraints>
         <id name="id" type="publication_id" column="id"/>
         <field name="structureId" type="structure_id"/>
         <field name="language" type="language_code" length="2"/>
         <field name="title" type="label" length="160"/>
         <field name="slug" type="slug" length="60"/>
+        <field name="translationKey" type="publication_id"/>
         <field name="metaTitle" type="label" length="70" nullable="true"/>
         <field name="metaDescription" type="label" length="160" nullable="true"/>
         <field name="categoryId" type="blog_category_id" nullable="true"/>

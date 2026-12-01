@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% set locale = app.request.locale %}
+
+{% block title %}{{ 'publication.network.title'|trans }}{% if blog.country %} · {{ blog.country|country_name(locale) }}{% endif %}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'publication.network.title'|trans }}</h1>
+    <p>{{ 'publication.network.intro'|trans }}</p>
+    <nav class="filters" aria-label="{{ 'publication.network.countries'|trans }}">
+        <a href="{{ path('network_blog', blog.language ? {language: blog.language} : {}) }}" {% if not blog.country %}aria-current="page"{% endif %}>{{ 'publication.network.all_countries'|trans }}</a>
+        {% for country in blog.countries %}
+            <a href="{{ path('network_blog', {country: country}|merge(blog.language ? {language: blog.language} : {})) }}" {% if blog.country == country %}aria-current="page"{% endif %}>{{ country|country_name(locale) }}</a>
+        {% endfor %}
+    </nav>
+    <nav class="filters" aria-label="{{ 'publication.network.languages'|trans }}">
+        <a href="{{ path('network_blog', blog.country ? {country: blog.country} : {}) }}" {% if not blog.language %}aria-current="page"{% endif %}>{{ 'publication.network.all_languages'|trans }}</a>
+        {% for language in blog.languages %}
+            <a href="{{ path('network_blog', {language: language}|merge(blog.country ? {country: blog.country} : {})) }}" lang="{{ language }}" {% if blog.language == language %}aria-current="page"{% endif %}>{{ language|language_name(language) }}</a>
+        {% endfor %}
+    </nav>
+    {% for item in blog.articles %}
+        {% set publication = item.article %}
+        <twig:Card title="{{ publication.title }}">
+            <p class="muted">
+                <a href="{{ path('public_site', {code: item.site.structureCode, language: item.site.language}) }}">{{ item.site.structureName }}</a>
+                {% if item.site.country %}· {{ item.site.country|country_name(locale) }}{% endif %}
+                · {{ publication.language|language_name(locale) }}
+            </p>
+            {% include 'publication/_byline.html.twig' with {publication: publication, site: item.site} %}
+            {% if publication.cover %}<img class="thumbnail" src="{{ publication.cover.url }}" alt="" width="{{ publication.cover.width }}" height="{{ publication.cover.height }}" loading="lazy">{% endif %}
+            <p lang="{{ publication.language }}">{{ publication.excerpt }}</p>
+            <p><a href="{{ path('public_article', {code: item.site.structureCode, language: item.site.language, slug: publication.slug}) }}">{{ 'publication.read_more'|trans }}<span class="visually-hidden"> : {{ publication.title }}</span></a></p>
+        </twig:Card>
+    {% else %}
+        <p>{{ 'publication.none'|trans }}</p>
+    {% endfor %}
+{% endblock %}

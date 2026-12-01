@@ -11,6 +11,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
+use App\Domain\Exception\Publication\PublicationTranslationAlreadyExistsException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Exception\Workflow\TransitionNotAllowedException;
 use App\Domain\Port\Clock\ClockInterface;
@@ -41,6 +42,7 @@ final readonly class PublishPublicationUseCase implements UseCaseInterface
      * @throws PublicationNotFoundException
      * @throws TransitionNotAllowedException
      * @throws PublicationSlugAlreadyUsedException
+     * @throws PublicationTranslationAlreadyExistsException
      */
     public function execute(UseCaseRequestInterface $request): PublishPublicationResponse
     {

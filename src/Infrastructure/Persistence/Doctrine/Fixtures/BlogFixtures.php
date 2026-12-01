@@ -14,6 +14,8 @@ use App\Application\UseCase\Publication\MovePublication\MovePublicationRequest;
 use App\Application\UseCase\Publication\MovePublication\MovePublicationUseCase;
 use App\Application\UseCase\Publication\PublishPublication\PublishPublicationRequest;
 use App\Application\UseCase\Publication\PublishPublication\PublishPublicationUseCase;
+use App\Application\UseCase\Publication\TranslatePublication\TranslatePublicationRequest;
+use App\Application\UseCase\Publication\TranslatePublication\TranslatePublicationUseCase;
 use App\Application\UseCase\Publication\WritePublication\WritePublicationRequest;
 use App\Application\UseCase\Publication\WritePublication\WritePublicationUseCase;
 use App\Domain\Exception\DomainException;
@@ -23,8 +25,9 @@ use Doctrine\Persistence\ObjectManager;
 
 /**
  * Demo of the awareness blog: categories of the French and Belgian blogs, tagged and illustrated
- * articles (one written in blocks: headings, image, quote), the media library, and the editorial
- * workflow (an article in review, a scheduled one, a revised one with its history).
+ * articles (one written in blocks: headings, image, quote), the media library, the editorial
+ * workflow (an article in review, a scheduled one, a revised one with its history), and a Belgian
+ * article translated from French into Dutch.
  */
 final class BlogFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -67,6 +70,7 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         private readonly MovePublicationUseCase $movePublication,
         private readonly EditPublicationUseCase $editPublication,
         private readonly UploadMediaUseCase $uploadMedia,
+        private readonly TranslatePublicationUseCase $translatePublication,
     ) {}
 
     public function getDependencies(): array
@@ -97,7 +101,23 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
 
         $belgium = $this->directory->structure('ADESS-BE');
         $belgianAdmin = $this->directory->account(DemoDirectory::BELGIAN_ADMIN);
-        $this->createCategory->execute(new CreateBlogCategoryRequest($belgianAdmin, $belgium, ['fr' => 'Prévention', 'nl' => 'Preventie'], 'prevention'));
+        $prevention = $this->createCategory->execute(new CreateBlogCategoryRequest($belgianAdmin, $belgium, ['fr' => 'Prévention', 'nl' => 'Preventie'], 'prevention'))->readModel->id;
+        $this->translated($belgium, $belgianAdmin, $belgianAdmin, $prevention);
+    }
+
+    /**
+     * A Belgian article written in French, translated into Dutch, both online.
+     *
+     * @throws DomainException
+     */
+    private function translated(string $belgium, string $coordinator, string $admin, string $category): void
+    {
+        $cover = $this->illustrate($coordinator, $belgium, 'climat', 'Un quartier sous la neige');
+        $french = $this->writePublication->execute(new WritePublicationRequest($coordinator, $belgium, 'fr', 'Vague de froid : les bons réflexes', "Chauffez sans surchauffer, aérez chaque jour et ne bouchez jamais les ventilations.\n\nSi vous croisez une personne à la rue, appelez le 112 ou le numéro d'urgence sociale.", categoryId: $category, tags: ['hiver', 'solidarite'], coverId: $cover))->readModel->id;
+        $dutch = $this->translatePublication->execute(new TranslatePublicationRequest($coordinator, $french, 'nl', 'Koudegolf: de juiste reflexen'))->readModel->id;
+        $this->editPublication->execute(new EditPublicationRequest($coordinator, $dutch, 'Koudegolf: de juiste reflexen', "Verwarm zonder te oververhitten, verlucht elke dag en stop nooit de ventilatieopeningen af.\n\nZie je iemand op straat? Bel 112 of het sociale noodnummer.", categoryId: $category, tags: ['hiver', 'solidarite'], coverId: $cover));
+        $this->publishPublication->execute(new PublishPublicationRequest($admin, $french));
+        $this->publishPublication->execute(new PublishPublicationRequest($admin, $dutch));
     }
 
     /**

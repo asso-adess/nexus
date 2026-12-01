@@ -8,6 +8,7 @@ use App\Application\Service\Publication\PublicationAccess;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
+use App\Domain\Exception\Publication\PublicationTranslationAlreadyExistsException;
 use App\Domain\Exception\Workflow\TransitionNotAllowedException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
@@ -33,6 +34,7 @@ final readonly class PublishDuePublicationsUseCase implements UseCaseInterface
      *
      * @throws TransitionNotAllowedException
      * @throws PublicationSlugAlreadyUsedException
+     * @throws PublicationTranslationAlreadyExistsException
      */
     public function execute(UseCaseRequestInterface $request): PublishDuePublicationsResponse
     {

@@ -61,7 +61,9 @@ final class WebContext implements Context
     #[When('je joins une image de :width par :height pixels dans :field')]
     public function attachImage(int $width, int $height, string $field): void
     {
-        $path = tempnam(sys_get_temp_dir(), 'behat').'.png';
+        $base = tempnam(sys_get_temp_dir(), 'behat');
+        @unlink($base);
+        $path = $base.'.png';
         file_put_contents($path, DemoImages::png($width, $height, [230, 57, 70], [29, 53, 87], [241, 250, 238]));
         $this->files[$field] = $path;
     }
@@ -87,8 +89,9 @@ final class WebContext implements Context
             $input->upload($path);
         }
         $this->fields = [];
-        $this->files = [];
         $this->browser->client()->submit($form);
+        array_map(static fn (string $path): bool => @unlink($path), $this->files);
+        $this->files = [];
     }
 
     #[Then('je vois :text')]

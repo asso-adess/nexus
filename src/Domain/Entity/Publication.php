@@ -47,6 +47,11 @@ final class Publication
 
     private ?Text $excerpt = null;
 
+    /**
+     * Shared by an article and its translations: the identifier of the original article.
+     */
+    private PublicationId $translationKey;
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
@@ -59,6 +64,7 @@ final class Publication
     ) {
         $this->tags = SlugList::none();
         $this->updatedAt = $createdAt;
+        $this->translationKey = $id;
     }
 
     /**
@@ -71,6 +77,35 @@ final class Publication
         }
 
         return new self($id, $structure->id(), $language, $title, $slug, $content, $authorId, $now);
+    }
+
+    /**
+     * A translation of the article in another language of its structure: a draft starting from
+     * its content, category, tags, cover and excerpt, to be translated and then published.
+     *
+     * @throws InvalidPublicationException when the language is the source's or not offered
+     */
+    public static function translate(PublicationId $id, self $source, Structure $structure, LanguageCode $language, Label $title, Slug $slug, AccountId $translatorId, \DateTimeImmutable $now): self
+    {
+        if (!$structure->id()->equals($source->structureId)) {
+            throw new \LogicException('A translation belongs to the structure of its source.');
+        }
+        if ($language->equals($source->language)) {
+            throw InvalidPublicationException::sameLanguage();
+        }
+        $translation = self::write($id, $structure, $language, $title, $slug, $source->content, $translatorId, $now);
+        $translation->translationKey = $source->translationKey;
+        $translation->categoryId = $source->categoryId;
+        $translation->tags = $source->tags;
+        $translation->coverId = $source->coverId;
+        $translation->excerpt = $source->excerpt;
+
+        return $translation;
+    }
+
+    public function translationKey(): PublicationId
+    {
+        return $this->translationKey;
     }
 
     /**
