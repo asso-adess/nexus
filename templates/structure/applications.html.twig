@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'membership.applications'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'membership.applications'|trans }} · {{ structure.name }}</h1>
+    {% for application in applications %}
+        <twig:Card title="{{ application.applicantName }}">
+            <p>{{ application.motivation|nl2br }}</p>
+            <p class="muted">{{ application.createdAt|date('d/m/Y') }}</p>
+            {% for decision in ['accept', 'reject'] %}
+                <form method="post" class="inline">
+                    <input type="hidden" name="application" value="{{ application.id }}">
+                    <input type="hidden" name="decision" value="{{ decision }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('decide-' ~ structure.id) }}">
+                    <button type="submit" class="{{ decision == 'reject' ? 'danger' }}">{{ ('membership.action.' ~ decision)|trans }}</button>
+                </form>
+            {% endfor %}
+        </twig:Card>
+    {% else %}
+        <p>{{ 'membership.none'|trans }}</p>
+    {% endfor %}
+{% endblock %}

@@ -139,3 +139,17 @@ skill:
     statuses:
         declared: Déclarée
         verified: Vérifiée
+membership:
+    apply: Adhérer
+    apply_to: Adhérer à %name%
+    motivation: Votre motivation
+    submit: Envoyer ma demande
+    applied: Votre demande d'adhésion a été envoyée.
+    applications: Demandes d'adhésion
+    none: Aucune demande en attente.
+    action:
+        accept: Accepter
+        reject: Refuser
+    decided:
+        accept: La demande a été acceptée ; le demandeur est désormais membre.
+        reject: La demande a été refusée.
