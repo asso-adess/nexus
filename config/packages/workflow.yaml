@@ -44,3 +44,17 @@ framework:
                 request_changes: { from: in_review, to: draft }
                 validate:        { from: in_review, to: validated }
                 archive:         { from: validated, to: archived }
+
+        # Conduct of a simulation exercise (issue #34), by the coordinators of its structure.
+        exercise:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Exercise
+            initial_marking: planned
+            places: [planned, running, finished]
+            transitions:
+                start:  { from: planned, to: running }
+                finish: { from: running, to: finished }

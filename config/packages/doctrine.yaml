@@ -33,6 +33,7 @@ doctrine:
             day: App\Infrastructure\Persistence\Doctrine\Type\DayType
             contribution_id: App\Infrastructure\Persistence\Doctrine\Type\ContributionIdType
             duration: App\Infrastructure\Persistence\Doctrine\Type\DurationType
+            inject_offset: App\Infrastructure\Persistence\Doctrine\Type\InjectOffsetType
             activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
             attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
             verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
@@ -41,6 +42,7 @@ doctrine:
             knowledge_article_id: App\Infrastructure\Persistence\Doctrine\Type\KnowledgeArticleIdType
             exercise_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseIdType
             exercise_participant_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseParticipantIdType
+            inject_id: App\Infrastructure\Persistence\Doctrine\Type\InjectIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

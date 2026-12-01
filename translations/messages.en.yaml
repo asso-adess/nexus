@@ -315,6 +315,32 @@ knowledge:
         validated: Validated
         archived: Archived
 exercise:
+    conduct: Conduct of the exercise
+    transitions:
+        start: Start the exercise
+        finish: Finish the exercise
+    conducted:
+        start: The exercise has started.
+        finish: The exercise is finished.
+    timeline: Timeline
+    timeline_empty: The exercise has not started yet.
+    events:
+        started: Start of the exercise
+        inject: Inject
+        finished: End of the exercise
+    inject:
+        title: Injects
+        none: No inject.
+        title_field: Inject title
+        message: Message
+        offset: Moment (minutes after the start)
+        offset_short: Moment
+        schedule: Schedule an inject
+        schedule_submit: Schedule the inject
+        scheduled: The inject has been scheduled.
+        release: Release
+        released: The inject has been released.
+        released_at: Released at %time%
     title: Exercises
     none: No exercise planned.
     open: Open the exercise

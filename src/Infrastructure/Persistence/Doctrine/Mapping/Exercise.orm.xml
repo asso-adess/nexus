@@ -12,6 +12,8 @@
         <field name="scenario" type="text_value"/>
         <field name="scheduledOn" type="day" length="10"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Exercise\ExerciseStatus"/>
+        <field name="startedAt" type="datetime_immutable" nullable="true"/>
+        <field name="finishedAt" type="datetime_immutable" nullable="true"/>
         <field name="plannedBy" type="account_id"/>
         <field name="createdAt" type="datetime_immutable"/>
     </entity>

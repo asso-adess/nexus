@@ -12,4 +12,14 @@ final class ExerciseClosedException extends InvalidDataException
     {
         return new self('This exercise is finished.');
     }
+
+    public static function notRunning(): self
+    {
+        return new self('Injects are released while the exercise is running.');
+    }
+
+    public static function alreadyReleased(): self
+    {
+        return new self('This inject has already been released.');
+    }
 }
