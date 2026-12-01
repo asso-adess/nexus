@@ -10,7 +10,7 @@ use App\Domain\Port\Workflow\WorkflowEngineInterface;
 use App\Domain\ReadModel\Knowledge\KnowledgeArticleDetails;
 
 /**
- * Read model of an article with the qualification transitions its reader may apply.
+ * Read model of an article with what its reader may do: qualification transitions, edition.
  */
 final readonly class KnowledgePresenter
 {
@@ -23,6 +23,10 @@ final readonly class KnowledgePresenter
 
     public function present(?Account $reader, KnowledgeArticle $article): KnowledgeArticleDetails
     {
-        return KnowledgeArticleDetails::of($article, $this->knowledgeAccess->allowedTransitions($reader, $article, $this->workflow->enabledTransitions(self::WORKFLOW, $article)));
+        return KnowledgeArticleDetails::of(
+            $article,
+            $this->knowledgeAccess->allowedTransitions($reader, $article, $this->workflow->enabledTransitions(self::WORKFLOW, $article)),
+            $this->knowledgeAccess->canEdit($reader, $article),
+        );
     }
 }

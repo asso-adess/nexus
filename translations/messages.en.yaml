@@ -278,6 +278,12 @@ digest:
     intro: "Here is what happened since your last digest:"
     open: See my notifications
 knowledge:
+    themes: Themes
+    classify: Themes of the article
+    classify_submit: Save the themes
+    classified: The themes of the article have been saved.
+    theme_filter: Theme
+    all_themes: All themes
     search: Search the articles
     search_placeholder: Words of the title or content
     results: "%count% article(s)"
@@ -376,3 +382,15 @@ exercise:
         planned: Planned
         running: Running
         finished: Finished
+theme:
+    title: Themes referential
+    none: No theme.
+    code: Code
+    label: Label
+    label_fr: French label
+    label_en: English label
+    keywords: Keywords
+    keywords_help: Separated by commas or spaces.
+    create: Add a theme
+    create_submit: Add the theme
+    created: The theme has been added.

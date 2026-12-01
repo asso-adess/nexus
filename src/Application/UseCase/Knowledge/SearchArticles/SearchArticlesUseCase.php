@@ -14,10 +14,11 @@ use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\KnowledgeArticleRepositoryInterface;
 use App\Domain\ReadModel\Knowledge\KnowledgeArticleDetails;
+use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Structure\StructureId;
 
 /**
- * Articles matching a full-text query, limited to those the reader may read.
+ * Articles matching a full-text query and/or a theme, limited to those the reader may read.
  *
  * @implements UseCaseInterface<SearchArticlesRequest, SearchArticlesResponse>
  */
@@ -40,11 +41,12 @@ final readonly class SearchArticlesUseCase implements UseCaseInterface
     {
         $reader = $this->accessControl->visitor($request->actorId);
         $structureId = null === $request->structureId || '' === $request->structureId ? null : StructureId::make($request->structureId, $this->idValidator);
+        $theme = null === $request->theme || '' === $request->theme ? null : new Slug($request->theme);
         $query = null === $request->query ? null : mb_substr(trim($request->query), 0, 100);
 
         return new SearchArticlesResponse(array_map(
             static fn (KnowledgeArticle $article): KnowledgeArticleDetails => KnowledgeArticleDetails::of($article),
-            $this->knowledgeAccess->readable($reader, $this->articles->search('' === $query ? null : $query, $structureId)),
+            $this->knowledgeAccess->readable($reader, $this->articles->search('' === $query ? null : $query, $structureId, $theme)),
         ));
     }
 }

@@ -10,6 +10,7 @@ final readonly class KnowledgeArticleDetails
 {
     /**
      * @param list<string> $transitions what the reader may do next in the qualification workflow
+     * @param list<string> $themes      codes of the themes of the master referential
      */
     public function __construct(
         public string $id,
@@ -21,12 +22,14 @@ final readonly class KnowledgeArticleDetails
         public string $status,
         public \DateTimeImmutable $updatedAt,
         public array $transitions = [],
+        public array $themes = [],
+        public bool $canEdit = false,
     ) {}
 
     /**
      * @param list<string> $transitions
      */
-    public static function of(KnowledgeArticle $article, array $transitions = []): self
+    public static function of(KnowledgeArticle $article, array $transitions = [], bool $canEdit = false): self
     {
         return new self(
             $article->id()->value(),
@@ -38,6 +41,8 @@ final readonly class KnowledgeArticleDetails
             $article->status()->value,
             $article->updatedAt(),
             $transitions,
+            $article->themes()->values(),
+            $canEdit,
         );
     }
 }
