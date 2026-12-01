@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\ReadModel\Exercise;
+
+final readonly class ExerciseDetails
+{
+    /**
+     * @param list<ExerciseParticipantView> $participants
+     */
+    public function __construct(
+        public string $id,
+        public string $structureId,
+        public string $title,
+        public string $scenario,
+        public string $scheduledOn,
+        public string $status,
+        public array $participants,
+        public bool $registered,
+        public bool $canManage,
+    ) {}
+}
