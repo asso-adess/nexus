@@ -79,6 +79,6 @@ final class ReviewAccountUseCaseTest extends TestCase
         $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new \DateTimeImmutable('2026-12-02'));
 
-        return new ReviewAccountUseCase($accounts, new AccessControl($accounts), $workflow, $clock, $events);
+        return new ReviewAccountUseCase($accounts, new AccessControl($accounts, $this->createStub(\App\Domain\Port\Repository\HabilitationRepositoryInterface::class)), $workflow, $clock, $events);
     }
 }

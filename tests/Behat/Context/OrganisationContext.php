@@ -6,6 +6,7 @@ namespace App\Tests\Behat\Context;
 
 use App\Application\UseCase\Structure\CreateStructure\CreateStructureRequest;
 use App\Application\UseCase\Structure\CreateStructure\CreateStructureUseCase;
+use App\Tests\Support\HabilitationFactory;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
@@ -18,6 +19,7 @@ final readonly class OrganisationContext implements Context
 {
     public function __construct(
         private CreateStructureUseCase $createStructure,
+        private HabilitationFactory $habilitations,
         private SharedStorage $storage,
     ) {}
 
@@ -39,6 +41,16 @@ final readonly class OrganisationContext implements Context
                 $internationalId = $structure->id;
             }
             $this->storage->set(self::key($row['code']), $structure->id);
+        }
+    }
+
+    #[Given('les habilitations suivantes existent :')]
+    public function habilitationsExist(TableNode $table): void
+    {
+        $roles = ['membre' => 'member', 'coordinateur' => 'coordinator', 'administrateur' => 'admin'];
+        foreach ($table->getColumnsHash() as $row) {
+            $id = $this->habilitations->grant($row['email'], $this->storage->get(self::key($row['structure'])), $roles[$row['rôle']] ?? $row['rôle']);
+            $this->storage->set('habilitation_'.AuthContext::key($row['email']).'_'.self::key($row['structure']), $id);
         }
     }
 

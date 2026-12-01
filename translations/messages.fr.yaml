@@ -2,6 +2,7 @@ app:
     name: Écosystème ADESS
     footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
 nav:
+    my_space: Mon espace
     admin: Administration
     login: Connexion
     logout: Déconnexion
@@ -94,3 +95,20 @@ admin:
             reject: Le compte a été refusé.
             suspend: Le compte a été suspendu.
             reinstate: Le compte a été réactivé.
+member:
+    space:
+        title: Mon espace
+        structures: Mes structures
+        no_structure: Vous n'êtes encore membre d'aucune structure.
+habilitation:
+    role: Rôle
+    since: Depuis le
+    members: Membres
+    none: Aucun membre.
+    grant: Attribuer un rôle
+    grant_submit: Attribuer
+    granted: Le rôle a été attribué.
+    roles:
+        member: Membre
+        coordinator: Coordinateur
+        admin: Administrateur

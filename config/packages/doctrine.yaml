@@ -19,6 +19,8 @@ doctrine:
             # Account
             account_id: App\Infrastructure\Persistence\Doctrine\Type\AccountIdType
             password_hash: App\Infrastructure\Persistence\Doctrine\Type\PasswordHashType
+            # Habilitation
+            habilitation_id: App\Infrastructure\Persistence\Doctrine\Type\HabilitationIdType
             # Structure
             structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
             structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType

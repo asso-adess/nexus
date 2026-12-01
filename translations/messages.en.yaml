@@ -2,6 +2,7 @@ app:
     name: ADESS ecosystem
     footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
 nav:
+    my_space: My space
     admin: Administration
     login: Sign in
     logout: Sign out
@@ -94,3 +95,20 @@ admin:
             reject: The account has been rejected.
             suspend: The account has been suspended.
             reinstate: The account has been reinstated.
+member:
+    space:
+        title: My space
+        structures: My structures
+        no_structure: You are not a member of any structure yet.
+habilitation:
+    role: Role
+    since: Since
+    members: Members
+    none: No member.
+    grant: Give a role
+    grant_submit: Give
+    granted: The role has been given.
+    roles:
+        member: Member
+        coordinator: Coordinator
+        admin: Administrator
