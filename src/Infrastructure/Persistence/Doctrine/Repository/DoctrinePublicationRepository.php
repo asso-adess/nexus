@@ -84,9 +84,27 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         return $this->entityManager->getRepository(Publication::class)->findBy(['structureId' => $structureId], ['createdAt' => 'DESC']);
     }
 
-    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50): array
+    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50, int $offset = 0): array
     {
-        $builder = $this->onSite($structureId, $language, $now)->setMaxResults($limit);
+        $builder = $this->filtered($this->onSite($structureId, $language, $now), $filter)
+            ->setFirstResult($offset)
+            ->setMaxResults($limit);
+
+        /** @var list<Publication> */
+        return $builder->getQuery()->getResult();
+    }
+
+    public function countPublished(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null): int
+    {
+        return (int) $this->filtered($this->onSite($structureId, $language, $now), $filter)
+            ->select('COUNT(p.id)')
+            ->resetDQLPart('orderBy')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function filtered(QueryBuilder $builder, ?PublicationFilter $filter): QueryBuilder
+    {
         $filter ??= PublicationFilter::none();
         if (null !== $filter->categoryId) {
             $builder->andWhere('p.categoryId = :category')->setParameter('category', $filter->categoryId->value());
@@ -97,9 +115,12 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         if (null !== $filter->authorId) {
             $builder->andWhere('p.authorId = :author')->setParameter('author', $filter->authorId->value());
         }
+        // Normalised words contain only [a-z0-9]: no LIKE wildcard to escape.
+        foreach ($filter->query?->words() ?? [] as $index => $word) {
+            $builder->andWhere(\sprintf('p.searchText LIKE :word%d', $index))->setParameter('word'.$index, '%'.$word.'%');
+        }
 
-        /** @var list<Publication> */
-        return $builder->getQuery()->getResult();
+        return $builder;
     }
 
     public function related(Publication $publication, \DateTimeImmutable $now, int $limit = 3): array

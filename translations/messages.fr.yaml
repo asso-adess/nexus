@@ -459,6 +459,21 @@ publication:
         languages: Langues
         all_countries: Tous les pays
         all_languages: Toutes les langues
+    search:
+        label: Rechercher un article
+        submit: Rechercher
+        invalid: Saisissez de 1 à 8 mots d'au moins 2 lettres (100 caractères au plus).
+        results: "{0}Aucun article pour « %query% ».|{1}1 article pour « %query% ».|]1,Inf[%count% articles pour « %query% »."
+        none: Aucun article ne correspond à votre recherche.
+        clear: Effacer la recherche
+    pagination:
+        label: Pages des articles
+        previous: Articles plus récents
+        next: Articles plus anciens
+        status: Page %page% sur %pages%
+    feed:
+        subscribe: S'abonner (RSS)
+        description: Les articles de sensibilisation de %site%.
     excerpt: Chapô
     excerpt_help: Courte introduction affichée dans les listes (300 caractères au plus) ; à défaut, le début du texte.
     cover: Image à la une

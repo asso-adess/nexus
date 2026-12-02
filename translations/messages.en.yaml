@@ -459,6 +459,21 @@ publication:
         languages: Languages
         all_countries: All countries
         all_languages: All languages
+    search:
+        label: Search an article
+        submit: Search
+        invalid: Type 1 to 8 words of at least 2 letters (at most 100 characters).
+        results: "{0}No article for “%query%”.|{1}1 article for “%query%”.|]1,Inf[%count% articles for “%query%”."
+        none: No article matches your search.
+        clear: Clear the search
+    pagination:
+        label: Pages of articles
+        previous: Newer articles
+        next: Older articles
+        status: Page %page% of %pages%
+    feed:
+        subscribe: Subscribe (RSS)
+        description: Awareness articles of %site%.
     excerpt: Excerpt
     excerpt_help: Short introduction shown in lists (at most 300 characters); the start of the text otherwise.
     cover: Cover image

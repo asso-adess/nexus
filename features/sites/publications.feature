@@ -187,3 +187,28 @@ Fonctionnalité: Site public par structure et publications multilingues
     Et je vois "Inzameling van dekens"
     Quand je visite la page "/fr/blog?country=FR"
     Alors je ne vois pas "Collecte de couvertures"
+
+  Scénario: Un lecteur cherche un article et s'abonne au flux RSS du site
+    Étant donné je suis connecté en tant que "admin@adess.test"
+    Quand je visite la page "/fr/structures/{structure_ADESS_BE}/publications"
+    Et je sélectionne "fr" dans "Langue"
+    Et je remplis "Titre" avec "Plan grand froid"
+    Et je remplis "Texte" avec "Les maraudes sont renforcées dès que la température passe sous zéro."
+    Et je soumets le formulaire avec le bouton "Enregistrer le brouillon"
+    Et je soumets le formulaire avec le bouton "Publier « Plan grand froid »"
+    Étant donné je ne suis pas connecté
+    Quand je visite la page "/fr/site/ADESS-BE/fr"
+    Et je remplis "Rechercher un article" avec "température zero"
+    Et je soumets le formulaire avec le bouton "Rechercher"
+    Alors je vois "1 article pour « température zero »."
+    Et je vois "Plan grand froid"
+    Quand je remplis "Rechercher un article" avec "inondation"
+    Et je soumets le formulaire avec le bouton "Rechercher"
+    Alors je vois "Aucun article ne correspond à votre recherche."
+    Quand je remplis "Rechercher un article" avec "x"
+    Et je soumets le formulaire avec le bouton "Rechercher"
+    Alors la page répond avec le code 422
+    Et je vois "Saisissez de 1 à 8 mots d'au moins 2 lettres"
+    Quand je clique sur le lien "S'abonner (RSS)"
+    Alors la page répond avec le code 200
+    Et je vois "Plan grand froid"

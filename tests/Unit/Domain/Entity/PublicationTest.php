@@ -138,6 +138,17 @@ final class PublicationTest extends TestCase
         self::assertSame(['nl', 'Nieuws', 'Texte', ['hiver'], 'm', 'Intro'], [$translation->language()->value(), $translation->title()->value(), $translation->content()->plainText(), $translation->tags()->values(), $translation->coverId()?->value(), $translation->excerpt()?->value()]);
     }
 
+    public function testTheSearchedTextFollowsTheTitleExcerptAndContent(): void
+    {
+        $publication = self::article();
+        self::assertSame('nouvelles texte', $publication->searchText());
+
+        $publication->revise(new Label('Grand froid'), new Slug('grand-froid'), ContentBlocks::fromArray([['type' => 'heading', 'text' => 'Réflexes'], ['type' => 'quote', 'text' => 'Être là.']]), new \DateTimeImmutable());
+        $publication->present(null, new Text('Une nuit dehors'));
+
+        self::assertSame('grand froid une nuit dehors reflexes etre la', $publication->searchText());
+    }
+
     public function testATranslationIsInAnotherLanguageOfTheStructure(): void
     {
         $this->expectExceptionObject(InvalidPublicationException::sameLanguage());

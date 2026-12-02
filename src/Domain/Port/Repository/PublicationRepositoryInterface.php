@@ -56,7 +56,12 @@ interface PublicationRepositoryInterface
      *
      * @return list<Publication>
      */
-    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50): array;
+    public function published(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null, int $limit = 50, int $offset = 0): array;
+
+    /**
+     * How many articles of the site are online at this date, narrowed by the filter.
+     */
+    public function countPublished(StructureId $structureId, LanguageCode $language, \DateTimeImmutable $now, ?PublicationFilter $filter = null): int;
 
     /**
      * Other published articles of the same site sharing the category or a tag of this one, the most
