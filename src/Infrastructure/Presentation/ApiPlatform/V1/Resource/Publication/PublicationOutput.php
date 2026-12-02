@@ -12,6 +12,9 @@ final readonly class PublicationOutput
         public string $id,
         public string $language,
         public string $title,
+        public string $slug,
+        public ?string $metaTitle,
+        public ?string $metaDescription,
         public string $body,
         public string $status,
         public ?string $publishedAt,
@@ -19,6 +22,6 @@ final readonly class PublicationOutput
 
     public static function fromReadModel(PublicationDetails $publication): self
     {
-        return new self($publication->id, $publication->language, $publication->title, $publication->body, $publication->status, $publication->publishedAt?->format(\DATE_ATOM));
+        return new self($publication->id, $publication->language, $publication->title, $publication->slug, $publication->metaTitle, $publication->metaDescription, $publication->body, $publication->status, $publication->publishedAt?->format(\DATE_ATOM));
     }
 }

@@ -456,6 +456,11 @@ publication:
     see_site: Voir le site
     site_empty: Aucune actualité pour le moment.
     site_link: Site public
+    read_more: Lire l'article
+    slug: Adresse de l'article (slug)
+    slug_help: Laissez vide pour la déduire du titre.
+    meta_title: Titre pour les moteurs de recherche
+    meta_description: Description pour les moteurs de recherche
 study:
     title: Études
     none: Aucune étude.

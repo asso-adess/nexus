@@ -14,7 +14,8 @@
         {% for publication in site.publications %}
             <twig:Card title="{{ publication.title }}">
                 <p class="muted">{{ publication.publishedAt|date('d/m/Y') }}</p>
-                <p>{{ publication.body|nl2br }}</p>
+                <p>{{ publication.body|u.truncate(300, '…', false)|nl2br }}</p>
+                <p><a href="{{ path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug}) }}">{{ 'publication.read_more'|trans }}<span class="visually-hidden"> : {{ publication.title }}</span></a></p>
             </twig:Card>
         {% else %}
             <p>{{ 'publication.site_empty'|trans }}</p>

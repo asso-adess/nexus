@@ -456,6 +456,11 @@ publication:
     see_site: See the site
     site_empty: No news yet.
     site_link: Public site
+    read_more: Read the article
+    slug: Article address (slug)
+    slug_help: Leave empty to derive it from the title.
+    meta_title: Search engine title
+    meta_description: Search engine description
 study:
     title: Studies
     none: No study.

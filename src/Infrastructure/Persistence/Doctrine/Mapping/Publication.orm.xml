@@ -6,10 +6,16 @@
         <indexes>
             <index name="idx_publications_site" columns="structure_id,language,status,published_at"/>
         </indexes>
+        <unique-constraints>
+            <unique-constraint name="uniq_publications_slug" columns="structure_id,language,slug"/>
+        </unique-constraints>
         <id name="id" type="publication_id" column="id"/>
         <field name="structureId" type="structure_id"/>
         <field name="language" type="language_code" length="2"/>
         <field name="title" type="label" length="160"/>
+        <field name="slug" type="slug" length="60"/>
+        <field name="metaTitle" type="label" length="70" nullable="true"/>
+        <field name="metaDescription" type="label" length="160" nullable="true"/>
         <field name="body" type="text_value"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Publication\PublicationStatus"/>
         <field name="authorId" type="account_id"/>

@@ -12,4 +12,9 @@ final class PublicationNotFoundException extends NotFoundException
     {
         return new self(\sprintf('Publication "%s" not found.', $id));
     }
+
+    public static function withSlug(string $slug): self
+    {
+        return new self(\sprintf('No published article "%s" on this site.', $slug));
+    }
 }

@@ -63,3 +63,4 @@ ul.form-errors { color: var(--c-error); }
 .spacer { flex: 1; }
 .filters { display: flex; gap: var(--space); flex-wrap: wrap; } .muted { color: var(--c-muted); } .loading { opacity: .5; } a.stat { text-decoration: none; color: inherit; }
 .notifications { list-style: none; padding: 0; } .notifications li { padding: .5rem 0; border-bottom: 1px solid var(--c-border, #ddd); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

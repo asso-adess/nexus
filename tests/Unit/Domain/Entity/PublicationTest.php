@@ -13,6 +13,7 @@ use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\LanguageList;
+use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureCode;
 use App\Domain\ValueObject\Structure\StructureId;
@@ -22,9 +23,14 @@ final class PublicationTest extends TestCase
 {
     public function testAPublicationIsWrittenInALanguageOfTheStructureThenPublishedOnce(): void
     {
-        $publication = Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable('2026-12-01'));
+        $publication = Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable('2026-12-01'));
         self::assertSame(PublicationStatus::Draft, $publication->status());
         self::assertNull($publication->publishedAt());
+        self::assertSame('nieuws', $publication->slug()->value());
+        self::assertNull($publication->metaTitle());
+        $publication->describeForSearchEngines(new Label('Nieuws van ADESS', 70), new Label('Alles over de inzameling', 160));
+        self::assertSame('Nieuws van ADESS', $publication->metaTitle()?->value());
+        self::assertSame('Alles over de inzameling', $publication->metaDescription()?->value());
 
         $publication->publish(AccountId::make('admin'), new \DateTimeImmutable('2026-12-02'));
         self::assertSame(PublicationStatus::Published, $publication->status());
@@ -38,7 +44,7 @@ final class PublicationTest extends TestCase
     public function testALanguageTheStructureDoesNotOfferIsRefused(): void
     {
         $this->expectException(InvalidPublicationException::class);
-        Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('en'), new Label('News'), new Text('Text'), AccountId::make('a'), new \DateTimeImmutable());
+        Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('en'), new Label('News'), new Slug('news'), new Text('Text'), AccountId::make('a'), new \DateTimeImmutable());
     }
 
     private static function structure(): Structure

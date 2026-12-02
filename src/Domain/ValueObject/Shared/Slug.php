@@ -26,6 +26,37 @@ final readonly class Slug implements \Stringable
         $this->value = $value;
     }
 
+    /**
+     * The slug of a free text (a title...): accents removed, lower-cased, words joined by dashes,
+     * cut at 60 characters; "item" when nothing usable remains.
+     */
+    public static function fromText(string $text): self
+    {
+        $ascii = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', false === $ascii ? strtolower($text) : $ascii), '-');
+        $slug = rtrim(substr($slug, 0, 60), '-');
+
+        try {
+            return new self(\strlen($slug) >= 2 ? $slug : 'item');
+        } catch (InvalidValueException $exception) {
+            throw new \LogicException('A normalised slug is always valid.', 0, $exception);
+        }
+    }
+
+    /**
+     * The same slug with a numeric suffix ("title-2"), kept within 60 characters.
+     */
+    public function withSuffix(int $number): self
+    {
+        $suffix = '-'.$number;
+
+        try {
+            return new self(rtrim(substr($this->value, 0, 60 - \strlen($suffix)), '-').$suffix);
+        } catch (InvalidValueException $exception) {
+            throw new \LogicException('A suffixed slug is always valid.', 0, $exception);
+        }
+    }
+
     public function value(): string
     {
         return $this->value;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for language in sitemap.languages %}
+    <url><loc>{{ url('public_site', {_locale: language in ['fr', 'en'] ? language : 'fr', code: sitemap.structureCode, language: language}) }}</loc></url>
+{% endfor %}
+{% for entry in sitemap.articles %}
+    <url>
+        <loc>{{ url('public_article', {_locale: entry.language in ['fr', 'en'] ? entry.language : 'fr', code: sitemap.structureCode, language: entry.language, slug: entry.slug}) }}</loc>
+        <lastmod>{{ entry.lastModified|date('Y-m-d') }}</lastmod>
+    </url>
+{% endfor %}
+</urlset>
