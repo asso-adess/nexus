@@ -63,12 +63,13 @@ final readonly class GetPublicationUseCase implements UseCaseInterface
                 $editor = $revision->editorId()->value();
                 $names[$editor] ??= $this->name($revision);
 
-                return new RevisionView($revision->number(), $revision->title()->value(), $revision->body()->value(), $names[$editor], $revision->createdAt());
+                return new RevisionView($revision->number(), $revision->title()->value(), $revision->content()->plainText(), $names[$editor], $revision->createdAt());
             }, $this->revisions->ofPublication($publication->id())),
             array_map(
                 static fn (BlogCategory $category): BlogCategoryView => BlogCategoryView::of($category, $publication->language()),
                 $this->categories->ofStructure($publication->structureId()),
             ),
+            $this->views->library($publication->structureId()),
         ));
     }
 

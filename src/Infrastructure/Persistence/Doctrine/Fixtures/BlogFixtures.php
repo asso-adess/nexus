@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Doctrine\Fixtures;
 
+use App\Application\UseCase\Media\UploadMedia\UploadMediaRequest;
+use App\Application\UseCase\Media\UploadMedia\UploadMediaUseCase;
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryRequest;
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryUseCase;
 use App\Application\UseCase\Publication\EditPublication\EditPublicationRequest;
@@ -20,8 +22,9 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * Demo of the awareness blog: categories of the French and Belgian blogs, tagged articles, and the
- * editorial workflow (an article in review, a scheduled one, a revised one with its history).
+ * Demo of the awareness blog: categories of the French and Belgian blogs, tagged and illustrated
+ * articles (one written in blocks: headings, image, quote), the media library, and the editorial
+ * workflow (an article in review, a scheduled one, a revised one with its history).
  */
 final class BlogFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -33,6 +36,16 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         'premiers-secours' => 'Premiers secours',
         'climat' => 'Climat et catastrophes',
         'vie-associative' => 'Vie associative',
+    ];
+
+    /**
+     * Colours of the illustrations of each category: top, bottom, accent (RGB).
+     */
+    private const array PALETTES = [
+        'prevention' => [[244, 162, 97], [42, 157, 143], [255, 255, 255]],
+        'premiers-secours' => [[230, 57, 70], [29, 53, 87], [241, 250, 238]],
+        'climat' => [[72, 202, 228], [3, 4, 94], [255, 209, 102]],
+        'vie-associative' => [[255, 183, 3], [251, 133, 0], [33, 158, 188]],
     ];
 
     /**
@@ -53,6 +66,7 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         private readonly PublishPublicationUseCase $publishPublication,
         private readonly MovePublicationUseCase $movePublication,
         private readonly EditPublicationUseCase $editPublication,
+        private readonly UploadMediaUseCase $uploadMedia,
     ) {}
 
     public function getDependencies(): array
@@ -73,15 +87,65 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
             $categories[$slug] = $this->createCategory->execute(new CreateBlogCategoryRequest($admin, $france, ['fr' => $name], $slug))->readModel->id;
         }
         foreach (self::FRENCH_ARTICLES as [$title, $category, $tags, $text, $description]) {
-            $id = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', $title, $text, metaDescription: $description, categoryId: $categories[$category], tags: $tags))->readModel->id;
+            $cover = $this->illustrate($coordinator, $france, $category, $title);
+            $id = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', $title, $text, metaDescription: $description, categoryId: $categories[$category], tags: $tags, coverId: $cover))->readModel->id;
             $this->publishPublication->execute(new PublishPublicationRequest($admin, $id));
         }
 
+        $this->guide($france, $coordinator, $admin, $categories);
         $this->workflow($france, $coordinator, $admin, $categories);
 
         $belgium = $this->directory->structure('ADESS-BE');
         $belgianAdmin = $this->directory->account(DemoDirectory::BELGIAN_ADMIN);
         $this->createCategory->execute(new CreateBlogCategoryRequest($belgianAdmin, $belgium, ['fr' => 'Prévention', 'nl' => 'Preventie'], 'prevention'));
+    }
+
+    /**
+     * An article written in blocks, with an excerpt, a cover and an image in its content.
+     *
+     * @param array<string, string> $categories
+     *
+     * @throws DomainException
+     */
+    private function guide(string $france, string $coordinator, string $admin, array $categories): void
+    {
+        $cover = $this->illustrate($coordinator, $france, 'premiers-secours', 'Massage cardiaque : le guide pas à pas');
+        $diagram = $this->illustrate($coordinator, $france, 'prevention', 'Position des mains au centre de la poitrine', 800, 450);
+        $id = $this->writePublication->execute(new WritePublicationRequest(
+            $coordinator,
+            $france,
+            'fr',
+            'Massage cardiaque : le guide pas à pas',
+            '',
+            categoryId: $categories['premiers-secours'],
+            tags: ['secours', 'arret-cardiaque'],
+            blocks: [
+                ['type' => 'paragraph', 'text' => "Face à une personne inconsciente qui ne respire pas, chaque minute sans massage fait perdre 10 % de chances de survie. Voici les gestes, dans l'ordre."],
+                ['type' => 'heading', 'text' => '1. Alerter', 'level' => 2],
+                ['type' => 'paragraph', 'text' => "Appelez le 15 ou le 112, mettez le haut-parleur et demandez qu'on aille chercher un défibrillateur."],
+                ['type' => 'heading', 'text' => '2. Masser', 'level' => 2],
+                ['type' => 'image', 'mediaId' => $diagram, 'caption' => 'Les mains l\'une sur l\'autre, au centre de la poitrine, bras tendus.'],
+                ['type' => 'paragraph', 'text' => 'Enfoncez la poitrine de 5 à 6 cm, à un rythme de 100 à 120 compressions par minute, sans vous arrêter.'],
+                ['type' => 'heading', 'text' => '3. Défibriller', 'level' => 2],
+                ['type' => 'paragraph', 'text' => "Allumez le défibrillateur et suivez ses instructions vocales : il ne délivre un choc que s'il est nécessaire."],
+                ['type' => 'quote', 'text' => "Le plus grand risque, c'est de ne rien faire.", 'author' => 'Une formatrice ADESS'],
+            ],
+            excerpt: 'Alerter, masser, défibriller : les gestes à faire, dans l\'ordre, face à un arrêt cardiaque.',
+            coverId: $cover,
+        ))->readModel->id;
+        $this->publishPublication->execute(new PublishPublicationRequest($admin, $id));
+    }
+
+    /**
+     * Adds an illustration in the colours of the category to the media library.
+     *
+     * @throws DomainException
+     */
+    private function illustrate(string $coordinator, string $structure, string $category, string $alt, int $width = 1200, int $height = 630): string
+    {
+        [$top, $bottom, $accent] = self::PALETTES[$category];
+
+        return $this->uploadMedia->execute(new UploadMediaRequest($coordinator, $structure, $category.'.png', DemoImages::png($width, $height, $top, $bottom, $accent), $alt))->readModel->id;
     }
 
     /**

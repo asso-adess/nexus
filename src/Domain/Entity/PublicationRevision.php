@@ -8,10 +8,10 @@ use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationRevisionId;
 use App\Domain\ValueObject\Shared\Label;
-use App\Domain\ValueObject\Shared\Text;
+use App\Domain\ValueObject\Publication\ContentBlocks;
 
 /**
- * A version of an article's title and text, kept each time it is written, revised or restored
+ * A version of an article's title and content, kept each time it is written, revised or restored
  * (numbered from 1).
  */
 final class PublicationRevision
@@ -21,14 +21,14 @@ final class PublicationRevision
         private PublicationId $publicationId,
         private int $number,
         private Label $title,
-        private Text $body,
+        private ContentBlocks $content,
         private AccountId $editorId,
         private \DateTimeImmutable $createdAt,
     ) {}
 
     public static function of(PublicationRevisionId $id, Publication $publication, int $number, AccountId $editorId, \DateTimeImmutable $now): self
     {
-        return new self($id, $publication->id(), max(1, $number), $publication->title(), $publication->body(), $editorId, $now);
+        return new self($id, $publication->id(), max(1, $number), $publication->title(), $publication->content(), $editorId, $now);
     }
 
     public function id(): PublicationRevisionId
@@ -51,9 +51,9 @@ final class PublicationRevision
         return $this->title;
     }
 
-    public function body(): Text
+    public function content(): ContentBlocks
     {
-        return $this->body;
+        return $this->content;
     }
 
     public function editorId(): AccountId

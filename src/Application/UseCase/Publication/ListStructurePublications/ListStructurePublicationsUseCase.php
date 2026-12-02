@@ -70,6 +70,7 @@ final readonly class ListStructurePublicationsUseCase implements UseCaseInterfac
                 static fn (BlogCategory $category): BlogCategoryView => BlogCategoryView::of($category, $structure->languages()->default()),
                 $this->categories->ofStructure($structure->id()),
             ),
+            $this->views->library($structure->id()),
         ));
     }
 }

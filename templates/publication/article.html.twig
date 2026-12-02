@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% set article = page.article %}
-{% set description = article.metaDescription ?? (article.body|u.truncate(155, '…', false)) %}
+{% set description = article.metaDescription ?? (article.excerpt|u.truncate(155, '…', false)) %}
 
 {% block title %}{{ article.metaTitle ?? article.title }}{% endblock %}
 
@@ -18,6 +18,12 @@
     <meta property="article:author" content="{{ article.authorName }}">
     {% if article.category %}<meta property="article:section" content="{{ article.category.name }}">{% endif %}
     {% for tag in article.tags %}<meta property="article:tag" content="{{ tag }}">{% endfor %}
+    {% if article.cover %}
+        <meta property="og:image" content="{{ absolute_url(article.cover.url) }}">
+        <meta property="og:image:alt" content="{{ article.cover.alt }}">
+        <meta property="og:image:width" content="{{ article.cover.width }}">
+        <meta property="og:image:height" content="{{ article.cover.height }}">
+    {% endif %}
 {% endblock %}
 
 {% block body %}
@@ -25,7 +31,10 @@
         <p class="muted"><a href="{{ path('public_site', {code: page.site.structureCode, language: page.site.language}) }}">{{ page.site.structureName }}</a></p>
         <h1>{{ article.title }}</h1>
         {% include 'publication/_byline.html.twig' with {publication: article, site: page.site} %}
-        <div class="article-body">{{ article.body|nl2br }}</div>
+        {% if article.cover %}
+            <figure class="cover"><img src="{{ article.cover.url }}" alt="{{ article.cover.alt }}" width="{{ article.cover.width }}" height="{{ article.cover.height }}"></figure>
+        {% endif %}
+        {% include 'publication/_content.html.twig' with {blocks: article.blocks} %}
     </article>
     {% if page.related is not empty %}
         <aside aria-labelledby="related-title">

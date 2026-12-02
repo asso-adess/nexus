@@ -50,7 +50,7 @@ final readonly class RestorePublicationRevisionUseCase implements UseCaseInterfa
         $publication = $this->access->load($actor, $request->publicationId);
         $revision = $this->revisions->get($publication->id(), $request->number);
         $now = $this->clock->now();
-        $publication->revise($revision->title(), $publication->slug(), $revision->body(), $now);
+        $publication->revise($revision->title(), $publication->slug(), $revision->content(), $now);
         $this->transaction->run(function () use ($publication, $actor, $now): void {
             $this->publications->save($publication);
             $this->access->keepRevision($publication, $actor, $now);

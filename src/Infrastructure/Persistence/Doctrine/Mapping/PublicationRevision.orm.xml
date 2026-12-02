@@ -10,7 +10,7 @@
         <field name="publicationId" type="publication_id"/>
         <field name="number" type="integer"/>
         <field name="title" type="label" length="160"/>
-        <field name="body" type="text_value"/>
+        <field name="content" type="content_blocks"/>
         <field name="editorId" type="account_id"/>
         <field name="createdAt" type="datetime_immutable"/>
     </entity>

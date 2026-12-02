@@ -12,6 +12,7 @@ use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
 use App\Domain\Port\Repository\HabilitationRepositoryInterface;
+use App\Domain\Port\Repository\MediaRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRevisionRepositoryInterface;
 use App\Domain\Port\Workflow\WorkflowEngineInterface;
@@ -46,6 +47,6 @@ final class PublicationAccessTest extends TestCase
         $publications = self::createStub(PublicationRepositoryInterface::class);
         $publications->method('slugTaken')->willReturnCallback(static fn (StructureId $structure, LanguageCode $language, Slug $slug): bool => \in_array($slug->value(), $taken, true));
 
-        return new PublicationAccess($publications, self::createStub(BlogCategoryRepositoryInterface::class), self::createStub(PublicationRevisionRepositoryInterface::class), new AccessControl(self::createStub(AccountRepositoryInterface::class), self::createStub(HabilitationRepositoryInterface::class)), self::createStub(WorkflowEngineInterface::class), self::createStub(IdGeneratorInterface::class), self::createStub(IdValidatorInterface::class));
+        return new PublicationAccess($publications, self::createStub(BlogCategoryRepositoryInterface::class), self::createStub(PublicationRevisionRepositoryInterface::class), self::createStub(MediaRepositoryInterface::class), new AccessControl(self::createStub(AccountRepositoryInterface::class), self::createStub(HabilitationRepositoryInterface::class)), self::createStub(WorkflowEngineInterface::class), self::createStub(IdGeneratorInterface::class), self::createStub(IdValidatorInterface::class));
     }
 }

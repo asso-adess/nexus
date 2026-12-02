@@ -14,7 +14,9 @@ use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
+use App\Domain\Port\Media\MediaStorageInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
+use App\Domain\Port\Repository\MediaRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ValueObject\Blog\BlogCategoryId;
@@ -65,7 +67,7 @@ final class GetPublicSiteUseCaseTest extends TestCase
         $structures->method('getByCode')->willReturn(self::structure());
         $accounts = $this->createStub(AccountRepositoryInterface::class);
 
-        return new GetPublicSiteUseCase(new PublicSites($structures), $publications, $categories, $accounts, new PublicationViews($accounts, $categories), $this->createStub(IdValidatorInterface::class), $this->createStub(ClockInterface::class));
+        return new GetPublicSiteUseCase(new PublicSites($structures), $publications, $categories, $accounts, new PublicationViews($accounts, $categories, $this->createStub(MediaRepositoryInterface::class), $this->createStub(MediaStorageInterface::class)), $this->createStub(IdValidatorInterface::class), $this->createStub(ClockInterface::class));
     }
 
     private static function structure(): Structure

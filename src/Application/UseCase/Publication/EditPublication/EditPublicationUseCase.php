@@ -11,6 +11,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
+use App\Domain\Exception\Media\MediaNotFoundException;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
@@ -46,6 +47,7 @@ final readonly class EditPublicationUseCase implements UseCaseInterface
      * @throws ActionNotAllowedException
      * @throws PublicationNotFoundException
      * @throws BlogCategoryNotFoundException
+     * @throws MediaNotFoundException
      * @throws InvalidPublicationException
      * @throws PublicationSlugAlreadyUsedException
      * @throws InvalidValueException
@@ -59,7 +61,8 @@ final readonly class EditPublicationUseCase implements UseCaseInterface
             ? $publication->slug()
             : $this->access->freeSlug($publication->structureId(), $publication->language(), $title, $request->slug, $publication->id());
         $now = $this->clock->now();
-        $publication->revise($title, $slug, new Text($request->body, 10000), $now);
+        $publication->revise($title, $slug, $this->access->content($publication->structureId(), $request->blocks, $request->body), $now);
+        $publication->present($this->access->media($publication->structureId(), $request->coverId)?->id(), null === $request->excerpt || '' === trim($request->excerpt) ? null : new Text($request->excerpt, 300));
         $publication->describeForSearchEngines(
             PublicationAccess::optionalLabel($request->metaTitle, 70),
             PublicationAccess::optionalLabel($request->metaDescription, 160),

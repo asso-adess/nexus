@@ -444,6 +444,30 @@ publication:
     language: Language
     title_field: Title
     body: Text
+    body_help: Separate paragraphs with a blank line. Headings, images, quotes and videos are added afterwards, by editing the article.
+    excerpt: Excerpt
+    excerpt_help: Short introduction shown in lists (at most 300 characters); the start of the text otherwise.
+    cover: Cover image
+    no_image: No image
+    blocks: Content
+    block:
+        type: Block type
+        text: Text
+        level: Level
+        image: Image from the media library
+        video: Video address
+        video_help: A YouTube or Vimeo video.
+        caption: Caption
+        author: Quote author
+        remove: Remove
+        up: Move up
+        down: Move down
+        types:
+            paragraph: Paragraph
+            heading: Heading
+            image: Image
+            quote: Quote
+            video: Video
     status: Status
     statuses:
         draft: Draft
@@ -535,3 +559,14 @@ study:
         request_changes: Request changes
         validate: Validate the study
         publish: Publish as a knowledge article
+
+media:
+    title: Media library
+    add: Add an image
+    file: Image
+    file_help: JPEG, PNG, WebP or GIF, at most 5 MB.
+    alt: Alternative text
+    alt_help: Describes the image to people who cannot see it.
+    upload: Upload
+    uploaded: The image was added to the media library.
+    none: The media library is empty.

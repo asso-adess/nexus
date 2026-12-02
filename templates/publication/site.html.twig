@@ -25,7 +25,8 @@
         {% for publication in site.publications %}
             <twig:Card title="{{ publication.title }}">
                 {% include 'publication/_byline.html.twig' with {publication: publication, site: site} %}
-                <p>{{ publication.body|u.truncate(300, '…', false)|nl2br }}</p>
+                {% if publication.cover %}<img class="thumbnail" src="{{ publication.cover.url }}" alt="" width="{{ publication.cover.width }}" height="{{ publication.cover.height }}" loading="lazy">{% endif %}
+                <p>{{ publication.excerpt }}</p>
                 <p><a href="{{ path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug}) }}">{{ 'publication.read_more'|trans }}<span class="visually-hidden"> : {{ publication.title }}</span></a></p>
             </twig:Card>
         {% else %}
