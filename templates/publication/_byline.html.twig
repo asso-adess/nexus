@@ -2,5 +2,5 @@
     {% if publication.publishedAt %}<time datetime="{{ publication.publishedAt|date('Y-m-d') }}">{{ publication.publishedAt|date('d/m/Y') }}</time> · {% endif %}
     <a href="{{ path('public_site_author', {code: site.structureCode, language: site.language, author: publication.authorId}) }}">{{ publication.authorName }}</a>
     {% if publication.category %} · <a class="badge" href="{{ path('public_site_category', {code: site.structureCode, language: site.language, category: publication.category.slug}) }}">{{ publication.category.name }}</a>{% endif %}
-    {% for tag in publication.tags %} <a href="{{ path('public_site_tag', {code: site.structureCode, language: site.language, tag: tag}) }}">#{{ tag }}</a>{% endfor %}
+    {% for tag in publication.tags %} <a class="tag" href="{{ path('public_site_tag', {code: site.structureCode, language: site.language, tag: tag}) }}">#{{ tag }}</a>{% endfor %}
 </p>

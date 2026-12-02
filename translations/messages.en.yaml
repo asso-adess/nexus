@@ -1,7 +1,13 @@
 app:
+    tagline: Safety and security
+    footer_about: Association of Security and Safety Experts, independent, non-political and non-operational. It brings together autonomous national associations around prevention and resilience.
+    footer_explore: Explore
+    footer_join: Get involved
+    rights: All rights reserved.
     name: ADESS ecosystem
     footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
 nav:
+    blog: Awareness
     my_space: My space
     admin: Administration
     login: Sign in
@@ -13,6 +19,11 @@ nav:
     home: Home
 home:
     title: The ADESS ecosystem
+    eyebrow: International prevention network
+    cta_blog: Read our prevention advice
+    cta_join: Become a volunteer
+    components_lead: Nine complementary spaces to raise awareness, train, prepare and share knowledge.
+    open: Open
     lead: Organising skills, easing collaboration and preserving knowledge in global security, prevention, preparedness and resilience.
     components: Components
     principles: Our principles

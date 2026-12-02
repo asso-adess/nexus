@@ -57,7 +57,7 @@ Fonctionnalité: Site public par structure et publications multilingues
     Et je soumets le formulaire avec le bouton "Publier « Premiers secours à l'école »"
     Étant donné je ne suis pas connecté
     Quand je visite la page "/fr/site/ADESS-BE/fr"
-    Et je clique sur le lien "Lire l'article"
+    Et je clique sur le lien "Premiers secours à l'école"
     Alors le titre de la page contient "Gestes qui sauvent à l'école"
     Et je vois "Apprendre les gestes qui sauvent dès 10 ans."
     Quand je visite la page "/site/ADESS-BE/sitemap.xml"

@@ -69,6 +69,7 @@ final class KnowledgeFixtures extends Fixture implements DependentFixtureInterfa
         private readonly PublishStudyUseCase $publishStudy,
         private readonly WritePublicationUseCase $writePublication,
         private readonly PublishPublicationUseCase $publishPublication,
+        private readonly DemoIllustrations $illustrations,
     ) {}
 
     public function getDependencies(): array
@@ -144,14 +145,16 @@ final class KnowledgeFixtures extends Fixture implements DependentFixtureInterfa
      */
     private function sites(string $france, string $coordinator): void
     {
-        $news = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Collecte d\'hiver : nous avons besoin de vous', 'Déposez vos vêtements chauds dans nos points de collecte jusqu\'au 31 janvier.'))->readModel->id;
+        $cover = $this->illustrations->add($coordinator, $france, 'collecte', 'Cartons de vêtements chauds, bonnet et écharpe sous la neige');
+        $news = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Collecte d\'hiver : nous avons besoin de vous', 'Déposez vos vêtements chauds dans nos points de collecte jusqu\'au 31 janvier.', coverId: $cover))->readModel->id;
         $this->publishPublication->execute(new PublishPublicationRequest($this->directory->account(DemoDirectory::STRUCTURE_ADMIN), $news));
         $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Assemblée générale 2027', 'Brouillon : ordre du jour à compléter.'));
 
         $belgium = $this->directory->structure('ADESS-BE');
         $belgianAdmin = $this->directory->account(DemoDirectory::BELGIAN_ADMIN);
+        $cover = $this->illustrations->add($belgianAdmin, $belgium, 'collecte', 'Cartons de vêtements chauds, bonnet et écharpe sous la neige');
         foreach ([['fr', 'Collecte de vêtements à Bruxelles', 'Rendez-vous samedi à la maison de quartier.'], ['nl', 'Kledinginzameling in Brussel', 'Afspraak zaterdag in het buurthuis.']] as [$language, $title, $body]) {
-            $id = $this->writePublication->execute(new WritePublicationRequest($belgianAdmin, $belgium, $language, $title, $body))->readModel->id;
+            $id = $this->writePublication->execute(new WritePublicationRequest($belgianAdmin, $belgium, $language, $title, $body, coverId: $cover))->readModel->id;
             $this->publishPublication->execute(new PublishPublicationRequest($belgianAdmin, $id));
         }
     }

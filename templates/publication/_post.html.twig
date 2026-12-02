@@ -1,0 +1,17 @@
+{# A blog post as a card: cover, origin (network blog), title, byline and excerpt. #}
+<article class="post" {% if lang is defined and lang %}lang="{{ lang }}"{% endif %}>
+    <div class="post-media">
+        {% if publication.cover %}
+            <img src="{{ publication.cover.url }}" alt="" width="{{ publication.cover.width }}" height="{{ publication.cover.height }}" loading="lazy">
+        {% else %}
+            <img class="placeholder" src="{{ asset('images/logo.svg') }}" alt="" width="64" height="64">
+        {% endif %}
+    </div>
+    <div class="post-body">
+        {% if origin is defined and origin %}<p class="post-origin">{{ origin|raw }}</p>{% endif %}
+        <h3><a href="{{ href }}">{{ publication.title }}</a></h3>
+        {% include 'publication/_byline.html.twig' with {publication: publication, site: site} %}
+        {% if publication.excerpt %}<p class="excerpt">{{ publication.excerpt }}</p>{% endif %}
+        <span class="read" aria-hidden="true">{{ 'publication.read_more'|trans }} →</span>
+    </div>
+</article>

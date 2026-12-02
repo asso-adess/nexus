@@ -9,15 +9,17 @@
 
 {% block body %}
     <article lang="{{ site.language }}">
-        <h1>{{ site.structureName }}</h1>
-        <p class="muted">
-            {% if site.country %}{{ site.country|country_name(site.language) }} · {% endif %}
-            {% for language in site.languages %}
-                {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
-            {% endfor %}
-            · <a href="{{ path('network_blog', site.country ? {country: site.country} : {}) }}">{{ 'publication.network.title'|trans }}</a>
-            · <a href="{{ path('public_feed', {code: site.structureCode, language: site.language}) }}" type="application/rss+xml">{{ 'publication.feed.subscribe'|trans }}</a>
-        </p>
+        <header class="banner">
+            <p class="eyebrow">{{ 'nav.blog'|trans }}{% if site.country %} · {{ site.country|country_name(site.language) }}{% endif %}</p>
+            <h1>{{ site.structureName }}</h1>
+            <p class="meta-links">
+                {% for language in site.languages %}
+                    {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
+                {% endfor %}
+                <a href="{{ path('network_blog', site.country ? {country: site.country} : {}) }}">{{ 'publication.network.title'|trans }}</a>
+                <a href="{{ path('public_feed', {code: site.structureCode, language: site.language}) }}" type="application/rss+xml">{{ 'publication.feed.subscribe'|trans }}</a>
+            </p>
+        </header>
         {% set route = app.request.attributes.get('_route') %}
         {% set routeParams = app.request.attributes.get('_route_params') %}
         <form method="get" action="{{ path(route, routeParams) }}" role="search" class="search">
@@ -40,16 +42,13 @@
         {% if site.query %}
             <p role="status">{{ 'publication.search.results'|trans({'%count%': site.total, '%query%': site.query}) }} <a href="{{ path(route, routeParams) }}">{{ 'publication.search.clear'|trans }}</a></p>
         {% endif %}
-        {% for publication in site.publications %}
-            <twig:Card title="{{ publication.title }}">
-                {% include 'publication/_byline.html.twig' with {publication: publication, site: site} %}
-                {% if publication.cover %}<img class="thumbnail" src="{{ publication.cover.url }}" alt="" width="{{ publication.cover.width }}" height="{{ publication.cover.height }}" loading="lazy">{% endif %}
-                <p>{{ publication.excerpt }}</p>
-                <p><a href="{{ path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug}) }}">{{ 'publication.read_more'|trans }}<span class="visually-hidden"> : {{ publication.title }}</span></a></p>
-            </twig:Card>
-        {% else %}
-            <p>{{ (site.query ? 'publication.search.none' : 'publication.site_empty')|trans }}</p>
-        {% endfor %}
+        <div class="posts{% if not site.query and not site.filter and site.page == 1 %} featured{% endif %}">
+            {% for publication in site.publications %}
+                {% include 'publication/_post.html.twig' with {publication: publication, site: site, href: path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug})} %}
+            {% else %}
+                <p>{{ (site.query ? 'publication.search.none' : 'publication.site_empty')|trans }}</p>
+            {% endfor %}
+        </div>
         {% if site.pages > 1 %}
             {% set query = site.query ? {q: site.query} : {} %}
             <nav class="pagination" aria-label="{{ 'publication.pagination.label'|trans }}">
