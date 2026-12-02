@@ -11,8 +11,8 @@
     <section>
         <h2>{{ 'home.components'|trans }}</h2>
         <div class="grid">
-            {% for component in components %}
-                <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}">
+            {% for component, href in components %}
+                <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}" href="{{ href }}" class="card card-link">
                     <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
                 </twig:Card>
             {% endfor %}
