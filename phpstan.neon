@@ -32,3 +32,10 @@ parameters:
             paths:
                 - src/Infrastructure/Persistence/Doctrine/Type/*
                 - tests/*
+        # Web controllers and components let business exceptions bubble up:
+        # BusinessExceptionListener turns them into 403/404/409/422 pages (ADR 0019).
+        -
+            identifier: missingType.checkedException
+            reportUnmatched: false
+            paths:
+                - src/Infrastructure/Presentation/Web/*

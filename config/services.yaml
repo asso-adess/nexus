@@ -28,11 +28,41 @@ services:
     # —— Composition root: every Domain port is bound to its adapter here (ADR 0010) ——
     # Swapping a technology = adding a sibling Infrastructure/<Concern>/<Technology>/
     # folder and changing one line below.
+    App\Domain\Port\Clock\ClockInterface: '@App\Infrastructure\Clock\Symfony\SymfonyClock'
     App\Domain\Port\Event\DomainEventPublisherInterface: '@App\Infrastructure\Event\Symfony\SymfonyDomainEventPublisher'
     App\Domain\Port\Identity\IdGeneratorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidGenerator'
     App\Domain\Port\Identity\IdValidatorInterface: '@App\Infrastructure\Identity\SymfonyUid\SymfonyUuidValidator'
+    App\Domain\Port\Ai\LanguageModelInterface: '@App\Infrastructure\Ai\ConfiguredLanguageModel'
+    App\Domain\Port\Identity\VerificationCodeGeneratorInterface: '@App\Infrastructure\Identity\Php\RandomVerificationCodeGenerator'
+    App\Domain\Port\Mailer\DigestMailerInterface: '@App\Infrastructure\Mailer\Symfony\SymfonyDigestMailer'
+    App\Domain\Port\Security\PasswordHasherInterface: '@App\Infrastructure\Security\Symfony\SymfonyPasswordHasher'
     App\Domain\Port\Persistence\TransactionInterface: '@App\Infrastructure\Persistence\Doctrine\DoctrineTransaction'
+    App\Domain\Port\Media\MediaStorageInterface: '@App\Infrastructure\Media\Filesystem\LocalMediaStorage'
     App\Domain\Port\Workflow\WorkflowEngineInterface: '@App\Infrastructure\Workflow\Symfony\SymfonyWorkflowEngine'
+
+    # —— Repositories (Doctrine, ADR 0015) ——
+    App\Domain\Port\Repository\AccountRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAccountRepository'
+    App\Domain\Port\Repository\AiSuggestionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiSuggestionRepository'
+    App\Domain\Port\Repository\AiUsageRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiUsageRepository'
+    App\Domain\Port\Repository\ActivityLogRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineActivityLogRepository'
+    App\Domain\Port\Repository\AttestationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAttestationRepository'
+    App\Domain\Port\Repository\BlogCategoryRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineBlogCategoryRepository'
+    App\Domain\Port\Repository\ContributionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineContributionRepository'
+    App\Domain\Port\Repository\ExerciseRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineExerciseRepository'
+    App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'
+    App\Domain\Port\Repository\KnowledgeArticleRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineKnowledgeArticleRepository'
+    App\Domain\Port\Repository\MediaRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMediaRepository'
+    App\Domain\Port\Repository\MembershipApplicationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMembershipApplicationRepository'
+    App\Domain\Port\Repository\MissionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineMissionRepository'
+    App\Domain\Port\Repository\NotificationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineNotificationRepository'
+    App\Domain\Port\Repository\PreferencesRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePreferencesRepository'
+    App\Domain\Port\Repository\ProjectRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineProjectRepository'
+    App\Domain\Port\Repository\PublicationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePublicationRepository'
+    App\Domain\Port\Repository\PublicationRevisionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrinePublicationRevisionRepository'
+    App\Domain\Port\Repository\StudyRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStudyRepository'
+    App\Domain\Port\Repository\SkillRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineSkillRepository'
+    App\Domain\Port\Repository\StructureRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineStructureRepository'
+    App\Domain\Port\Repository\ThemeRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineThemeRepository'
 
     # —— Use cases needing scalar configuration ——
     App\Application\UseCase\System\CheckSystemStatus\CheckSystemStatusUseCase:
@@ -42,6 +72,22 @@ services:
 
 when@test:
     services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        # Behat contexts are services of the test container (features/, behat.dist.php, ADR 0018).
+        App\Tests\Behat\:
+            resource: '../tests/Behat/*'
+
+        # Test data builders shared by API tests and Behat scenarios.
+        App\Tests\Support\:
+            resource: '../tests/Support/*'
+            public: true
+
+        # AI is disabled by default in tests too; a scenario enables the fake model when it needs it.
+        App\Domain\Port\Ai\LanguageModelInterface: '@App\Tests\Support\FakeLanguageModel'
+
         # No Monolog bundle is installed: the framework's fallback logger writes
         # every record to stderr, including the expected exceptions of negative
         # path tests (404, 409, 422...). Silence it in tests only.

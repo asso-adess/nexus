@@ -29,7 +29,7 @@ TEMPLATE_URL ?= https://github.com/lionelkouame/symfony-docker
 
 # Misc
 .DEFAULT_GOAL = help
-.PHONY        : help build refresh up start down logs sh bash health test test-db phpunit deptrac phpstan quality composer vendor sf cc migration-diff migrate db db-query setup-hooks upstream-merge template-sync
+.PHONY        : help build refresh up start down logs sh bash health test test-db phpunit behat deptrac phpstan quality composer vendor sf cc migration-diff migrate db db-query setup-hooks upstream-merge template-sync
 
 ## —— 🎵 🐳 The Symfony Docker Makefile 🐳 🎵 ——————————————————————————————————
 help: ## Outputs this help screen
@@ -63,12 +63,16 @@ health: ## Call GET /api/v1/health: the reference use case crossing every layer
 	@curl --silent --show-error --fail --insecure https://localhost:$${HTTPS_PORT:-443}/api/v1/health && echo
 
 ## —— Quality 🧪 ————————————————————————————————————————————————————————————————
-test: ## Full gate: Deptrac + PHPStan + PHPUnit. Pass "c=" to add PHPUnit options, e.g. make test c="--filter HealthCheck"
-test: deptrac phpstan test-db phpunit
+test: ## Full gate: Deptrac + PHPStan + PHPUnit + Behat. Pass "c=" to add PHPUnit options, e.g. make test c="--filter HealthCheck"
+test: deptrac phpstan test-db phpunit behat
 
 phpunit: ## Run PHPUnit only, pass the parameter "c=" to add options
 	@$(eval c ?=)
 	@$(DOCKER_COMP) exec -e APP_ENV=test php bin/phpunit $(c)
+
+behat: ## Run the Behat acceptance scenarios in French (features/), pass "c=" to add options, e.g. make behat c="--tags=@identite"
+	@$(eval c ?=)
+	@$(DOCKER_COMP) exec -e APP_ENV=test php vendor/bin/behat --colors --format=progress $(c)
 
 # Rebuilds the test database from the migrations, like the CI does before PHPUnit:
 # a schema left behind by another branch must not make unrelated tests fail, and a
@@ -106,6 +110,9 @@ cc: c=c:c ## Clear the cache
 cc: sf
 
 ## —— Doctrine 🗄️ ——————————————————————————————————————————————————————————————
+fixtures: ## Reload the development database with the demo data (docs/functional/README.md)
+	@$(SYMFONY) doctrine:fixtures:load --no-interaction
+
 migration-diff: ## Generate a migration from the differences between the XML mapping and the database
 	@$(SYMFONY) doctrine:migrations:diff
 

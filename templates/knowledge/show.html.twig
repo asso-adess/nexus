@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('knowledge_list') }}">← {{ 'knowledge.title'|trans }}</a></p>
+    <h1>{{ article.title }}</h1>
+    <p>
+        <span class="badge">{{ ('knowledge.levels.' ~ article.level)|trans }}</span>
+        <span class="badge">{{ ('knowledge.statuses.' ~ article.status)|trans }}</span>
+        <span class="muted">{{ 'knowledge.updated'|trans({'%date%': article.updatedAt|date('d/m/Y')}) }}</span>
+    </p>
+    {% set themeLabels = {} %}
+    {% for theme in themes %}{% set themeLabels = themeLabels|merge({(theme.code): app.request.locale == 'en' ? theme.labelEn : theme.labelFr}) %}{% endfor %}
+    {% if article.themes is not empty %}
+        <p>{{ 'knowledge.themes'|trans }} : {% for code in article.themes %}<a class="badge" href="{{ path('knowledge_list', {theme: code}) }}">{{ themeLabels[code] ?? code }}</a> {% endfor %}</p>
+    {% endif %}
+    <div class="article">{{ article.content|nl2br }}</div>
+    {% if article.canEdit and themes is not empty %}
+        <details>
+            <summary>{{ 'knowledge.classify'|trans }}</summary>
+            <form method="post" action="{{ path('knowledge_classify', {id: article.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('classify-' ~ article.id) }}">
+                {% for theme in themes %}
+                    <label><input type="checkbox" name="themes[]" value="{{ theme.code }}" {{ theme.code in article.themes ? 'checked' }}> {{ themeLabels[theme.code] }}</label>
+                {% endfor %}
+                <button type="submit">{{ 'knowledge.classify_submit'|trans }}</button>
+            </form>
+        </details>
+    {% endif %}
+    {% if article.canEdit %}
+        <h2>{{ 'ai.title'|trans }}</h2>
+        <p class="muted">{{ 'ai.notice'|trans }}</p>
+        <form method="post" action="{{ path('knowledge_suggest_summary', {id: article.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('suggest-' ~ article.id) }}">
+            <button type="submit" class="secondary">{{ 'ai.suggest'|trans }}</button>
+        </form>
+        {% for suggestion in suggestions %}
+            <twig:Card title="{{ ('ai.statuses.' ~ suggestion.status)|trans }} · {{ suggestion.provider }}">
+                <p>{{ suggestion.text|nl2br }}</p>
+                {% if suggestion.status == 'proposed' %}
+                    {% for decision in ['accept', 'reject'] %}
+                        <form method="post" action="{{ path('knowledge_decide_suggestion', {articleId: article.id, id: suggestion.id}) }}" class="inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('decide-' ~ suggestion.id) }}">
+                            <input type="hidden" name="decision" value="{{ decision }}">
+                            <button type="submit" class="{{ decision == 'reject' ? 'secondary' }}">{{ ('ai.' ~ decision)|trans }}</button>
+                        </form>
+                    {% endfor %}
+                {% endif %}
+            </twig:Card>
+        {% endfor %}
+    {% endif %}
+    {% if article.transitions is not empty %}
+        <h2>{{ 'knowledge.qualification'|trans }}</h2>
+        {% for transition in article.transitions %}
+            <form method="post" action="{{ path('knowledge_qualify', {id: article.id}) }}" class="inline">
+                <input type="hidden" name="transition" value="{{ transition }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('qualify-' ~ article.id) }}">
+                <button type="submit" class="{{ transition in ['request_changes', 'archive'] ? 'secondary' }}">{{ ('knowledge.transitions.' ~ transition)|trans }}</button>
+            </form>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

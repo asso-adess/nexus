@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% set managed = editor.managed %}
+{% set publication = managed.publication %}
+
+{% block title %}{{ publication.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_publications', {id: structureId}) }}">← {{ 'publication.title'|trans }}</a></p>
+    <h1>{{ publication.title }}</h1>
+    <p>
+        <span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span>
+        {{ publication.language|language_name(app.request.locale) }}
+        {% if publication.publishedAt %}· {{ publication.publishedAt|date('d/m/Y H:i') }}{% endif %}
+        {% if publication.status in ['published', 'scheduled'] %}
+            · <a href="{{ path('public_article', {code: editor.structureCode, language: publication.language, slug: publication.slug}) }}">{{ 'publication.see_online'|trans }}</a>
+        {% endif %}
+    </p>
+    <div>{% include 'publication/_transitions.html.twig' with {managed: managed, structureId: structureId, back: path('publication_edit', {structureId: structureId, id: publication.id})} %}</div>
+
+    <h2>{{ 'publication.revise'|trans }}</h2>
+    <p><a href="{{ path('media_library', {id: structureId}) }}">{{ 'media.title'|trans }}</a></p>
+    {% set blockPrototype %}{% for child in form.blocks.vars.prototype %}{{ form_row(child) }}{% endfor %}{% endset %}
+    {{ form_start(form, {attr: {
+        'data-controller': 'blocks',
+        'data-action': 'submit->blocks#renumber',
+        'data-blocks-prototype-value': blockPrototype,
+        'data-blocks-index-value': form.blocks|length,
+        'data-blocks-remove-value': 'publication.block.remove'|trans,
+        'data-blocks-up-value': 'publication.block.up'|trans,
+        'data-blocks-down-value': 'publication.block.down'|trans,
+    }}) }}
+        {{ form_errors(form) }}
+        {% for child in form %}
+            {% if child.vars.name == 'blocks' %}
+                {% include 'publication/_block_editor.html.twig' %}
+            {% else %}
+                <div class="field">{{ form_row(child) }}</div>
+            {% endif %}
+        {% endfor %}
+        <button type="submit">{{ 'publication.revise_submit'|trans }}</button>
+    {{ form_end(form) }}
+
+    <h2>{{ 'publication.translations'|trans }}</h2>
+    {% if editor.translations is not empty %}
+        <ul>
+            {% for translation in editor.translations %}
+                <li>
+                    {{ translation.language|language_name(app.request.locale) }} :
+                    <a href="{{ path('publication_edit', {structureId: structureId, id: translation.id}) }}" lang="{{ translation.language }}">{{ translation.title }}</a>
+                    <span class="badge">{{ ('publication.statuses.' ~ translation.status)|trans }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ 'publication.no_translations'|trans }}</p>
+    {% endif %}
+    {% if editor.missingLanguages is not empty %}
+        <form method="post" action="{{ path('publication_translate', {structureId: structureId, id: publication.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('translate-' ~ publication.id) }}">
+            <div class="field">
+                <label for="translation_language">{{ 'publication.translation_language'|trans }}</label>
+                <select id="translation_language" name="language" required>
+                    {% for language in editor.missingLanguages %}<option value="{{ language }}">{{ language|language_name(app.request.locale) }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="translation_title">{{ 'publication.translation_title'|trans }}</label>
+                <input id="translation_title" name="title" required maxlength="160">
+            </div>
+            <button type="submit">{{ 'publication.translate'|trans }}</button>
+        </form>
+    {% endif %}
+
+    <h2>{{ 'publication.history'|trans }}</h2>
+    <table>
+        <thead><tr><th>#</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.editor'|trans }}</th><th>{{ 'publication.date'|trans }}</th><th></th></tr></thead>
+        <tbody>
+            {% for revision in editor.revisions %}
+                <tr>
+                    <td>{{ revision.number }}</td>
+                    <td>{{ revision.title }}</td>
+                    <td>{{ revision.editorName }}</td>
+                    <td>{{ revision.createdAt|date('d/m/Y H:i') }}</td>
+                    <td>
+                        {% if not loop.first %}
+                            <form method="post" action="{{ path('publication_restore', {structureId: structureId, id: publication.id, number: revision.number}) }}" class="inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('restore-' ~ publication.id) }}">
+                                <button type="submit" class="secondary">{{ 'publication.restore'|trans }} {{ revision.number }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

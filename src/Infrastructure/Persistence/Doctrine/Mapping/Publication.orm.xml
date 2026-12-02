@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Publication" table="publications">
+        <indexes>
+            <index name="idx_publications_site" columns="structure_id,language,status,published_at"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="uniq_publications_slug" columns="structure_id,language,slug"/>
+            <unique-constraint name="uniq_publications_translation" columns="translation_key,language"/>
+        </unique-constraints>
+        <id name="id" type="publication_id" column="id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="language" type="language_code" length="2"/>
+        <field name="title" type="label" length="160"/>
+        <field name="slug" type="slug" length="60"/>
+        <field name="translationKey" type="publication_id"/>
+        <field name="searchText" type="text"/>
+        <field name="metaTitle" type="label" length="70" nullable="true"/>
+        <field name="metaDescription" type="label" length="160" nullable="true"/>
+        <field name="categoryId" type="blog_category_id" nullable="true"/>
+        <field name="tags" type="slug_list" length="700"/>
+        <field name="content" type="content_blocks"/>
+        <field name="excerpt" type="text_value" nullable="true"/>
+        <field name="coverId" type="media_id" nullable="true"/>
+        <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Publication\PublicationStatus"/>
+        <field name="authorId" type="account_id"/>
+        <field name="publishedBy" type="account_id" nullable="true"/>
+        <field name="publishedAt" type="datetime_immutable" nullable="true"/>
+        <field name="createdAt" type="datetime_immutable"/>
+        <field name="updatedAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

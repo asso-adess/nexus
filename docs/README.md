@@ -8,6 +8,8 @@
 
 ## 🏛️ Architecture
 
+- [Documentation fonctionnelle](functional/README.md) — les composantes de l'écosystème, les
+  rôles, les données de démonstration (`make fixtures`) et le parcours type.
 - [Guide d'architecture](architecture/overview.md) — couches, cycle d'une requête, conventions,
   gestion des erreurs, ajout d'une fonctionnalité pas à pas
 - [Architecture Decision Records](architecture/adr/README.md) — les 17 décisions et leur justification

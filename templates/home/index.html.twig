@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
+
+{% set tones = {sites: 'red', back_office: 'navy', connect: 'teal', knowledge: 'navy', crisis: 'red', brain: 'warm', ai: 'teal', nexus: 'navy', studies: 'warm'} %}
+
+{% block body %}
+    <section class="hero">
+        <div>
+            <p class="eyebrow">{{ 'home.eyebrow'|trans }}</p>
+            <h1>{{ 'home.title'|trans }}</h1>
+            <p class="lead">{{ 'home.lead'|trans }}</p>
+            <p class="hero-actions">
+                <a class="button large accent" href="{{ path('network_blog') }}">{{ 'home.cta_blog'|trans }}</a>
+                {% if not app.user %}<a class="button large ghost" href="{{ path('register') }}">{{ 'home.cta_join'|trans }}</a>{% endif %}
+            </p>
+        </div>
+        <img class="hero-art" src="{{ asset('images/hero.svg') }}" alt="" width="640" height="520">
+    </section>
+
+    <section aria-labelledby="components-title">
+        <div class="section-head">
+            <div>
+                <h2 id="components-title">{{ 'home.components'|trans }}</h2>
+                <p class="muted">{{ 'home.components_lead'|trans }}</p>
+            </div>
+        </div>
+        <div class="grid">
+            {% for component, href in components %}
+                <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}" href="{{ href }}" class="card card-link component tone-{{ tones[component] }}">
+                    <span class="icon" aria-hidden="true">{% include 'home/_icon.html.twig' with {name: component} %}</span>
+                    <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
+                    <span class="go" aria-hidden="true">{{ 'home.open'|trans }} →</span>
+                </twig:Card>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section aria-labelledby="principles-title">
+        <h2 id="principles-title">{{ 'home.principles'|trans }}</h2>
+        <ul class="principles">
+            {% for principle in ['autonomy', 'partitioning', 'privacy', 'human_validation', 'volunteering', 'costs'] %}
+                <li>{{ ('principle.' ~ principle)|trans }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

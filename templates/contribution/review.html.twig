@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'contribution.to_review'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'contribution.to_review'|trans }} · {{ structure.name }}</h1>
+    {% for contribution in contributions %}
+        <twig:Card title="{{ contribution.memberName }} · {{ contribution.missionTitle }}">
+            <p>{{ contribution.minutes }} min — {{ contribution.description }}</p>
+            {% for decision in ['validate', 'reject'] %}
+                <form method="post" class="inline">
+                    <input type="hidden" name="contribution" value="{{ contribution.id }}">
+                    <input type="hidden" name="decision" value="{{ decision }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('review-contribution-' ~ structure.id) }}">
+                    <button type="submit" class="{{ decision == 'reject' ? 'danger' }}">{{ ('contribution.action.' ~ decision)|trans }}</button>
+                </form>
+            {% endfor %}
+        </twig:Card>
+    {% else %}
+        <p>{{ 'contribution.nothing_to_review'|trans }}</p>
+    {% endfor %}
+{% endblock %}

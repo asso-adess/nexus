@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'project.title'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'project.title'|trans }} · {{ structure.name }}</h1>
+    <div class="grid">
+        {% for project in board.projects %}
+            <twig:Card title="{{ project.name }}">
+                <p>{{ project.description|length > 180 ? project.description|slice(0, 180) ~ '…' : project.description }}</p>
+                {% for code in project.requiredSkills %}<span class="badge">{{ skills[code] ?? code }}</span> {% endfor %}
+                <p><a href="{{ path('project_show', {id: project.id}) }}">{{ 'project.open'|trans }}</a></p>
+            </twig:Card>
+        {% else %}
+            <p>{{ 'project.none'|trans }}</p>
+        {% endfor %}
+    </div>
+
+    {% if board.canManage %}
+        <h2>{{ 'project.create'|trans }}</h2>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'project.create_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}
