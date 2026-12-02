@@ -14,6 +14,7 @@ use App\Domain\Exception\Account\AccountNotFoundException;
 use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
@@ -40,6 +41,7 @@ final readonly class GetPublicSiteUseCase implements UseCaseInterface
         private AccountRepositoryInterface $accounts,
         private PublicationViews $views,
         private IdValidatorInterface $idValidator,
+        private ClockInterface $clock,
     ) {}
 
     /**
@@ -60,7 +62,7 @@ final readonly class GetPublicSiteUseCase implements UseCaseInterface
             $structure->country()?->value(),
             $language->value(),
             $structure->languages()->codes(),
-            $this->views->many($this->publications->published($structure->id(), $language, $filter)),
+            $this->views->many($this->publications->published($structure->id(), $language, $this->clock->now(), $filter)),
             array_map(static fn (BlogCategory $category): BlogCategoryView => BlogCategoryView::of($category, $language), $this->categories->ofStructure($structure->id())),
             $type,
             $label,

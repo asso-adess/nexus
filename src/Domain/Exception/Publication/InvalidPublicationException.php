@@ -13,9 +13,19 @@ final class InvalidPublicationException extends InvalidDataException
         return new self('This structure does not publish in this language.');
     }
 
-    public static function alreadyPublished(): self
+    public static function scheduledInThePast(): self
     {
-        return new self('This publication is already published.');
+        return new self('A publication can only be scheduled at a future date.');
+    }
+
+    public static function unknownTransition(): self
+    {
+        return new self('Unknown publication transition.');
+    }
+
+    public static function missingScheduleDate(): self
+    {
+        return new self('A scheduled publication needs a valid date.');
     }
 
     public static function categoryOfAnotherStructure(): self

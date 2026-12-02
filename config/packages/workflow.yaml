@@ -75,3 +75,22 @@ framework:
                 request_changes: { from: in_review, to: draft }
                 validate:        { from: in_review, to: validated }
                 publish:         { from: validated, to: published }
+
+        # Editorial workflow of the blog articles (issue #75): coordinators submit their drafts,
+        # administrators of the structure publish, schedule, unpublish or send them back.
+        publication:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Publication
+            initial_marking: draft
+            places: [draft, in_review, scheduled, published, unpublished]
+            transitions:
+                submit:          { from: draft, to: in_review }
+                request_changes: { from: in_review, to: draft }
+                publish:         { from: [draft, in_review, scheduled, unpublished], to: published }
+                schedule:        { from: [draft, in_review], to: scheduled }
+                unschedule:      { from: scheduled, to: draft }
+                unpublish:       { from: published, to: unpublished }

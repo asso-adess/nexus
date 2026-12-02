@@ -11,6 +11,7 @@ use App\Application\UseCase\Publication\GetPublicSite\GetPublicSiteUseCase;
 use App\Domain\Entity\BlogCategory;
 use App\Domain\Entity\Structure;
 use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
@@ -36,7 +37,7 @@ final class GetPublicSiteUseCaseTest extends TestCase
         $categories->method('ofStructure')->willReturn([$category]);
         $publications = $this->createMock(PublicationRepositoryInterface::class);
         $publications->expects(self::once())->method('published')
-            ->with(self::anything(), self::anything(), new PublicationFilter(categoryId: BlogCategoryId::make('c')))
+            ->with(self::anything(), self::anything(), self::anything(), new PublicationFilter(categoryId: BlogCategoryId::make('c')))
             ->willReturn([]);
 
         $site = $this->useCase($publications, $categories)->execute(new GetPublicSiteRequest('ADESS-BE', 'nl', category: 'prevention'))->readModel;
@@ -49,7 +50,7 @@ final class GetPublicSiteUseCaseTest extends TestCase
     {
         $publications = $this->createMock(PublicationRepositoryInterface::class);
         $publications->expects(self::once())->method('published')
-            ->with(self::anything(), self::anything(), new PublicationFilter(tag: new Slug('ecole')))
+            ->with(self::anything(), self::anything(), self::anything(), new PublicationFilter(tag: new Slug('ecole')))
             ->willReturn([]);
         $useCase = $this->useCase($publications, $this->createStub(BlogCategoryRepositoryInterface::class));
 
@@ -64,7 +65,7 @@ final class GetPublicSiteUseCaseTest extends TestCase
         $structures->method('getByCode')->willReturn(self::structure());
         $accounts = $this->createStub(AccountRepositoryInterface::class);
 
-        return new GetPublicSiteUseCase(new PublicSites($structures), $publications, $categories, $accounts, new PublicationViews($accounts, $categories), $this->createStub(IdValidatorInterface::class));
+        return new GetPublicSiteUseCase(new PublicSites($structures), $publications, $categories, $accounts, new PublicationViews($accounts, $categories), $this->createStub(IdValidatorInterface::class), $this->createStub(ClockInterface::class));
     }
 
     private static function structure(): Structure

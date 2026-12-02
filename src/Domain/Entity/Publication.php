@@ -17,8 +17,9 @@ use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
 /**
- * A news item of a structure's public site, written in one of its languages by a coordinator and
- * published by an administrator of the structure.
+ * An article of a structure's public site (blog), written in one of its languages by a coordinator,
+ * reviewed and published, scheduled or unpublished by an administrator of the structure through
+ * the "publication" workflow.
  */
 final class Publication
 {
@@ -38,6 +39,8 @@ final class Publication
 
     private SlugList $tags;
 
+    private \DateTimeImmutable $updatedAt;
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
@@ -49,6 +52,7 @@ final class Publication
         private \DateTimeImmutable $createdAt,
     ) {
         $this->tags = SlugList::none();
+        $this->updatedAt = $createdAt;
     }
 
     /**
@@ -91,16 +95,82 @@ final class Publication
     }
 
     /**
-     * @throws InvalidPublicationException
+     * New title, text and address of the article (a revision is kept by the use case).
      */
-    public function publish(AccountId $by, \DateTimeImmutable $now): void
+    public function revise(Label $title, Slug $slug, Text $body, \DateTimeImmutable $now): void
     {
-        if (PublicationStatus::Published === $this->status) {
-            throw InvalidPublicationException::alreadyPublished();
-        }
-        $this->status = PublicationStatus::Published;
+        $this->title = $title;
+        $this->slug = $slug;
+        $this->body = $body;
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Before the "publish" transition: who publishes, and since when the article is online (now,
+     * its scheduled date once reached, or its first publication date when it is put back online).
+     */
+    public function recordPublication(AccountId $by, \DateTimeImmutable $now): void
+    {
         $this->publishedBy = $by;
-        $this->publishedAt = $now;
+        if (null === $this->publishedAt || (PublicationStatus::Scheduled === $this->status && $this->publishedAt > $now)) {
+            $this->publishedAt = $now;
+        }
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Before the "schedule" transition: the article goes online by itself at this date.
+     *
+     * @throws InvalidPublicationException when the date is not in the future
+     */
+    public function recordSchedule(AccountId $by, \DateTimeImmutable $at, \DateTimeImmutable $now): void
+    {
+        if ($at <= $now) {
+            throw InvalidPublicationException::scheduledInThePast();
+        }
+        $this->publishedBy = $by;
+        $this->publishedAt = $at;
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Before the "unschedule" transition: back to a draft without publication date.
+     */
+    public function recordUnschedule(\DateTimeImmutable $now): void
+    {
+        $this->publishedBy = null;
+        $this->publishedAt = null;
+        $this->updatedAt = $now;
+    }
+
+    public function touch(\DateTimeImmutable $now): void
+    {
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Whether visitors can read it: published, or scheduled and its date reached.
+     */
+    public function isOnline(\DateTimeImmutable $now): bool
+    {
+        return PublicationStatus::Published === $this->status
+            || (PublicationStatus::Scheduled === $this->status && null !== $this->publishedAt && $this->publishedAt <= $now);
+    }
+
+    /**
+     * Marking store of the "publication" workflow.
+     */
+    public function getStatus(): PublicationStatus
+    {
+        return $this->status;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function setStatus(PublicationStatus $status, array $context = []): void
+    {
+        $this->status = $status;
     }
 
     public function id(): PublicationId
@@ -176,5 +246,10 @@ final class Publication
     public function createdAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function updatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
     }
 }

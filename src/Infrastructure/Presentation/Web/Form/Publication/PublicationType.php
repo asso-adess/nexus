@@ -18,8 +18,10 @@ final class PublicationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        if (!$options['editing']) {
+            $builder->add('language', ChoiceType::class, ['label' => 'publication.language', 'choices' => $options['languages'], 'choice_translation_domain' => false]);
+        }
         $builder
-            ->add('language', ChoiceType::class, ['label' => 'publication.language', 'choices' => $options['languages'], 'choice_translation_domain' => false])
             ->add('title', TextType::class, ['label' => 'publication.title_field'])
             ->add('body', TextareaType::class, ['label' => 'publication.body', 'attr' => ['rows' => 8]])
             ->add('categoryId', ChoiceType::class, ['label' => 'publication.category', 'choices' => $options['categories'], 'required' => false, 'placeholder' => 'publication.no_category', 'choice_translation_domain' => false])
@@ -31,7 +33,8 @@ final class PublicationType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => PublicationData::class, 'languages' => [], 'categories' => []]);
+        $resolver->setDefaults(['data_class' => PublicationData::class, 'languages' => [], 'categories' => [], 'editing' => false]);
+        $resolver->setAllowedTypes('editing', 'bool');
         $resolver->setAllowedTypes('languages', 'array');
         $resolver->setAllowedTypes('categories', 'array');
     }

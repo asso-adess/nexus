@@ -19,6 +19,7 @@ use App\Domain\Exception\Structure\StructureNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdGeneratorInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
+use App\Domain\Port\Persistence\TransactionInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
@@ -45,6 +46,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
         private IdGeneratorInterface $idGenerator,
         private IdValidatorInterface $idValidator,
         private ClockInterface $clock,
+        private TransactionInterface $transaction,
     ) {}
 
     /**
@@ -84,7 +86,10 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
             PublicationAccess::optionalLabel($request->metaDescription, 160),
         );
         $publication->classify($this->access->category($structure->id(), $request->categoryId), new SlugList($request->tags));
-        $this->publications->save($publication);
+        $this->transaction->run(function () use ($publication, $actor): void {
+            $this->publications->save($publication);
+            $this->access->keepRevision($publication, $actor, $publication->createdAt());
+        });
 
         return new WritePublicationResponse($this->views->one($publication));
     }

@@ -12,20 +12,17 @@
     <table>
         <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.category'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
         <tbody>
-            {% for publication in board.publications %}
+            {% for managed in board.publications %}
+                {% set publication = managed.publication %}
                 <tr>
                     <td>{{ publication.language|language_name(app.request.locale) }}</td>
-                    <td>{{ publication.title }}{% for tag in publication.tags %} <span class="badge">#{{ tag }}</span>{% endfor %}</td>
+                    <td><a href="{{ path('publication_edit', {structureId: board.structureId, id: publication.id}) }}">{{ publication.title }}</a>{% for tag in publication.tags %} <span class="badge">#{{ tag }}</span>{% endfor %}</td>
                     <td>{{ publication.category.name ?? '—' }}</td>
-                    <td><span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span></td>
                     <td>
-                        {% if board.canPublish and publication.status == 'draft' %}
-                            <form method="post" action="{{ path('publication_publish', {structureId: board.structureId, id: publication.id}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('publish-' ~ publication.id) }}">
-                                <button type="submit">{{ 'publication.publish'|trans }} « {{ publication.title }} »</button>
-                            </form>
-                        {% endif %}
+                        <span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span>
+                        {% if publication.status == 'scheduled' and publication.publishedAt %}<span class="muted">{{ publication.publishedAt|date('d/m/Y H:i') }}</span>{% endif %}
                     </td>
+                    <td>{% include 'publication/_transitions.html.twig' with {managed: managed, structureId: board.structureId, back: path('structure_publications', {id: board.structureId})} %}</td>
                 </tr>
             {% else %}
                 <tr><td colspan="5">{{ 'publication.none'|trans }}</td></tr>

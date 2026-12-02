@@ -6,6 +6,10 @@ namespace App\Infrastructure\Persistence\Doctrine\Fixtures;
 
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryRequest;
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryUseCase;
+use App\Application\UseCase\Publication\EditPublication\EditPublicationRequest;
+use App\Application\UseCase\Publication\EditPublication\EditPublicationUseCase;
+use App\Application\UseCase\Publication\MovePublication\MovePublicationRequest;
+use App\Application\UseCase\Publication\MovePublication\MovePublicationUseCase;
 use App\Application\UseCase\Publication\PublishPublication\PublishPublicationRequest;
 use App\Application\UseCase\Publication\PublishPublication\PublishPublicationUseCase;
 use App\Application\UseCase\Publication\WritePublication\WritePublicationRequest;
@@ -16,7 +20,8 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * Demo of the awareness blog: categories of the French and Belgian blogs and tagged articles.
+ * Demo of the awareness blog: categories of the French and Belgian blogs, tagged articles, and the
+ * editorial workflow (an article in review, a scheduled one, a revised one with its history).
  */
 final class BlogFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -46,6 +51,8 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         private readonly CreateBlogCategoryUseCase $createCategory,
         private readonly WritePublicationUseCase $writePublication,
         private readonly PublishPublicationUseCase $publishPublication,
+        private readonly MovePublicationUseCase $movePublication,
+        private readonly EditPublicationUseCase $editPublication,
     ) {}
 
     public function getDependencies(): array
@@ -70,8 +77,28 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
             $this->publishPublication->execute(new PublishPublicationRequest($admin, $id));
         }
 
+        $this->workflow($france, $coordinator, $admin, $categories);
+
         $belgium = $this->directory->structure('ADESS-BE');
         $belgianAdmin = $this->directory->account(DemoDirectory::BELGIAN_ADMIN);
         $this->createCategory->execute(new CreateBlogCategoryRequest($belgianAdmin, $belgium, ['fr' => 'Prévention', 'nl' => 'Preventie'], 'prevention'));
+    }
+
+    /**
+     * @param array<string, string> $categories
+     *
+     * @throws DomainException
+     */
+    private function workflow(string $france, string $coordinator, string $admin, array $categories): void
+    {
+        $review = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Tempêtes : sécuriser son logement', "Rentrez le mobilier de jardin, fermez les volets et évitez les déplacements pendant l'alerte.", categoryId: $categories['climat'], tags: ['tempete']))->readModel->id;
+        $this->movePublication->execute(new MovePublicationRequest($coordinator, $review, 'submit'));
+
+        $scheduled = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Journée mondiale des premiers secours', "Le deuxième samedi de septembre, nos équipes proposent des initiations gratuites dans toute la France.", categoryId: $categories['premiers-secours'], tags: ['secours', 'formation']))->readModel->id;
+        $this->movePublication->execute(new MovePublicationRequest($admin, $scheduled, 'schedule', new \DateTimeImmutable('+7 days 08:00')->format(\DATE_ATOM)));
+
+        $revised = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Monoxyde de carbone : attention', 'Faites vérifier vos appareils de chauffage.', categoryId: $categories['prevention'], tags: ['chauffage']))->readModel->id;
+        $this->editPublication->execute(new EditPublicationRequest($coordinator, $revised, 'Monoxyde de carbone : un danger invisible', "Le monoxyde de carbone est inodore et mortel. Faites vérifier chaque année vos appareils de chauffage, aérez votre logement et installez un détecteur.\n\nMaux de tête, nausées, vertiges ? Sortez, aérez et appelez le 15.", categoryId: $categories['prevention'], tags: ['chauffage', 'hiver']));
+        $this->publishPublication->execute(new PublishPublicationRequest($admin, $revised));
     }
 }

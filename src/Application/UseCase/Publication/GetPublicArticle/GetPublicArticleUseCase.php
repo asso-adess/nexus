@@ -11,6 +11,7 @@ use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ReadModel\Publication\PublicArticle;
 use App\Domain\ValueObject\Shared\Slug;
@@ -26,6 +27,7 @@ final readonly class GetPublicArticleUseCase implements UseCaseInterface
         private PublicSites $sites,
         private PublicationRepositoryInterface $publications,
         private PublicationViews $views,
+        private ClockInterface $clock,
     ) {}
 
     /**
@@ -42,12 +44,13 @@ final readonly class GetPublicArticleUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw PublicationNotFoundException::withSlug($request->slug);
         }
-        $publication = $this->publications->getPublishedBySlug($structure->id(), $language, $slug);
+        $now = $this->clock->now();
+        $publication = $this->publications->getPublishedBySlug($structure->id(), $language, $slug, $now);
 
         return new GetPublicArticleResponse(new PublicArticle(
             PublicSites::header($structure, $language),
             $this->views->one($publication),
-            $this->views->many($this->publications->related($publication)),
+            $this->views->many($this->publications->related($publication, $now)),
         ));
     }
 }

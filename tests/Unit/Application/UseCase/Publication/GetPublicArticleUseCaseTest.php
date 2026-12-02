@@ -13,6 +13,7 @@ use App\Domain\Entity\Publication;
 use App\Domain\Entity\Structure;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
+use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
@@ -38,7 +39,7 @@ final class GetPublicArticleUseCaseTest extends TestCase
         $article = Publication::write(PublicationId::make('p'), $structure, new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), new Text('Tekst'), AccountId::make('a'), new \DateTimeImmutable());
         $publications = $this->createMock(PublicationRepositoryInterface::class);
         $publications->expects(self::once())->method('getPublishedBySlug')
-            ->with($structure->id(), new LanguageCode('nl'), new Slug('nieuws'))
+            ->with($structure->id(), new LanguageCode('nl'), new Slug('nieuws'), new \DateTimeImmutable('2026-12-01'))
             ->willReturn($article);
 
         $page = $this->useCase($publications)->execute(new GetPublicArticleRequest('ADESS-BE', 'nl', 'nieuws'))->readModel;
@@ -67,7 +68,15 @@ final class GetPublicArticleUseCaseTest extends TestCase
         $accounts = $this->createStub(AccountRepositoryInterface::class);
         $accounts->method('get')->willReturn(Account::register(AccountId::make('a'), new EmailAddress('a@adess.test'), new Label('Ada Auteur'), new PasswordHash('h'), new LanguageCode('fr'), new \DateTimeImmutable()));
 
-        return new GetPublicArticleUseCase(new PublicSites($structures), $publications, new PublicationViews($accounts, $this->createStub(BlogCategoryRepositoryInterface::class)));
+        return new GetPublicArticleUseCase(new PublicSites($structures), $publications, new PublicationViews($accounts, $this->createStub(BlogCategoryRepositoryInterface::class)), self::clock());
+    }
+
+    private static function clock(): ClockInterface
+    {
+        $clock = self::createStub(ClockInterface::class);
+        $clock->method('now')->willReturn(new \DateTimeImmutable('2026-12-01'));
+
+        return $clock;
     }
 
     private static function structure(): Structure
