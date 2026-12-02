@@ -6,11 +6,13 @@ namespace App\Domain\Entity;
 
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\ValueObject\Account\AccountId;
+use App\Domain\ValueObject\Blog\BlogCategoryId;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
+use App\Domain\ValueObject\Shared\SlugList;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
@@ -20,6 +22,8 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 final class Publication
 {
+    public const int MAX_TAGS = 10;
+
     private PublicationStatus $status = PublicationStatus::Draft;
 
     private ?AccountId $publishedBy = null;
@@ -30,6 +34,10 @@ final class Publication
 
     private ?Label $metaDescription = null;
 
+    private ?BlogCategoryId $categoryId = null;
+
+    private SlugList $tags;
+
     private function __construct(
         private PublicationId $id,
         private StructureId $structureId,
@@ -39,7 +47,9 @@ final class Publication
         private Text $body,
         private AccountId $authorId,
         private \DateTimeImmutable $createdAt,
-    ) {}
+    ) {
+        $this->tags = SlugList::none();
+    }
 
     /**
      * @throws InvalidPublicationException when the structure does not publish in this language
@@ -51,6 +61,23 @@ final class Publication
         }
 
         return new self($id, $structure->id(), $language, $title, $slug, $body, $authorId, $now);
+    }
+
+    /**
+     * Files the article in a category of its structure's blog and tags it.
+     *
+     * @throws InvalidPublicationException
+     */
+    public function classify(?BlogCategory $category, SlugList $tags): void
+    {
+        if (null !== $category && !$category->belongsTo($this->structureId)) {
+            throw InvalidPublicationException::categoryOfAnotherStructure();
+        }
+        if (\count($tags) > self::MAX_TAGS) {
+            throw InvalidPublicationException::tooManyTags(self::MAX_TAGS);
+        }
+        $this->categoryId = $category?->id();
+        $this->tags = $tags;
     }
 
     /**
@@ -109,6 +136,16 @@ final class Publication
     public function metaDescription(): ?Label
     {
         return $this->metaDescription;
+    }
+
+    public function categoryId(): ?BlogCategoryId
+    {
+        return $this->categoryId;
+    }
+
+    public function tags(): SlugList
+    {
+        return $this->tags;
     }
 
     public function body(): Text

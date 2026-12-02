@@ -10,12 +10,13 @@
         {% endfor %}
     </p>
     <table>
-        <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
+        <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.category'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
         <tbody>
             {% for publication in board.publications %}
                 <tr>
                     <td>{{ publication.language|language_name(app.request.locale) }}</td>
-                    <td>{{ publication.title }}</td>
+                    <td>{{ publication.title }}{% for tag in publication.tags %} <span class="badge">#{{ tag }}</span>{% endfor %}</td>
+                    <td>{{ publication.category.name ?? '—' }}</td>
                     <td><span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span></td>
                     <td>
                         {% if board.canPublish and publication.status == 'draft' %}
@@ -27,10 +28,28 @@
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="4">{{ 'publication.none'|trans }}</td></tr>
+                <tr><td colspan="5">{{ 'publication.none'|trans }}</td></tr>
             {% endfor %}
         </tbody>
     </table>
+
+    <h2>{{ 'publication.categories'|trans }}</h2>
+    <p>
+        {% for category in board.categories %}
+            <span class="badge">{{ category.name }}</span>
+        {% else %}
+            {{ 'publication.no_categories'|trans }}
+        {% endfor %}
+    </p>
+    {% if categoryForm %}
+        {{ form_start(categoryForm) }}
+            {{ form_errors(categoryForm) }}
+            {% for child in categoryForm.names %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <div class="field">{{ form_row(categoryForm.slug) }}</div>
+            {% do categoryForm.names.setRendered %}
+            <button type="submit">{{ 'publication.category_create'|trans }}</button>
+        {{ form_end(categoryForm) }}
+    {% endif %}
 
     <h2>{{ 'publication.write'|trans }}</h2>
     {{ form_start(form) }}

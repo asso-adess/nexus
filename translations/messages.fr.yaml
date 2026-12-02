@@ -461,6 +461,23 @@ publication:
     slug_help: Laissez vide pour la déduire du titre.
     meta_title: Titre pour les moteurs de recherche
     meta_description: Description pour les moteurs de recherche
+    category: Catégorie
+    no_category: Sans catégorie
+    categories: Catégories
+    no_categories: Aucune catégorie pour le moment.
+    category_name: Nom (%language%)
+    category_slug_help: Laissez vide pour la déduire du nom.
+    category_create: Ajouter la catégorie
+    category_created: La catégorie a été ajoutée.
+    category_invalid: La catégorie n'a pas pu être ajoutée.
+    tags: Tags
+    tags_help: Mots-clés en minuscules séparés par des virgules (ex. prevention, ecole).
+    all_articles: Tous les articles
+    related: Articles liés
+    filters:
+        category: 'Catégorie : %label%'
+        tag: 'Tag : #%label%'
+        author: 'Articles de %label%'
 study:
     title: Études
     none: Aucune étude.

@@ -6,12 +6,16 @@ namespace App\Application\Service\Publication;
 
 use App\Application\Service\Security\AccessControl;
 use App\Domain\Entity\Account;
+use App\Domain\Entity\BlogCategory;
 use App\Domain\Entity\Publication;
+use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Port\Identity\IdValidatorInterface;
+use App\Domain\Port\Repository\BlogCategoryRepositoryInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
+use App\Domain\ValueObject\Blog\BlogCategoryId;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Shared\Label;
@@ -27,6 +31,7 @@ final readonly class PublicationAccess
 {
     public function __construct(
         private PublicationRepositoryInterface $publications,
+        private BlogCategoryRepositoryInterface $categories,
         private AccessControl $accessControl,
         private IdValidatorInterface $idValidator,
     ) {}
@@ -48,6 +53,29 @@ final readonly class PublicationAccess
         }
 
         return $publication;
+    }
+
+    /**
+     * A category of the structure's blog, none when no identifier is given; another structure's
+     * category is not found.
+     *
+     * @throws BlogCategoryNotFoundException
+     */
+    public function category(StructureId $structureId, ?string $categoryId): ?BlogCategory
+    {
+        if (null === $categoryId || '' === trim($categoryId)) {
+            return null;
+        }
+        try {
+            $category = $this->categories->get(BlogCategoryId::make($categoryId, $this->idValidator));
+        } catch (InvalidValueException) {
+            throw BlogCategoryNotFoundException::withId($categoryId);
+        }
+        if (!$category->belongsTo($structureId)) {
+            throw BlogCategoryNotFoundException::withId($categoryId);
+        }
+
+        return $category;
     }
 
     /**

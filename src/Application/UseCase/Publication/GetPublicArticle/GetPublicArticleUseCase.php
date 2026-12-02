@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Publication\GetPublicArticle;
 
+use App\Application\Service\Publication\PublicationViews;
 use App\Application\Service\Publication\PublicSites;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
@@ -12,7 +13,6 @@ use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\SiteNotFoundException;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ReadModel\Publication\PublicArticle;
-use App\Domain\ReadModel\Publication\PublicationDetails;
 use App\Domain\ValueObject\Shared\Slug;
 
 /**
@@ -25,6 +25,7 @@ final readonly class GetPublicArticleUseCase implements UseCaseInterface
     public function __construct(
         private PublicSites $sites,
         private PublicationRepositoryInterface $publications,
+        private PublicationViews $views,
     ) {}
 
     /**
@@ -43,6 +44,10 @@ final readonly class GetPublicArticleUseCase implements UseCaseInterface
         }
         $publication = $this->publications->getPublishedBySlug($structure->id(), $language, $slug);
 
-        return new GetPublicArticleResponse(new PublicArticle(PublicSites::header($structure, $language), PublicationDetails::of($publication)));
+        return new GetPublicArticleResponse(new PublicArticle(
+            PublicSites::header($structure, $language),
+            $this->views->one($publication),
+            $this->views->many($this->publications->related($publication)),
+        ));
     }
 }

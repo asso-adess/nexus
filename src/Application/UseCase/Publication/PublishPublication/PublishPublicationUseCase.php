@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Publication\PublishPublication;
 
 use App\Application\Service\Publication\PublicationAccess;
+use App\Application\Service\Publication\PublicationViews;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
@@ -14,7 +15,6 @@ use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
-use App\Domain\ReadModel\Publication\PublicationDetails;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 
 /**
@@ -28,6 +28,7 @@ final readonly class PublishPublicationUseCase implements UseCaseInterface
         private AccessControl $accessControl,
         private PublicationRepositoryInterface $publications,
         private PublicationAccess $access,
+        private PublicationViews $views,
         private ClockInterface $clock,
     ) {}
 
@@ -47,6 +48,6 @@ final readonly class PublishPublicationUseCase implements UseCaseInterface
         $publication->publish($actor->id(), $this->clock->now());
         $this->publications->save($publication);
 
-        return new PublishPublicationResponse(PublicationDetails::of($publication));
+        return new PublishPublicationResponse($this->views->one($publication));
     }
 }

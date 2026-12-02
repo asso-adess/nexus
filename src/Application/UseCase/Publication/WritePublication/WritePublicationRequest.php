@@ -8,6 +8,9 @@ use App\Application\UseCase\UseCaseRequestInterface;
 
 final readonly class WritePublicationRequest implements UseCaseRequestInterface
 {
+    /**
+     * @param list<string> $tags
+     */
     public function __construct(
         public string $actorId,
         public string $structureId,
@@ -17,5 +20,7 @@ final readonly class WritePublicationRequest implements UseCaseRequestInterface
         public ?string $slug = null,
         public ?string $metaTitle = null,
         public ?string $metaDescription = null,
+        public ?string $categoryId = null,
+        public array $tags = [],
     ) {}
 }

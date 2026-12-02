@@ -45,6 +45,7 @@ services:
     App\Domain\Port\Repository\AiUsageRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAiUsageRepository'
     App\Domain\Port\Repository\ActivityLogRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineActivityLogRepository'
     App\Domain\Port\Repository\AttestationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineAttestationRepository'
+    App\Domain\Port\Repository\BlogCategoryRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineBlogCategoryRepository'
     App\Domain\Port\Repository\ContributionRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineContributionRepository'
     App\Domain\Port\Repository\ExerciseRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineExerciseRepository'
     App\Domain\Port\Repository\HabilitationRepositoryInterface: '@App\Infrastructure\Persistence\Doctrine\Repository\DoctrineHabilitationRepository'

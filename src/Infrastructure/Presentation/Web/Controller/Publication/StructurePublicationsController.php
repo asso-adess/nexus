@@ -9,6 +9,8 @@ use App\Application\UseCase\Publication\ListStructurePublications\ListStructureP
 use App\Application\UseCase\Publication\WritePublication\WritePublicationRequest;
 use App\Application\UseCase\Publication\WritePublication\WritePublicationUseCase;
 use App\Domain\Exception\DomainException;
+use App\Infrastructure\Presentation\Web\Form\Publication\BlogCategoryData;
+use App\Infrastructure\Presentation\Web\Form\Publication\BlogCategoryType;
 use App\Infrastructure\Presentation\Web\Form\Publication\PublicationData;
 use App\Infrastructure\Presentation\Web\Form\Publication\PublicationType;
 use App\Infrastructure\Security\Symfony\CurrentUser;
@@ -40,12 +42,16 @@ final class StructurePublicationsController extends AbstractController
         foreach ($board->languages as $code) {
             $languages[Languages::getName($code, $request->getLocale())] = $code;
         }
+        $categories = [];
+        foreach ($board->categories as $category) {
+            $categories[$category->name] = $category->id;
+        }
         $data = new PublicationData();
-        $form = $this->createForm(PublicationType::class, $data, ['languages' => $languages]);
+        $form = $this->createForm(PublicationType::class, $data, ['languages' => $languages, 'categories' => $categories]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription));
+                $this->write->execute(new WritePublicationRequest($this->currentUser->id(), $id, (string) $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, self::tags($data->tags)));
                 $this->addFlash('success', 'publication.written');
 
                 return $this->redirectToRoute('structure_publications', ['id' => $id]);
@@ -54,6 +60,18 @@ final class StructurePublicationsController extends AbstractController
             }
         }
 
-        return $this->render('publication/board.html.twig', ['board' => $board, 'form' => $form]);
+        $categoryForm = $board->canPublish
+            ? $this->createForm(BlogCategoryType::class, new BlogCategoryData(), ['languages' => $languages, 'action' => $this->generateUrl('blog_category_create', ['id' => $id])])->createView()
+            : null;
+
+        return $this->render('publication/board.html.twig', ['board' => $board, 'form' => $form, 'categoryForm' => $categoryForm]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function tags(?string $tags): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', (string) $tags)), static fn (string $tag): bool => '' !== $tag));
     }
 }

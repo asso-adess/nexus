@@ -16,6 +16,8 @@
         <field name="slug" type="slug" length="60"/>
         <field name="metaTitle" type="label" length="70" nullable="true"/>
         <field name="metaDescription" type="label" length="160" nullable="true"/>
+        <field name="categoryId" type="blog_category_id" nullable="true"/>
+        <field name="tags" type="slug_list" length="700"/>
         <field name="body" type="text_value"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Publication\PublicationStatus"/>
         <field name="authorId" type="account_id"/>

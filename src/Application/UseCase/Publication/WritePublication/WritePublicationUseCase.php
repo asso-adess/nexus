@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Application\UseCase\Publication\WritePublication;
 
 use App\Application\Service\Publication\PublicationAccess;
+use App\Application\Service\Publication\PublicationViews;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Publication;
+use App\Domain\Exception\Blog\BlogCategoryNotFoundException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
@@ -19,11 +21,11 @@ use App\Domain\Port\Identity\IdGeneratorInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
-use App\Domain\ReadModel\Publication\PublicationDetails;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
+use App\Domain\ValueObject\Shared\SlugList;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
@@ -37,6 +39,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
     public function __construct(
         private AccessControl $accessControl,
         private PublicationAccess $access,
+        private PublicationViews $views,
         private StructureRepositoryInterface $structures,
         private PublicationRepositoryInterface $publications,
         private IdGeneratorInterface $idGenerator,
@@ -51,6 +54,7 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
      * @throws StructureNotFoundException
      * @throws InvalidPublicationException
      * @throws PublicationSlugAlreadyUsedException
+     * @throws BlogCategoryNotFoundException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): WritePublicationResponse
@@ -79,8 +83,9 @@ final readonly class WritePublicationUseCase implements UseCaseInterface
             PublicationAccess::optionalLabel($request->metaTitle, 70),
             PublicationAccess::optionalLabel($request->metaDescription, 160),
         );
+        $publication->classify($this->access->category($structure->id(), $request->categoryId), new SlugList($request->tags));
         $this->publications->save($publication);
 
-        return new WritePublicationResponse(PublicationDetails::of($publication));
+        return new WritePublicationResponse($this->views->one($publication));
     }
 }

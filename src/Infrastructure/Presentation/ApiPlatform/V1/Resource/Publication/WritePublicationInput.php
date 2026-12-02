@@ -28,4 +28,13 @@ final class WritePublicationInput
 
     #[Assert\Length(max: 160)]
     public ?string $metaDescription = null;
+
+    public ?string $categoryId = null;
+
+    /**
+     * @var list<string>
+     */
+    #[Assert\Count(max: 10)]
+    #[Assert\All([new Assert\Regex('/^[a-z0-9][a-z0-9-]{1,59}$/')])]
+    public array $tags = [];
 }

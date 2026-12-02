@@ -27,6 +27,6 @@ final readonly class WritePublicationProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): PublicationOutput
     {
-        return PublicationOutput::fromReadModel($this->useCase->execute(new WritePublicationRequest($this->currentUser->id(), $uriVariables['structureId'] ?? '', $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription))->readModel);
+        return PublicationOutput::fromReadModel($this->useCase->execute(new WritePublicationRequest($this->currentUser->id(), $uriVariables['structureId'] ?? '', $data->language, $data->title, $data->body, $data->slug, $data->metaTitle, $data->metaDescription, $data->categoryId, $data->tags))->readModel);
     }
 }

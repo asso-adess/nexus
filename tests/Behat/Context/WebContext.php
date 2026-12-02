@@ -65,7 +65,7 @@ final class WebContext implements Context
         $form = $this->browser->client()->getCrawler()->selectButton($button)->form();
         foreach ($this->fields as $field => $value) {
             $name = $this->fieldName($field);
-            $form[$name]->setValue($value); // @phpstan-ignore method.nonObject
+            $form[$name]->setValue($this->optionValue($name, $value)); // @phpstan-ignore method.nonObject
         }
         $this->fields = [];
         $this->browser->client()->submit($form);
@@ -108,6 +108,20 @@ final class WebContext implements Context
         return 0 === $crawler->filter('body')->count()
             ? (string) $this->browser->client()->getResponse()->getContent()
             : preg_replace('/\s+/u', ' ', $crawler->filter('body')->text()) ?? '';
+    }
+
+    /**
+     * The value of the option of a select shown with this text, or the text itself.
+     */
+    private function optionValue(string $name, string $value): string
+    {
+        foreach ($this->browser->client()->getCrawler()->filter(\sprintf('select[name="%s"] option', $name)) as $option) {
+            if ($option instanceof \DOMElement && trim($option->textContent) === $value) {
+                return $option->getAttribute('value');
+            }
+        }
+
+        return $value;
     }
 
     /**
