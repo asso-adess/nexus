@@ -62,7 +62,7 @@ final class DemoFixturesTest extends ApiTestCase
         self::assertCount(2, $studies);
         $exercises = $client->request('GET', "/api/v1/structures/{$structure}/exercises", ['headers' => self::json()])->toArray();
         self::assertCount(2, $exercises);
-        self::assertCount(7, $client->request('GET', "/api/v1/structures/{$structure}/media", ['headers' => self::json()])->toArray(), 'An illustration per published article, and the diagram of the guide.');
+        self::assertCount(9, $client->request('GET', "/api/v1/structures/{$structure}/media", ['headers' => self::json()])->toArray(), 'An illustration per illustrated article (winter collection and carbon monoxide included), and the diagram of the guide.');
         $usage = $client->request('GET', "/api/v1/structures/{$structure}/ai-usage", ['headers' => self::json()])->toArray();
         self::assertSame(5000, $usage['monthlyUnits']);
 

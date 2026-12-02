@@ -35,7 +35,7 @@
 
 {% block body %}
     <article lang="{{ page.site.language }}" class="article">
-        <p class="muted"><a href="{{ path('public_site', {code: page.site.structureCode, language: page.site.language}) }}">{{ page.site.structureName }}</a></p>
+        <p class="breadcrumb"><a href="{{ path('public_site', {code: page.site.structureCode, language: page.site.language}) }}">← {{ page.site.structureName }}</a>{% if article.category %} · <a href="{{ path('public_site_category', {code: page.site.structureCode, language: page.site.language, category: article.category.slug}) }}">{{ article.category.name }}</a>{% endif %}</p>
         <h1>{{ article.title }}</h1>
         {% if page.translations is not empty %}
             <nav class="translations" aria-label="{{ 'publication.translations'|trans }}">
@@ -49,16 +49,17 @@
         {% if article.cover %}
             <figure class="cover"><img src="{{ article.cover.url }}" alt="{{ article.cover.alt }}" width="{{ article.cover.width }}" height="{{ article.cover.height }}"></figure>
         {% endif %}
+        {% if article.excerpt and article.blocks is empty %}<p class="lead">{{ article.excerpt }}</p>{% endif %}
         {% include 'publication/_content.html.twig' with {blocks: article.blocks} %}
     </article>
     {% if page.related is not empty %}
-        <aside aria-labelledby="related-title">
+        <aside class="related" aria-labelledby="related-title">
             <h2 id="related-title">{{ 'publication.related'|trans }}</h2>
-            <ul>
+            <div class="posts">
                 {% for related in page.related %}
-                    <li><a href="{{ path('public_article', {code: page.site.structureCode, language: page.site.language, slug: related.slug}) }}">{{ related.title }}</a></li>
+                    {% include 'publication/_post.html.twig' with {publication: related, site: page.site, href: path('public_article', {code: page.site.structureCode, language: page.site.language, slug: related.slug})} %}
                 {% endfor %}
-            </ul>
+            </div>
         </aside>
     {% endif %}
 {% endblock %}

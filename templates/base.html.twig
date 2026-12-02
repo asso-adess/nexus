@@ -4,7 +4,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}{{ 'app.name'|trans }}{% endblock %} · ADESS</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🛡️</text></svg>">
+        <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+        <meta name="theme-color" content="#0b2f6b">
         {% block meta %}{% endblock %}
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
@@ -22,7 +23,7 @@
         {% set route = app.request.attributes.get('_canonical_route') ?? app.request.attributes.get('_route') %}
         {% set route_params = app.request.attributes.get('_route_params') ?? {} %}
         <header class="topbar">
-            <a class="brand" href="{{ path('home') }}">🛡️ ADESS</a>
+            <a class="brand" href="{{ path('home') }}"><img src="{{ asset('images/logo.svg') }}" alt="" width="34" height="34"><span>ADESS<small>{{ 'app.tagline'|trans }}</small></span></a>
             <nav class="mainnav" aria-label="{{ 'nav.label'|trans }}">
                 {% block nav %}{% include '_nav.html.twig' %}{% endblock %}
             </nav>
@@ -43,7 +44,33 @@
             {% block body %}{% endblock %}
         </main>
         <footer class="footer">
-            <p>{{ 'app.footer'|trans }}</p>
+            <div class="footer-inner">
+                <div>
+                    <p class="brand"><img src="{{ asset('images/logo.svg') }}" alt="" width="34" height="34"><span>ADESS<small>{{ 'app.tagline'|trans }}</small></span></p>
+                    <p>{{ 'app.footer_about'|trans }}</p>
+                </div>
+                <nav aria-labelledby="footer-explore">
+                    <h2 id="footer-explore">{{ 'app.footer_explore'|trans }}</h2>
+                    <ul>
+                        <li><a href="{{ path('network_blog') }}">{{ 'nav.blog'|trans }}</a></li>
+                        <li><a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a></li>
+                        <li><a href="{{ path('knowledge_list') }}">{{ 'knowledge.title'|trans }}</a></li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="footer-join">
+                    <h2 id="footer-join">{{ 'app.footer_join'|trans }}</h2>
+                    <ul>
+                        {% if app.user %}
+                            <li><a href="{{ path('my_space') }}">{{ 'nav.my_space'|trans }}</a></li>
+                        {% else %}
+                            <li><a href="{{ path('register') }}">{{ 'nav.register'|trans }}</a></li>
+                            <li><a href="{{ path('login') }}">{{ 'nav.login'|trans }}</a></li>
+                        {% endif %}
+                        <li><a href="https://github.com/asso-adess/nexus">ADESS Nexus</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <p class="footer-bottom">© {{ 'now'|date('Y') }} {{ 'app.footer'|trans }}</p>
         </footer>
     </body>
 </html>

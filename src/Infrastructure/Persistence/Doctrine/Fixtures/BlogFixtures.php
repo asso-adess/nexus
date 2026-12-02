@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Doctrine\Fixtures;
 
-use App\Application\UseCase\Media\UploadMedia\UploadMediaRequest;
-use App\Application\UseCase\Media\UploadMedia\UploadMediaUseCase;
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryRequest;
 use App\Application\UseCase\Publication\CreateBlogCategory\CreateBlogCategoryUseCase;
 use App\Application\UseCase\Publication\EditPublication\EditPublicationRequest;
@@ -42,24 +40,14 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
     ];
 
     /**
-     * Colours of the illustrations of each category: top, bottom, accent (RGB).
-     */
-    private const array PALETTES = [
-        'prevention' => [[244, 162, 97], [42, 157, 143], [255, 255, 255]],
-        'premiers-secours' => [[230, 57, 70], [29, 53, 87], [241, 250, 238]],
-        'climat' => [[72, 202, 228], [3, 4, 94], [255, 209, 102]],
-        'vie-associative' => [[255, 183, 3], [251, 133, 0], [33, 158, 188]],
-    ];
-
-    /**
-     * Articles of the French blog: [title, category slug, tags, text, meta description].
+     * Articles of the French blog: [title, category slug, tags, text, meta description, illustration].
      */
     private const array FRENCH_ARTICLES = [
-        ['Les 3 gestes qui sauvent : alerter, masser, défibriller', 'premiers-secours', ['secours', 'arret-cardiaque', 'formation'], "Chaque année en France, 40 000 personnes meurent d'un arrêt cardiaque. Moins d'une victime sur dix survit, faute de témoins formés.\n\nAlerter le 15 ou le 112, masser le thorax au centre de la poitrine, utiliser un défibrillateur dès qu'il arrive : trois gestes simples qui doublent les chances de survie.\n\nNos bénévoles forment gratuitement le public chaque premier samedi du mois.", 'Alerter, masser, défibriller : les trois gestes simples qui doublent les chances de survie face à un arrêt cardiaque.'],
-        ['Canicule : protéger les personnes isolées', 'climat', ['canicule', 'solidarite', 'seniors'], "Les épisodes de forte chaleur se multiplient. Les personnes âgées et isolées sont les premières exposées.\n\nBuvez régulièrement, fermez les volets le jour, aérez la nuit et prenez des nouvelles de vos voisins.\n\nNos équipes organisent des appels de convivialité pendant toute la période de vigilance.", 'Forte chaleur : les bons réflexes et la chaîne de solidarité pour protéger les personnes âgées et isolées.'],
-        ['Inondations : préparer son kit d\'urgence', 'prevention', ['inondation', 'kit-urgence', 'famille'], "Lampe torche, radio à piles, eau potable pour trois jours, copies des papiers importants, médicaments : un kit prêt à l'emploi fait gagner un temps précieux.\n\nRangez-le en hauteur et vérifiez-le chaque saison.", 'Les éléments essentiels d\'un kit d\'urgence familial pour faire face à une inondation.'],
-        ['Sensibiliser les enfants aux risques domestiques', 'prevention', ['ecole', 'enfants', 'formation'], "Brûlures, chutes, intoxications : la plupart des accidents de la vie courante des enfants surviennent à la maison.\n\nNos ateliers en classe apprennent aux élèves de 6 à 10 ans à reconnaître les dangers et à appeler les secours.", 'Nos ateliers en classe apprennent aux enfants à repérer les dangers de la maison et à alerter les secours.'],
-        ['Devenir bénévole : une soirée d\'accueil chaque mois', 'vie-associative', ['benevolat', 'engagement'], "Vous avez quelques heures par mois ? Rejoignez nos équipes de sensibilisation.\n\nChaque premier mardi, nous présentons nos missions, nos formations et le parcours du bénévole.", 'Rejoignez les équipes de sensibilisation : présentation des missions chaque premier mardi du mois.'],
+        ['Les 3 gestes qui sauvent : alerter, masser, défibriller', 'premiers-secours', ['secours', 'arret-cardiaque', 'formation'], "Chaque année en France, 40 000 personnes meurent d'un arrêt cardiaque. Moins d'une victime sur dix survit, faute de témoins formés.\n\nAlerter le 15 ou le 112, masser le thorax au centre de la poitrine, utiliser un défibrillateur dès qu'il arrive : trois gestes simples qui doublent les chances de survie.\n\nNos bénévoles forment gratuitement le public chaque premier samedi du mois.", 'Alerter, masser, défibriller : les trois gestes simples qui doublent les chances de survie face à un arrêt cardiaque.', 'gestes'],
+        ['Canicule : protéger les personnes isolées', 'climat', ['canicule', 'solidarite', 'seniors'], "Les épisodes de forte chaleur se multiplient. Les personnes âgées et isolées sont les premières exposées.\n\nBuvez régulièrement, fermez les volets le jour, aérez la nuit et prenez des nouvelles de vos voisins.\n\nNos équipes organisent des appels de convivialité pendant toute la période de vigilance.", 'Forte chaleur : les bons réflexes et la chaîne de solidarité pour protéger les personnes âgées et isolées.', 'canicule'],
+        ['Inondations : préparer son kit d\'urgence', 'prevention', ['inondation', 'kit-urgence', 'famille'], "Lampe torche, radio à piles, eau potable pour trois jours, copies des papiers importants, médicaments : un kit prêt à l'emploi fait gagner un temps précieux.\n\nRangez-le en hauteur et vérifiez-le chaque saison.", 'Les éléments essentiels d\'un kit d\'urgence familial pour faire face à une inondation.', 'kit'],
+        ['Sensibiliser les enfants aux risques domestiques', 'prevention', ['ecole', 'enfants', 'formation'], "Brûlures, chutes, intoxications : la plupart des accidents de la vie courante des enfants surviennent à la maison.\n\nNos ateliers en classe apprennent aux élèves de 6 à 10 ans à reconnaître les dangers et à appeler les secours.", 'Nos ateliers en classe apprennent aux enfants à repérer les dangers de la maison et à alerter les secours.', 'enfants'],
+        ['Devenir bénévole : une soirée d\'accueil chaque mois', 'vie-associative', ['benevolat', 'engagement'], "Vous avez quelques heures par mois ? Rejoignez nos équipes de sensibilisation.\n\nChaque premier mardi, nous présentons nos missions, nos formations et le parcours du bénévole.", 'Rejoignez les équipes de sensibilisation : présentation des missions chaque premier mardi du mois.', 'benevole'],
     ];
 
     public function __construct(
@@ -69,7 +57,7 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         private readonly PublishPublicationUseCase $publishPublication,
         private readonly MovePublicationUseCase $movePublication,
         private readonly EditPublicationUseCase $editPublication,
-        private readonly UploadMediaUseCase $uploadMedia,
+        private readonly DemoIllustrations $illustrations,
         private readonly TranslatePublicationUseCase $translatePublication,
     ) {}
 
@@ -90,8 +78,8 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         foreach (self::FRENCH_CATEGORIES as $slug => $name) {
             $categories[$slug] = $this->createCategory->execute(new CreateBlogCategoryRequest($admin, $france, ['fr' => $name], $slug))->readModel->id;
         }
-        foreach (self::FRENCH_ARTICLES as [$title, $category, $tags, $text, $description]) {
-            $cover = $this->illustrate($coordinator, $france, $category, $title);
+        foreach (self::FRENCH_ARTICLES as [$title, $category, $tags, $text, $description, $illustration]) {
+            $cover = $this->illustrations->add($coordinator, $france, $illustration, $title);
             $id = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', $title, $text, metaDescription: $description, categoryId: $categories[$category], tags: $tags, coverId: $cover))->readModel->id;
             $this->publishPublication->execute(new PublishPublicationRequest($admin, $id));
         }
@@ -112,7 +100,7 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
      */
     private function translated(string $belgium, string $coordinator, string $admin, string $category): void
     {
-        $cover = $this->illustrate($coordinator, $belgium, 'climat', 'Un quartier sous la neige');
+        $cover = $this->illustrations->add($coordinator, $belgium, 'neige', 'Un quartier sous la neige, maisons éclairées la nuit');
         $french = $this->writePublication->execute(new WritePublicationRequest($coordinator, $belgium, 'fr', 'Vague de froid : les bons réflexes', "Chauffez sans surchauffer, aérez chaque jour et ne bouchez jamais les ventilations.\n\nSi vous croisez une personne à la rue, appelez le 112 ou le numéro d'urgence sociale.", categoryId: $category, tags: ['hiver', 'solidarite'], coverId: $cover))->readModel->id;
         $dutch = $this->translatePublication->execute(new TranslatePublicationRequest($coordinator, $french, 'nl', 'Koudegolf: de juiste reflexen'))->readModel->id;
         $this->editPublication->execute(new EditPublicationRequest($coordinator, $dutch, 'Koudegolf: de juiste reflexen', "Verwarm zonder te oververhitten, verlucht elke dag en stop nooit de ventilatieopeningen af.\n\nZie je iemand op straat? Bel 112 of het sociale noodnummer.", categoryId: $category, tags: ['hiver', 'solidarite'], coverId: $cover));
@@ -129,8 +117,8 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
      */
     private function guide(string $france, string $coordinator, string $admin, array $categories): void
     {
-        $cover = $this->illustrate($coordinator, $france, 'premiers-secours', 'Massage cardiaque : le guide pas à pas');
-        $diagram = $this->illustrate($coordinator, $france, 'prevention', 'Position des mains au centre de la poitrine', 800, 450);
+        $cover = $this->illustrations->add($coordinator, $france, 'guide', 'Deux mains posées sur un cœur traversé par un tracé cardiaque');
+        $diagram = $this->illustrations->add($coordinator, $france, 'mains', 'Position des mains au centre de la poitrine : enfoncer de 5 à 6 cm, 100 à 120 fois par minute');
         $id = $this->writePublication->execute(new WritePublicationRequest(
             $coordinator,
             $france,
@@ -157,18 +145,6 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
     }
 
     /**
-     * Adds an illustration in the colours of the category to the media library.
-     *
-     * @throws DomainException
-     */
-    private function illustrate(string $coordinator, string $structure, string $category, string $alt, int $width = 1200, int $height = 630): string
-    {
-        [$top, $bottom, $accent] = self::PALETTES[$category];
-
-        return $this->uploadMedia->execute(new UploadMediaRequest($coordinator, $structure, $category.'.png', DemoImages::png($width, $height, $top, $bottom, $accent), $alt))->readModel->id;
-    }
-
-    /**
      * @param array<string, string> $categories
      *
      * @throws DomainException
@@ -181,8 +157,9 @@ final class BlogFixtures extends Fixture implements DependentFixtureInterface
         $scheduled = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Journée mondiale des premiers secours', "Le deuxième samedi de septembre, nos équipes proposent des initiations gratuites dans toute la France.", categoryId: $categories['premiers-secours'], tags: ['secours', 'formation']))->readModel->id;
         $this->movePublication->execute(new MovePublicationRequest($admin, $scheduled, 'schedule', new \DateTimeImmutable('+7 days 08:00')->format(\DATE_ATOM)));
 
+        $cover = $this->illustrations->add($coordinator, $france, 'monoxyde', 'Une chaudière, un nuage de monoxyde de carbone, un détecteur qui sonne et une fenêtre ouverte');
         $revised = $this->writePublication->execute(new WritePublicationRequest($coordinator, $france, 'fr', 'Monoxyde de carbone : attention', 'Faites vérifier vos appareils de chauffage.', categoryId: $categories['prevention'], tags: ['chauffage']))->readModel->id;
-        $this->editPublication->execute(new EditPublicationRequest($coordinator, $revised, 'Monoxyde de carbone : un danger invisible', "Le monoxyde de carbone est inodore et mortel. Faites vérifier chaque année vos appareils de chauffage, aérez votre logement et installez un détecteur.\n\nMaux de tête, nausées, vertiges ? Sortez, aérez et appelez le 15.", categoryId: $categories['prevention'], tags: ['chauffage', 'hiver']));
+        $this->editPublication->execute(new EditPublicationRequest($coordinator, $revised, 'Monoxyde de carbone : un danger invisible', "Le monoxyde de carbone est inodore et mortel. Faites vérifier chaque année vos appareils de chauffage, aérez votre logement et installez un détecteur.\n\nMaux de tête, nausées, vertiges ? Sortez, aérez et appelez le 15.", categoryId: $categories['prevention'], tags: ['chauffage', 'hiver'], coverId: $cover));
         $this->publishPublication->execute(new PublishPublicationRequest($admin, $revised));
     }
 }

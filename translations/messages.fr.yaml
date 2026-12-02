@@ -1,7 +1,13 @@
 app:
+    tagline: Sécurité et sûreté
+    footer_about: Association des Experts en Sécurité et Sûreté, indépendante, apolitique et non opérationnelle. Elle réunit des associations nationales autonomes autour de la prévention et de la résilience.
+    footer_explore: Explorer
+    footer_join: Participer
+    rights: Tous droits réservés.
     name: Écosystème ADESS
     footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
 nav:
+    blog: Sensibilisation
     my_space: Mon espace
     admin: Administration
     login: Connexion
@@ -13,6 +19,11 @@ nav:
     home: Accueil
 home:
     title: L'écosystème ADESS
+    eyebrow: Réseau international de prévention
+    cta_blog: Lire nos conseils de prévention
+    cta_join: Devenir bénévole
+    components_lead: Neuf espaces complémentaires pour sensibiliser, se former, se préparer et partager les connaissances.
+    open: Ouvrir
     lead: Organiser les compétences, faciliter la collaboration et préserver les connaissances en matière de sécurité globale, de prévention, de préparation et de résilience.
     components: Les composantes
     principles: Nos principes
