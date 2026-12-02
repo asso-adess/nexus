@@ -10,6 +10,7 @@ use App\Domain\Entity\Structure;
 use App\Domain\Exception\Publication\InvalidPublicationException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Blog\BlogCategoryId;
+use App\Domain\ValueObject\Media\MediaId;
 use App\Domain\ValueObject\Publication\ContentBlocks;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
@@ -19,6 +20,7 @@ use App\Domain\ValueObject\Shared\LanguageList;
 use App\Domain\ValueObject\Shared\LocalizedLabels;
 use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Shared\SlugList;
+use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureCode;
 use App\Domain\ValueObject\Structure\StructureId;
 use PHPUnit\Framework\TestCase;
@@ -121,6 +123,35 @@ final class PublicationTest extends TestCase
         self::article()->classify(null, new SlugList(array_map(static fn (int $i): string => 'tag'.$i, range(1, 11))));
     }
 
+    public function testATranslationStartsFromItsSourceAndSharesItsKey(): void
+    {
+        $source = self::article();
+        $source->classify(null, new SlugList(['hiver']));
+        $source->present(MediaId::make('m'), new Text('Intro'));
+
+        $translation = Publication::translate(PublicationId::make('t'), $source, self::structure(), new LanguageCode('nl'), new Label('Nieuws'), new Slug('nieuws'), AccountId::make('b'), new \DateTimeImmutable());
+        $again = Publication::translate(PublicationId::make('u'), $translation, self::structure(), new LanguageCode('de'), new Label('Neues'), new Slug('neues'), AccountId::make('b'), new \DateTimeImmutable());
+
+        self::assertSame('p', $source->translationKey()->value(), 'An article starts its own group of translations.');
+        self::assertSame(['p', 'p'], [$translation->translationKey()->value(), $again->translationKey()->value()]);
+        self::assertSame(PublicationStatus::Draft, $translation->status());
+        self::assertSame(['nl', 'Nieuws', 'Texte', ['hiver'], 'm', 'Intro'], [$translation->language()->value(), $translation->title()->value(), $translation->content()->plainText(), $translation->tags()->values(), $translation->coverId()?->value(), $translation->excerpt()?->value()]);
+    }
+
+    public function testATranslationIsInAnotherLanguageOfTheStructure(): void
+    {
+        $this->expectExceptionObject(InvalidPublicationException::sameLanguage());
+
+        Publication::translate(PublicationId::make('t'), self::article(), self::structure(), new LanguageCode('fr'), new Label('Nouvelles'), new Slug('nouvelles-2'), AccountId::make('b'), new \DateTimeImmutable());
+    }
+
+    public function testATranslationIsInALanguageTheStructurePublishesIn(): void
+    {
+        $this->expectExceptionObject(InvalidPublicationException::languageNotOffered());
+
+        Publication::translate(PublicationId::make('t'), self::article(), self::structure(), new LanguageCode('it'), new Label('Notizie'), new Slug('notizie'), AccountId::make('b'), new \DateTimeImmutable());
+    }
+
     private static function article(): Publication
     {
         return Publication::write(PublicationId::make('p'), self::structure(), new LanguageCode('fr'), new Label('Nouvelles'), new Slug('nouvelles'), ContentBlocks::fromPlainText('Texte'), AccountId::make('a'), new \DateTimeImmutable());
@@ -128,6 +159,6 @@ final class PublicationTest extends TestCase
 
     private static function structure(): Structure
     {
-        return Structure::international(StructureId::make('s'), new StructureCode('ADESS-BE'), new Label('ADESS Belgique'), new LanguageList(['fr', 'nl']), new \DateTimeImmutable());
+        return Structure::international(StructureId::make('s'), new StructureCode('ADESS-BE'), new Label('ADESS Belgique'), new LanguageList(['fr', 'nl', 'de']), new \DateTimeImmutable());
     }
 }

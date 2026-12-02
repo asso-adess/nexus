@@ -45,6 +45,16 @@
   SVG est refusé), avec un texte alternatif obligatoire. Une structure n'utilise que ses propres
   images (404 sinon). Les fichiers sont rangés dans `MEDIA_DIRECTORY` (`public/uploads/media` par
   défaut) derrière le port `MediaStorageInterface`, remplaçable par un stockage objet.
+- **Traductions liées** : depuis la page d'un article, « Commencer la traduction » crée un brouillon
+  dans une autre langue de la structure, relié à l'article et repartant de son contenu, de sa
+  catégorie, de ses tags, de son chapô et de son image (`POST /api/v1/publications/{id}/translations`,
+  409 si la langue est déjà traduite, 422 pour la même langue ou une langue non proposée). Une fois
+  en ligne, chaque version propose « Lire en : … » et déclare ses traductions aux moteurs de
+  recherche (`hreflang`, `og:locale:alternate`) ; l'API publique les liste dans `translations`.
+- **Blog du réseau** (`/fr/blog`, `GET /api/v1/blog`) : les articles en ligne de toutes les
+  structures, du plus récent au plus ancien, filtrables par pays (`?country=BE`) et par langue
+  (`?language=nl`) ; chaque article indique la structure et le pays qui le publient.
 - **Démo** : les articles du blog français sont illustrés (images générées aux couleurs de leur
   catégorie, en attendant les visuels des maquettes) et « Massage cardiaque : le guide pas à pas »
-  montre les intertitres, une image et une citation.
+  montre les intertitres, une image et une citation. ADESS Belgique publie « Vague de froid : les
+  bons réflexes » en français et sa traduction néerlandaise.

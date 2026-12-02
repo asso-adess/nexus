@@ -14,6 +14,7 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\E
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\MovePublicationProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\PublishPublicationProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\RestorePublicationRevisionProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\TranslatePublicationProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Publication\WritePublicationProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Publication\GetPublicationProvider;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Publication\ListStructurePublicationsProvider;
@@ -85,6 +86,15 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Publication\Li
             read: false,
             deserialize: false,
             processor: RestorePublicationRevisionProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/publications/{id}/translations',
+            openapi: new Operation(tags: self::TAGS, summary: 'Start the translation of an article in another language of the structure: a linked draft with its content (coordinators)'),
+            security: "is_granted('ROLE_USER')",
+            input: TranslatePublicationInput::class,
+            output: PublicationOutput::class,
+            read: false,
+            processor: TranslatePublicationProcessor::class,
         ),
     ],
     routePrefix: '/v1',

@@ -445,6 +445,20 @@ publication:
     title_field: Titre
     body: Texte
     body_help: Séparez les paragraphes par une ligne vide. Titres, images, citations et vidéos s'ajoutent ensuite, en modifiant l'article.
+    translations: Traductions
+    no_translations: Cet article n'est pas encore traduit.
+    translation_language: Langue de la traduction
+    translation_title: Titre traduit
+    translate: Commencer la traduction
+    translated: La traduction a été créée en brouillon, à partir du contenu de l'article.
+    read_in: "Lire en :"
+    network:
+        title: Blog du réseau
+        intro: Les articles de sensibilisation de toutes les structures du réseau.
+        countries: Pays
+        languages: Langues
+        all_countries: Tous les pays
+        all_languages: Toutes les langues
     excerpt: Chapô
     excerpt_help: Courte introduction affichée dans les listes (300 caractères au plus) ; à défaut, le début du texte.
     cover: Image à la une

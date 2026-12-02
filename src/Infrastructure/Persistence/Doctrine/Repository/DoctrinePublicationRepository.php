@@ -6,17 +6,21 @@ namespace App\Infrastructure\Persistence\Doctrine\Repository;
 
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
+use App\Domain\Entity\Structure;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
+use App\Domain\Exception\Publication\PublicationTranslationAlreadyExistsException;
 use App\Domain\Port\Repository\PublicationRepositoryInterface;
 use App\Domain\ValueObject\Publication\PublicationFilter;
 use App\Domain\ValueObject\Publication\PublicationId;
 use App\Domain\ValueObject\Publication\PublicationStatus;
+use App\Domain\ValueObject\Shared\CountryCode;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Structure\StructureId;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 
 final readonly class DoctrinePublicationRepository implements PublicationRepositoryInterface
@@ -30,9 +34,44 @@ final readonly class DoctrinePublicationRepository implements PublicationReposit
         try {
             $this->entityManager->persist($publication);
             $this->entityManager->flush();
-        } catch (UniqueConstraintViolationException) {
+        } catch (UniqueConstraintViolationException $exception) {
+            if (str_contains($exception->getMessage(), 'uniq_publications_translation')) {
+                throw PublicationTranslationAlreadyExistsException::inLanguage($publication->language()->value());
+            }
             throw PublicationSlugAlreadyUsedException::create($publication->slug()->value());
         }
+    }
+
+    public function translations(Publication $publication, ?\DateTimeImmutable $onlineAt = null): array
+    {
+        $builder = null === $onlineAt
+            ? $this->entityManager->createQueryBuilder()->select('p')->from(Publication::class, 'p')
+            : $this->online($onlineAt);
+        $builder
+            ->andWhere('p.translationKey = :key AND p.id <> :self')
+            ->setParameter('key', $publication->translationKey()->value())
+            ->setParameter('self', $publication->id()->value())
+            ->orderBy('p.language', 'ASC');
+
+        /** @var list<Publication> */
+        return $builder->getQuery()->getResult();
+    }
+
+    public function network(\DateTimeImmutable $now, ?CountryCode $country = null, ?LanguageCode $language = null, int $limit = 50): array
+    {
+        $builder = $this->online($now)->setMaxResults($limit);
+        if (null !== $country) {
+            $builder
+                ->join(Structure::class, 's', Join::WITH, 's.id = p.structureId')
+                ->andWhere('s.country = :country')
+                ->setParameter('country', $country->value());
+        }
+        if (null !== $language) {
+            $builder->andWhere('p.language = :language')->setParameter('language', $language->value());
+        }
+
+        /** @var list<Publication> */
+        return $builder->getQuery()->getResult();
     }
 
     public function get(PublicationId $id): Publication

@@ -10,6 +10,7 @@
             {% for language in site.languages %}
                 {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
             {% endfor %}
+            · <a href="{{ path('network_blog', site.country ? {country: site.country} : {}) }}">{{ 'publication.network.title'|trans }}</a>
         </p>
         {% if site.categories is not empty %}
             <nav class="filters" aria-label="{{ 'publication.categories'|trans }}">

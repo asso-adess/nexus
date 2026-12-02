@@ -7,8 +7,10 @@ namespace App\Domain\Port\Repository;
 use App\Domain\Entity\Publication;
 use App\Domain\Exception\Publication\PublicationNotFoundException;
 use App\Domain\Exception\Publication\PublicationSlugAlreadyUsedException;
+use App\Domain\Exception\Publication\PublicationTranslationAlreadyExistsException;
 use App\Domain\ValueObject\Publication\PublicationFilter;
 use App\Domain\ValueObject\Publication\PublicationId;
+use App\Domain\ValueObject\Shared\CountryCode;
 use App\Domain\ValueObject\Shared\LanguageCode;
 use App\Domain\ValueObject\Shared\Slug;
 use App\Domain\ValueObject\Structure\StructureId;
@@ -17,8 +19,24 @@ interface PublicationRepositoryInterface
 {
     /**
      * @throws PublicationSlugAlreadyUsedException
+     * @throws PublicationTranslationAlreadyExistsException
      */
     public function save(Publication $publication): void;
+
+    /**
+     * The other translations of an article (any status), by language; only those online at this
+     * date when one is given.
+     *
+     * @return list<Publication>
+     */
+    public function translations(Publication $publication, ?\DateTimeImmutable $onlineAt = null): array;
+
+    /**
+     * Articles online at this date on the sites of every structure, the most recent first.
+     *
+     * @return list<Publication>
+     */
+    public function network(\DateTimeImmutable $now, ?CountryCode $country = null, ?LanguageCode $language = null, int $limit = 50): array;
 
     /**
      * @throws PublicationNotFoundException

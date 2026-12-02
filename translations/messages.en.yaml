@@ -445,6 +445,20 @@ publication:
     title_field: Title
     body: Text
     body_help: Separate paragraphs with a blank line. Headings, images, quotes and videos are added afterwards, by editing the article.
+    translations: Translations
+    no_translations: This article is not translated yet.
+    translation_language: Language of the translation
+    translation_title: Translated title
+    translate: Start the translation
+    translated: The translation was created as a draft, from the content of the article.
+    read_in: "Read in:"
+    network:
+        title: Network blog
+        intro: Awareness articles of every structure of the network.
+        countries: Countries
+        languages: Languages
+        all_countries: All countries
+        all_languages: All languages
     excerpt: Excerpt
     excerpt_help: Short introduction shown in lists (at most 300 characters); the start of the text otherwise.
     cover: Cover image
