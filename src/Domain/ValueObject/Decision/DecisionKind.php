@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\ValueObject\Decision;
+
+use App\Domain\Exception\InvalidValueException;
+
+/**
+ * What a human decided about an account, a membership or a habilitation.
+ */
+enum DecisionKind: string
+{
+    case AccountValidated = 'account_validated';
+    case AccountRejected = 'account_rejected';
+    case AccountSuspended = 'account_suspended';
+    case AccountReinstated = 'account_reinstated';
+    case MembershipAccepted = 'membership_accepted';
+    case MembershipRejected = 'membership_rejected';
+    case HabilitationGranted = 'habilitation_granted';
+    case HabilitationChanged = 'habilitation_changed';
+    case HabilitationRevoked = 'habilitation_revoked';
+
+    /**
+     * @throws InvalidValueException
+     */
+    public static function ofAccountTransition(string $transition): self
+    {
+        return match ($transition) {
+            'validate' => self::AccountValidated,
+            'reject' => self::AccountRejected,
+            'suspend' => self::AccountSuspended,
+            'reinstate' => self::AccountReinstated,
+            default => throw new InvalidValueException('Unknown review decision.'),
+        };
+    }
+}
