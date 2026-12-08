@@ -55,7 +55,7 @@ final readonly class ApplyForMembershipUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw StructureNotFoundException::withId($request->structureId);
         }
-        if (!$actor->isPlatformAdmin() && $this->accessControl->has($actor, $structure->id(), HabilitationRole::Member)) {
+        if ($this->accessControl->has($actor, $structure->id(), HabilitationRole::Member)) {
             throw MembershipApplicationAlreadyExistsException::alreadyMember();
         }
         if (null !== $this->applications->findPending($actor->id(), $structure->id())) {

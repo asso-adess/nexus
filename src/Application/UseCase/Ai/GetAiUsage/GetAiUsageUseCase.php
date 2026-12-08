@@ -46,7 +46,7 @@ final readonly class GetAiUsageUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw StructureNotFoundException::withId($request->structureId);
         }
-        $this->accessControl->require($actor, $structure->id(), HabilitationRole::Coordinator);
+        $this->accessControl->requireAdministrativeRight($actor, $structure->id(), HabilitationRole::Coordinator);
 
         return new GetAiUsageResponse($this->reporter->report($actor, $structure->id()));
     }

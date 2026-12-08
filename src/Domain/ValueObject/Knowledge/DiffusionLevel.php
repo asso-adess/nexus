@@ -13,7 +13,11 @@ enum DiffusionLevel: string
 {
     /** Anyone, even without an account. */
     case Public = 'public';
-    /** Any active account of the ecosystem. */
+    /**
+     * Members of the network: holders of a valid membership (a habilitation) in any structure. An
+     * active account without membership does not read it. This diffusion to the whole network is
+     * expressly authorised by the coordinator, other than the author, who validates the article.
+     */
     case Members = 'members';
     /** Members of the article's structure. */
     case Structure = 'structure';
@@ -30,6 +34,11 @@ enum DiffusionLevel: string
             self::Structure => HabilitationRole::Member,
             self::Restricted => HabilitationRole::Coordinator,
         };
+    }
+
+    public function requiresNetworkMembership(): bool
+    {
+        return self::Members === $this;
     }
 
     public function requiresAccount(): bool

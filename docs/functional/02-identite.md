@@ -14,6 +14,13 @@
 - Un administrateur de structure attribue et retire les rôles **dans sa structure uniquement**
   (`/fr/structures/{id}/membres`).
 - Les données internes d'une structure sont invisibles (404) pour les autres.
+- **Administration et droits métier sont distincts.** Un administrateur de la plateforme valide les
+  comptes, crée les structures, gère les référentiels communs, attribue et retire les habilitations,
+  consulte l'historique des décisions et l'usage de l'IA de chaque structure. Il n'a **aucun droit
+  automatique** sur le contenu d'une structure (fiches non publiques, études, projets, missions,
+  exercices, contributions, attestations, publications en préparation, médias, demandes
+  d'adhésion, compétences des membres, assistance du Cerveau) : il lui faut une habilitation dans
+  cette structure, dont l'attribution est tracée dans l'historique des décisions.
 
 ## Compétences
 

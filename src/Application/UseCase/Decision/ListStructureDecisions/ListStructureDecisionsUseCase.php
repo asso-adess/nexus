@@ -48,7 +48,7 @@ final readonly class ListStructureDecisionsUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw StructureNotFoundException::withId($request->structureId);
         }
-        $this->accessControl->require($actor, $structure->id(), HabilitationRole::Admin);
+        $this->accessControl->requireAdministrativeRight($actor, $structure->id(), HabilitationRole::Admin);
 
         return new ListStructureDecisionsResponse($this->presenter->presentAll($this->decisions->ofStructure($structure->id())));
     }

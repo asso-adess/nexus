@@ -72,7 +72,7 @@ final readonly class GrantHabilitationUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw StructureNotFoundException::withId($request->structureId);
         }
-        $this->accessControl->require($actor, $structure->id(), HabilitationRole::Admin);
+        $this->accessControl->requireAdministrativeRight($actor, $structure->id(), HabilitationRole::Admin);
         $role = HabilitationRole::tryFrom($request->role) ?? throw new InvalidValueException('The role must be member, coordinator or admin.');
 
         $account = str_contains($request->account, '@')

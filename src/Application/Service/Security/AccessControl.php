@@ -18,9 +18,11 @@ use App\Domain\ValueObject\Structure\StructureId;
  * Who is acting, and may they? Shared by the use cases (ADR 0012): the
  * presentation adapters pass the signed-in account id as "actorId".
  *
- * Partitioning: inside a structure, rights come from the actor's habilitation
- * (member < coordinator < admin). A platform administrator (ADESS International)
- * has the administrator rights everywhere.
+ * Partitioning: inside a structure, business rights (reading and working on the structure's
+ * content) come only from the actor's habilitation (member < coordinator < admin). Administering
+ * the platform grants no automatic right on that content: a platform administrator keeps only the
+ * administrative rights (habilitations, decision history, AI usage) through the
+ * "administrative" methods below.
  */
 final readonly class AccessControl
 {
@@ -70,14 +72,10 @@ final readonly class AccessControl
     }
 
     /**
-     * The actor's role in the structure, null when they have none.
+     * The actor's role in the structure, from their habilitation only; null when they have none.
      */
     public function roleIn(Account $actor, StructureId $structureId): ?HabilitationRole
     {
-        if ($actor->isPlatformAdmin()) {
-            return HabilitationRole::Admin;
-        }
-
         return $this->habilitations->find($actor->id(), $structureId)?->role();
     }
 
@@ -97,13 +95,39 @@ final readonly class AccessControl
     }
 
     /**
-     * Whether the actor coordinates a structure the member belongs to (or administers the platform).
+     * An administrative right on the structure (managing its habilitations, reading its decision
+     * history or its AI usage): the role in the structure, or administering the platform. It never
+     * opens the structure's content.
+     */
+    public function hasAdministrativeRight(Account $actor, StructureId $structureId, HabilitationRole $role): bool
+    {
+        return $actor->isPlatformAdmin() || $this->has($actor, $structureId, $role);
+    }
+
+    /**
+     * @throws ActionNotAllowedException
+     */
+    public function requireAdministrativeRight(Account $actor, StructureId $structureId, HabilitationRole $role): void
+    {
+        if (!$this->hasAdministrativeRight($actor, $structureId, $role)) {
+            throw ActionNotAllowedException::missingRole($role->value);
+        }
+    }
+
+    /**
+     * Whether the actor holds a habilitation in at least one structure: a valid membership of the
+     * network, which an active account alone is not.
+     */
+    public function isNetworkMember(Account $actor): bool
+    {
+        return [] !== $this->habilitations->ofAccount($actor->id());
+    }
+
+    /**
+     * Whether the actor coordinates a structure the member belongs to.
      */
     public function supervises(Account $actor, AccountId $member): bool
     {
-        if ($actor->isPlatformAdmin()) {
-            return true;
-        }
         foreach ($this->habilitations->ofAccount($member) as $habilitation) {
             if ($this->has($actor, $habilitation->structureId(), HabilitationRole::Coordinator)) {
                 return true;
@@ -114,16 +138,12 @@ final readonly class AccessControl
     }
 
     /**
-     * Structures whose internal data the actor may read; null means all of them.
+     * Structures whose internal data the actor may read: those where they hold a habilitation.
      *
-     * @return list<StructureId>|null
+     * @return list<StructureId>
      */
-    public function readableStructures(Account $actor): ?array
+    public function readableStructures(Account $actor): array
     {
-        if ($actor->isPlatformAdmin()) {
-            return null;
-        }
-
         return array_map(static fn ($habilitation): StructureId => $habilitation->structureId(), $this->habilitations->ofAccount($actor->id()));
     }
 }

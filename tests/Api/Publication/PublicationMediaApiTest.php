@@ -28,7 +28,7 @@ final class PublicationMediaApiTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
         self::assertSame(['Un thermomètre au soleil', 'canicule.png', 'image/png', 64, 32], [$media['alt'], $media['fileName'], $media['type'], $media['width'], $media['height']]);
         self::assertIsString($media['url']);
-        self::assertMatchesRegularExpression('#^/uploads/media/\d{4}/\d{2}/[0-9a-f-]{36}\.png$#', $media['url']);
+        self::assertMatchesRegularExpression('#^/media/\d{4}/\d{2}/[0-9a-f-]{36}\.png$#', $media['url']);
 
         self::upload($client, $network['belgium'], 'notes.txt', base64_encode('Pas une image'), 'Texte');
         self::assertResponseStatusCodeSame(422);
@@ -110,6 +110,51 @@ final class PublicationMediaApiTest extends ApiTestCase
         $restored = $client->request('POST', "/api/v1/publications/{$id}/revisions/1/restore", ['headers' => self::json()])->toArray();
         self::assertIsArray($restored['blocks']);
         self::assertCount(5, $restored['blocks'], 'Versions keep every block.');
+    }
+
+    public function testAnUnpublishedImageIsSeenOnlyByTheCoordinatorsOfItsStructure(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::signedInAs($client, 'admin@adess.test');
+        self::habilitations()->grant('admin@adess.test', $network['belgium'], 'admin');
+        $media = self::upload($client, $network['belgium'], 'brouillon.png', base64_encode(self::png()), 'Image non publiée');
+        self::assertIsString($media['url']);
+        self::assertIsString($media['id']);
+
+        $client->request('GET', $media['url']);
+        self::assertResponseStatusCodeSame(200);
+        self::assertResponseHeaderSame('Content-Type', 'image/png');
+        self::assertSame(self::png(), $client->getResponse()?->getContent());
+        self::assertStringContainsString('no-store', (string) $client->getKernelBrowser()->getResponse()->headers->get('Cache-Control'));
+
+        self::accounts()->create('membre@adess.test');
+        self::habilitations()->grant('membre@adess.test', $network['belgium'], 'member');
+        self::accounts()->create('voisin@adess.test');
+        self::habilitations()->grant('voisin@adess.test', $network['france'], 'coordinator');
+        self::accounts()->create('plateforme@adess.test', 'Admin plateforme', 'active', true);
+        foreach (['membre@adess.test', 'voisin@adess.test', 'plateforme@adess.test'] as $email) {
+            $client->loginUser(self::accounts()->securityUser($email));
+            $client->request('GET', $media['url']);
+            self::assertResponseStatusCodeSame(404, $email);
+        }
+        $client->getCookieJar()->clear();
+        $client->request('GET', $media['url']);
+        self::assertResponseStatusCodeSame(404, 'An anonymous visitor does not see an unpublished image.');
+        $client->request('GET', '/uploads/media/'.substr($media['url'], \strlen('/media/')));
+        self::assertResponseStatusCodeSame(404, 'The files are no longer under the public directory.');
+        $client->request('GET', '/media/2026/12/00000000-0000-7000-8000-000000000000.png');
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $article = self::write($client, $network['belgium'], ['title' => 'Canicule', 'body' => 'Buvez de l\'eau.', 'coverId' => $media['id']]);
+        self::assertIsString($article['id']);
+        $client->request('POST', "/api/v1/publications/{$article['id']}/transitions", ['headers' => self::json(), 'json' => ['transition' => 'publish']]);
+        self::assertResponseIsSuccessful();
+        $client->getCookieJar()->clear();
+        $client->request('GET', $media['url']);
+        self::assertResponseStatusCodeSame(200, 'Once shown by an online article, the image is public.');
+        self::assertStringContainsString('public', (string) $client->getKernelBrowser()->getResponse()->headers->get('Cache-Control'));
     }
 
     /**

@@ -345,7 +345,7 @@ knowledge:
     updated: Mise à jour le %date%
     levels:
         public: Public
-        members: Membres de l'écosystème
+        members: Membres du réseau (adhésion valide)
         structure: Membres de la structure
         restricted: Restreint (coordination)
     statuses:

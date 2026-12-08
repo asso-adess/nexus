@@ -43,8 +43,14 @@
 - **Médiathèque** (`/fr/structures/{id}/media`, `POST`/`GET /api/v1/structures/{id}/media`, image en
   base64) : images JPEG, PNG, WebP ou GIF de 5 Mo au plus (le type est vérifié sur le contenu, le
   SVG est refusé), avec un texte alternatif obligatoire. Une structure n'utilise que ses propres
-  images (404 sinon). Les fichiers sont rangés dans `MEDIA_DIRECTORY` (`public/uploads/media` par
-  défaut) derrière le port `MediaStorageInterface`, remplaçable par un stockage objet.
+  images (404 sinon). Les fichiers sont rangés **hors du répertoire public**, dans `MEDIA_DIRECTORY`
+  (`var/media` par défaut, à rendre persistant en production), derrière le port
+  `MediaStorageInterface`, remplaçable par un stockage objet.
+- **Diffusion des images** (`/media/{année}/{mois}/{fichier}`) : l'application sert chaque fichier
+  après contrôle. Une image montrée par un article **en ligne** de sa structure (image à la une ou
+  bloc) est publique ; toute autre image n'est visible que des **coordinateurs de sa structure**.
+  Pour tous les autres, y compris un administrateur de la plateforme sans habilitation, elle
+  n'existe pas (404).
 - **Traductions liées** : depuis la page d'un article, « Commencer la traduction » crée un brouillon
   dans une autre langue de la structure, relié à l'article et repartant de son contenu, de sa
   catégorie, de ses tags, de son chapô et de son image (`POST /api/v1/publications/{id}/translations`,

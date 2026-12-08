@@ -35,7 +35,7 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::habilitations()->grant('marc@adess.test', $network['france'], 'member');
         self::signedInAs($client, 'lea@adess.test');
         self::habilitations()->grant('lea@adess.test', $network['france'], 'member');
-        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Crue', 'content' => 'Couper le gaz. Monter à l\'étage. Attendre les secours.', 'level' => 'members']])->toArray();
+        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Crue', 'content' => 'Couper le gaz. Monter à l\'étage. Attendre les secours.', 'level' => 'public']])->toArray();
         self::assertIsString($article['id']);
         $url = "/api/v1/knowledge-articles/{$article['id']}/summary-suggestions";
 
@@ -78,7 +78,7 @@ final class AiSuggestionApiTest extends ApiTestCase
         FakeLanguageModel::enable();
         self::signedInAs($client, 'chef@adess.test');
         self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
-        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Crue', 'content' => str_repeat('Couper le gaz. ', 10), 'level' => 'members']])->toArray();
+        $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Crue', 'content' => str_repeat('Couper le gaz. ', 10), 'level' => 'public']])->toArray();
         self::assertIsString($article['id']);
         $url = "/api/v1/knowledge-articles/{$article['id']}/summary-suggestions";
         $client->request('POST', $url, ['headers' => self::json()]);
@@ -112,6 +112,26 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
         $client->request('POST', $url, ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testOnlyAPublicArticleIsEverSentToTheProvider(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        FakeLanguageModel::enable();
+        self::grantBudget($network['france'], 1000);
+        self::signedInAs($client, 'chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+
+        foreach (['members', 'structure', 'restricted'] as $level) {
+            $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Fiche '.$level, 'content' => 'Informations internes de la structure.', 'level' => $level]])->toArray();
+            self::assertIsString($article['id']);
+            $client->request('POST', "/api/v1/knowledge-articles/{$article['id']}/summary-suggestions", ['headers' => self::json()]);
+            self::assertResponseStatusCodeSame(403, $level);
+            self::assertStringContainsString('Only a public article', (string) $client->getResponse()?->getContent(false));
+        }
+        self::assertSame(0, FakeLanguageModel::received(), 'Nothing left the ecosystem.');
+        self::assertSame(0, $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()])->toArray()['usedThisMonth']);
     }
 
     private static function grantBudget(string $structureId, int $units): void

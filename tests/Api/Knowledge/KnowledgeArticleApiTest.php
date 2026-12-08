@@ -64,6 +64,20 @@ final class KnowledgeArticleApiTest extends ApiTestCase
         self::assertCount(4, self::titles($client));
         $client->request('GET', "/api/v1/knowledge-articles/{$ids['restricted']}", ['headers' => self::json()]);
         self::assertResponseIsSuccessful();
+
+        self::accounts()->create('sans-adhesion@adess.test');
+        $client->loginUser(self::accounts()->securityUser('sans-adhesion@adess.test'));
+        self::assertSame(['Fiche public'], self::titles($client), 'A validated account without membership is not a member.');
+        $client->request('GET', "/api/v1/knowledge-articles/{$ids['members']}", ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(404);
+
+        self::accounts()->create('plateforme@adess.test', 'Admin plateforme', 'active', true);
+        $client->loginUser(self::accounts()->securityUser('plateforme@adess.test'));
+        self::assertSame(['Fiche public'], self::titles($client), 'Administering the platform opens no confidential article.');
+        foreach (['members', 'structure', 'restricted'] as $level) {
+            $client->request('GET', "/api/v1/knowledge-articles/{$ids[$level]}", ['headers' => self::json()]);
+            self::assertResponseStatusCodeSame(404, $level);
+        }
     }
 
     public function testACoordinatorQualifiesTheArticleOfAnother(): void

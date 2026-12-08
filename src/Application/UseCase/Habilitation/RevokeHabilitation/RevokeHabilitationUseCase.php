@@ -54,7 +54,7 @@ final readonly class RevokeHabilitationUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw HabilitationNotFoundException::withId($request->habilitationId);
         }
-        $this->accessControl->require($actor, $habilitation->structureId(), HabilitationRole::Admin);
+        $this->accessControl->requireAdministrativeRight($actor, $habilitation->structureId(), HabilitationRole::Admin);
         if (HabilitationRole::Admin === $habilitation->role() && 1 === \count($this->habilitations->accountsWithRole($habilitation->structureId(), HabilitationRole::Admin))) {
             throw InvalidHabilitationException::lastAdministrator();
         }

@@ -17,6 +17,7 @@ use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
 /**
  * Reading and qualification rules of knowledge articles. The author and the coordinators of the
  * article's structure always read it; others read it once validated, according to its diffusion level.
+ * Administering the platform opens no article: only a habilitation does.
  */
 final readonly class KnowledgeAccess
 {
@@ -39,6 +40,9 @@ final readonly class KnowledgeAccess
         }
         if (null === $reader) {
             return false;
+        }
+        if ($level->requiresNetworkMembership()) {
+            return $this->accessControl->isNetworkMember($reader);
         }
         $role = $level->requiredRole();
 

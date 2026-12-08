@@ -19,7 +19,7 @@ Fonctionnalité: Assistant IA sous validation humaine
     Et je suis connecté en tant que "lea@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
-      {"structureId": "{structure_ADESS_FR}", "title": "Évacuer un gymnase", "content": "Ouvrir les issues de secours. Compter les personnes.", "level": "members"}
+      {"structureId": "{structure_ADESS_FR}", "title": "Évacuer un gymnase", "content": "Ouvrir les issues de secours. Compter les personnes.", "level": "public"}
       """
     Et je mémorise "id" sous "fiche"
 
@@ -41,3 +41,17 @@ Fonctionnalité: Assistant IA sous validation humaine
     Quand je soumets le formulaire avec le bouton "Accepter dans le brouillon"
     Alors je vois "Le résumé a été ajouté au brouillon."
     Et je vois "Acceptée"
+
+  Scénario: Une fiche non publique n'est jamais envoyée à l'IA
+    Étant donné l'assistant IA est activé
+    Et la structure "ADESS-FR" dispose d'un budget IA de 1000 unités
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
+      """
+      {"structureId": "{structure_ADESS_FR}", "title": "Astreinte interne", "content": "Numéros personnels des responsables.", "level": "structure"}
+      """
+    Et je mémorise "id" sous "fiche_interne"
+    Quand j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_interne}/summary-suggestions"
+    Alors le code de réponse est 403
+    Et la réponse contient "detail" égal à "Only a public article may be sent to an AI provider."
+    Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_interne}/summary-suggestions"
+    Alors la liste contient 0 élément

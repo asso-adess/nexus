@@ -28,7 +28,7 @@ Fonctionnalité: Budget IA par structure et journal d'usage
     Étant donné je suis connecté en tant que "coord@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
-      {"structureId": "{structure_ADESS_FR}", "title": "Plan grand froid", "content": "Ouvrir un accueil de nuit.", "level": "members"}
+      {"structureId": "{structure_ADESS_FR}", "title": "Plan grand froid", "content": "Ouvrir un accueil de nuit.", "level": "public"}
       """
     Et je mémorise "id" sous "fiche"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/summary-suggestions"
@@ -41,7 +41,7 @@ Fonctionnalité: Budget IA par structure et journal d'usage
     Étant donné je suis connecté en tant que "coord@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
-      {"structureId": "{structure_ADESS_FR}", "title": "Plan canicule", "content": "Hydrater.", "level": "members"}
+      {"structureId": "{structure_ADESS_FR}", "title": "Plan canicule", "content": "Hydrater.", "level": "public"}
       """
     Et je mémorise "id" sous "fiche"
     Quand j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/summary-suggestions"

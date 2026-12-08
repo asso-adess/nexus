@@ -45,13 +45,50 @@ final class AccessControlTest extends TestCase
         $accessControl->require($coordinator, $belgium, HabilitationRole::Member);
     }
 
-    public function testAPlatformAdministratorIsAdministratorEverywhere(): void
+    public function testAdministeringThePlatformGivesAdministrativeRightsButNoBusinessRight(): void
     {
         $admin = Account::platformAdministrator(AccountId::make('admin'), new EmailAddress('admin@adess.test'), new Label('Admin'), new PasswordHash('h'), new LanguageCode('fr'), new \DateTimeImmutable());
-        $accessControl = new AccessControl($this->createStub(AccountRepositoryInterface::class), $this->createStub(HabilitationRepositoryInterface::class));
+        $habilitations = $this->createStub(HabilitationRepositoryInterface::class);
+        $habilitations->method('ofAccount')->willReturn([]);
+        $accessControl = new AccessControl($this->createStub(AccountRepositoryInterface::class), $habilitations);
+        $any = StructureId::make('any');
 
-        self::assertTrue($accessControl->has($admin, StructureId::make('any'), HabilitationRole::Admin));
-        self::assertNull($accessControl->readableStructures($admin));
+        self::assertTrue($accessControl->hasAdministrativeRight($admin, $any, HabilitationRole::Admin));
+        self::assertFalse($accessControl->has($admin, $any, HabilitationRole::Member));
+        self::assertNull($accessControl->roleIn($admin, $any));
+        self::assertSame([], $accessControl->readableStructures($admin));
+        self::assertFalse($accessControl->isNetworkMember($admin));
+        self::assertFalse($accessControl->supervises($admin, AccountId::make('someone')));
+
+        $this->expectException(ActionNotAllowedException::class);
+        $accessControl->require($admin, $any, HabilitationRole::Member);
+    }
+
+    public function testAnAdministrativeRightAlsoComesFromTheRoleInTheStructure(): void
+    {
+        $coordinator = self::account('coordinator');
+        $france = StructureId::make('fr');
+        $habilitations = $this->createStub(HabilitationRepositoryInterface::class);
+        $habilitations->method('find')->willReturnCallback(static fn (AccountId $account, StructureId $structure): ?Habilitation => $structure->equals($france)
+            ? new Habilitation(HabilitationId::make('h'), $account, $structure, HabilitationRole::Coordinator, $account, new \DateTimeImmutable())
+            : null);
+        $accessControl = new AccessControl($this->createStub(AccountRepositoryInterface::class), $habilitations);
+
+        self::assertTrue($accessControl->hasAdministrativeRight($coordinator, $france, HabilitationRole::Coordinator));
+        self::assertFalse($accessControl->hasAdministrativeRight($coordinator, $france, HabilitationRole::Admin));
+        self::assertFalse($accessControl->hasAdministrativeRight($coordinator, StructureId::make('be'), HabilitationRole::Member));
+    }
+
+    public function testAnActiveAccountWithoutHabilitationIsNotANetworkMember(): void
+    {
+        $habilitations = $this->createStub(HabilitationRepositoryInterface::class);
+        $habilitations->method('ofAccount')->willReturnCallback(static fn (AccountId $account): array => 'member' === $account->value()
+            ? [new Habilitation(HabilitationId::make('h'), $account, StructureId::make('fr'), HabilitationRole::Member, $account, new \DateTimeImmutable())]
+            : []);
+        $accessControl = new AccessControl($this->createStub(AccountRepositoryInterface::class), $habilitations);
+
+        self::assertTrue($accessControl->isNetworkMember(self::account('member')));
+        self::assertFalse($accessControl->isNetworkMember(self::account('visitor')));
     }
 
     public function testAnInactiveAccountCannotAct(): void
