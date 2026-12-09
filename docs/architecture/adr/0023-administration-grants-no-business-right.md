@@ -35,12 +35,19 @@ ADESS asked for the opposite:
    `platformAdmin()` (accounts, structures, common referentials, AI budgets).
 3. **"Members" means a valid membership.** The `members` diffusion level is readable by holders of a
    habilitation in at least one structure (`AccessControl::isNetworkMember()`), not by any active
-   account. This diffusion to the whole network is expressly authorised by the coordinator, other
-   than the author, who validates the article.
-4. **An exceptional access is a habilitation.** Until finer authorisations exist (LOT 01, step 5),
-   a platform administrator who needs to see a structure's content must be granted a habilitation
-   in it; the grant is recorded in the append-only decision history (author, date). Justification
-   and limited duration come with step 5.
+   account (provisional rule; step 3 separates membership from habilitation).
+4. **Validating is not authorising diffusion** (ADESS, intermediate validation of step 2). A
+   `members` or `public` article is read outside its structure only once an administrator of the
+   structure has expressly authorised its diffusion (`KnowledgeArticle::effectiveLevel()`); until
+   then it stays inside the structure. The authorisation is cancelled when the level changes, can
+   be withdrawn, and every decision is kept (`ArticleDecision`, append-only, with its scope).
+   Processing by an AI provider needs its own authorisation, on a public article only.
+5. **Nobody grants themselves an access.** `GrantHabilitation` refuses an actor granting or
+   changing their own habilitation (403), platform administrators included; another administrator
+   must do it, and the grant is recorded in the decision history. The full exceptional access
+   (justified request, prior approval by a distinct competent person, precise scope, 24 hours at
+   most, automatic withdrawal, early revocation, renewal by a new authorisation, trace of the
+   accesses made) comes with LOT 01, step 5.
 
 ```php
 // content: the habilitation only
@@ -62,7 +69,13 @@ $this->accessControl->requireAdministrativeRight($actor, $structureId, Habilitat
 
 - A structure administrator still reads its `restricted` articles through the nested roles: the
   separation of business authorisations inside a structure is LOT 01, step 5.
-- An exceptional access is not yet justified nor limited in time (step 5).
+- An exceptional access is not yet justified nor limited in time (step 5): until then a platform
+  administrator who needs a structure's content must be granted a habilitation by another
+  administrator.
+- The structure administrator as the person who authorises diffusion is provisional; finer
+  authorisations (international diffusion, several responsibilities) come with step 5.
+- Articles validated before this change are no longer diffused outside their structure until an
+  administrator authorises them (migration `Version20261209155839`).
 
 ## Alternatives Considered
 

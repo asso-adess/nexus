@@ -16,11 +16,13 @@ Fonctionnalité: Fiches de connaissance et niveaux de diffusion
       | lea@adess.test   | Léa Bénévole | actif  |
       | bob@adess.test   | Bob Belge    | actif  |
       | coord@adess.test | Chloé Coordo | actif  |
+      | gestion@adess.test | Gaëlle Gestion | actif |
     Et les habilitations suivantes existent :
       | email            | structure | rôle         |
       | lea@adess.test   | ADESS-FR  | membre       |
       | bob@adess.test   | ADESS-BE  | membre       |
       | coord@adess.test | ADESS-FR  | coordinateur |
+      | gestion@adess.test | ADESS-FR | administrateur |
 
   Scénario: Une membre rédige une fiche réservée à sa structure
     Étant donné je suis connecté en tant que "lea@adess.test"
@@ -54,6 +56,11 @@ Fonctionnalité: Fiches de connaissance et niveaux de diffusion
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_publique}/qualification" avec le corps :
       """
       {"transition": "validate"}
+      """
+    Étant donné je suis connecté en tant que "gestion@adess.test"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_publique}/use-decisions" avec le corps :
+      """
+      {"decision": "authorise_diffusion"}
       """
     Étant donné je suis connecté en tant que "bob@adess.test"
     Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_interne}"

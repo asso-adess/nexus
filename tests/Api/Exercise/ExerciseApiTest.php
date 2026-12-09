@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Api\Exercise;
 
 use ApiPlatform\Test\ApiTestCase;
+use App\Domain\ValueObject\Activation\Component;
 use App\Tests\Api\AuthenticationTrait;
 use App\Tests\Api\DatabaseResetTrait;
+use App\Tests\Support\FakeComponentAccess;
 
 final class ExerciseApiTest extends ApiTestCase
 {
@@ -54,6 +56,31 @@ final class ExerciseApiTest extends ApiTestCase
         $client->loginUser(self::accounts()->securityUser('bob@adess.test'));
         $client->request('POST', "/api/v1/exercises/{$exercise['id']}/registrations", ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testGlobalCrisisStaysClosedUntilItsConditionsAreMet(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::signedInAs($client, 'chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        $exercise = $client->request('POST', "/api/v1/structures/{$network['france']}/exercises", ['headers' => self::json(), 'json' => ['title' => 'Crue', 'scenario' => 'Montée des eaux.', 'scheduledOn' => '2027-03-15']])->toArray();
+        self::assertIsString($exercise['id']);
+
+        FakeComponentAccess::close(Component::GlobalCrisis);
+        try {
+            foreach ([['GET', "/api/v1/structures/{$network['france']}/exercises"], ['GET', "/api/v1/exercises/{$exercise['id']}"]] as [$method, $url]) {
+                $client->request($method, $url, ['headers' => self::json()]);
+                self::assertResponseStatusCodeSame(403, $url);
+                self::assertStringContainsString('ADESS Global Crisis is closed', (string) $client->getResponse()?->getContent(false));
+            }
+            $client->request('POST', "/api/v1/structures/{$network['france']}/exercises", ['headers' => self::json(), 'json' => ['title' => 'Canicule', 'scenario' => 'Chaleur.', 'scheduledOn' => '2027-07-15']]);
+            self::assertResponseStatusCodeSame(403);
+        } finally {
+            FakeComponentAccess::openAll();
+        }
+        $client->request('GET', "/api/v1/exercises/{$exercise['id']}", ['headers' => self::json()]);
+        self::assertResponseIsSuccessful();
     }
 
     public function testACoordinatorConductsTheExerciseWithInjects(): void

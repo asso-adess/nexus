@@ -21,6 +21,12 @@
   exercices, contributions, attestations, publications en préparation, médias, demandes
   d'adhésion, compétences des membres, assistance du Cerveau) : il lui faut une habilitation dans
   cette structure, dont l'attribution est tracée dans l'historique des décisions.
+- **Personne ne s'attribue un accès.** Ni un administrateur de structure ni un administrateur de la
+  plateforme ne peut attribuer ou modifier sa propre habilitation (403) : un autre administrateur
+  doit le faire. L'accès exceptionnel complet (demande justifiée, approbation préalable par une
+  personne compétente distincte, périmètre précis, 24 heures au plus, retrait automatique,
+  révocation anticipée, renouvellement par une nouvelle autorisation) relève de l'étape 5 du
+  LOT 01 ; il ne concerne pas les habilitations métier ordinaires.
 
 ## Compétences
 

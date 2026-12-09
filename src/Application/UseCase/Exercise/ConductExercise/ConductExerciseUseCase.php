@@ -9,6 +9,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
@@ -42,6 +43,7 @@ final readonly class ConductExerciseUseCase implements UseCaseInterface
      * @throws ExerciseNotFoundException
      * @throws TransitionNotAllowedException
      * @throws InvalidValueException
+     * @throws ComponentClosedException
      * @throws AccountNotFoundException
      */
     public function execute(UseCaseRequestInterface $request): ConductExerciseResponse

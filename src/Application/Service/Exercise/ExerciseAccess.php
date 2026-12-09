@@ -8,9 +8,11 @@ use App\Application\Service\Security\AccessControl;
 use App\Domain\Entity\Account;
 use App\Domain\Entity\Exercise;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
+use App\Domain\Port\Activation\ComponentAccessInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\ExerciseRepositoryInterface;
 use App\Domain\Port\Workflow\WorkflowEngineInterface;
@@ -19,6 +21,7 @@ use App\Domain\ReadModel\Exercise\ExerciseParticipantView;
 use App\Domain\ReadModel\Exercise\InjectView;
 use App\Domain\ReadModel\Exercise\LessonView;
 use App\Domain\ReadModel\Exercise\TimelineEntry;
+use App\Domain\ValueObject\Activation\Component;
 use App\Domain\ValueObject\Exercise\ExerciseId;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
 
@@ -35,14 +38,31 @@ final readonly class ExerciseAccess
         private AccountRepositoryInterface $accounts,
         private AccessControl $accessControl,
         private WorkflowEngineInterface $workflow,
+        private ComponentAccessInterface $components,
     ) {}
+
+    /**
+     * ADESS Global Crisis stays closed, for everyone, until member organisations, their
+     * habilitated representatives and their spaces are operational and validated; it opens only
+     * in an isolated demonstration with fictitious data.
+     *
+     * @throws ComponentClosedException
+     */
+    public function requireOpen(): void
+    {
+        if (!$this->components->isOpen(Component::GlobalCrisis)) {
+            throw ComponentClosedException::globalCrisis();
+        }
+    }
 
     /**
      * @throws ExerciseNotFoundException
      * @throws ActionNotAllowedException
+     * @throws ComponentClosedException
      */
     public function load(Account $actor, string $exerciseId, HabilitationRole $role = HabilitationRole::Member): Exercise
     {
+        $this->requireOpen();
         try {
             $exercise = $this->exercises->get(ExerciseId::make($exerciseId));
         } catch (InvalidValueException) {

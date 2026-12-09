@@ -51,6 +51,10 @@
   bloc) est publique ; toute autre image n'est visible que des **coordinateurs de sa structure**.
   Pour tous les autres, y compris un administrateur de la plateforme sans habilitation, elle
   n'existe pas (404).
+- **Anciennes adresses** (`/uploads/media/...`) : elles ne servent plus aucun fichier (404,
+  bloqué par le serveur web). Dans un environnement existant, `bin/console app:media:move-legacy`
+  déplace une fois pour toutes les fichiers restés dans `public/uploads/media` vers
+  `MEDIA_DIRECTORY` (mêmes clés, sans effet si on la relance).
 - **Traductions liées** : depuis la page d'un article, « Commencer la traduction » crée un brouillon
   dans une autre langue de la structure, relié à l'article et repartant de son contenu, de sa
   catégorie, de ses tags, de son chapô et de son image (`POST /api/v1/publications/{id}/translations`,

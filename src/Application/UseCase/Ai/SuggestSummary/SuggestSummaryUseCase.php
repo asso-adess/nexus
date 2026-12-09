@@ -70,6 +70,9 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
         if (DiffusionLevel::Public !== $article->level()) {
             throw ConfidentialContentException::notPublic();
         }
+        if (!$article->mayBeProcessedByAi()) {
+            throw ConfidentialContentException::processingNotAllowed();
+        }
 
         if (!$this->languageModel->isEnabled()) {
             throw LanguageModelUnavailableException::disabled();

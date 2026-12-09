@@ -326,6 +326,32 @@ knowledge:
         request_changes: Request changes
         validate: Validate the article
         archive: Archive
+    use:
+        title: Diffusion and processing
+        help: Validation concerns the content. Diffusion outside the structure (network or public) and processing by an AI each need an express authorisation from an administrator of the structure.
+        effective: Actual diffusion
+        not_diffused: Not diffused (article not validated)
+        authorised: Diffusion authorised
+        not_authorised: Diffusion outside the structure not authorised
+        ai_allowed: Processing by AI allowed
+        ai_forbidden: Processing by AI not allowed
+        history: Decisions
+        by: by %name%
+        actions:
+            authorise_diffusion: Authorise the diffusion
+            withdraw_diffusion: Withdraw the diffusion authorisation
+            allow_ai: Allow processing by AI
+            forbid_ai: Withdraw the AI processing authorisation
+        done:
+            authorise_diffusion: The diffusion has been authorised.
+            withdraw_diffusion: The diffusion authorisation has been withdrawn.
+            allow_ai: Processing by AI has been allowed.
+            forbid_ai: The AI processing authorisation has been withdrawn.
+        kinds:
+            diffusion_authorised: Diffusion authorised
+            diffusion_withdrawn: Diffusion withdrawn
+            ai_processing_allowed: Processing by AI allowed
+            ai_processing_forbidden: Processing by AI withdrawn
     qualified:
         submit: The article has been submitted for review.
         request_changes: The article is back to draft.

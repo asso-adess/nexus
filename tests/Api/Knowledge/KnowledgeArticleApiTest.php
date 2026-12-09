@@ -49,6 +49,24 @@ final class KnowledgeArticleApiTest extends ApiTestCase
         }
 
         $anonymous = static::createClient();
+        self::assertSame([], self::titles($anonymous), 'Validating the content does not authorise its diffusion outside the structure.');
+        $client = static::createClient();
+        $client->loginUser(self::accounts()->securityUser('bob@adess.test'));
+        self::assertSame([], self::titles($client));
+
+        self::accounts()->create('admin@adess.test');
+        self::habilitations()->grant('admin@adess.test', $network['france'], 'admin');
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        foreach (['public', 'members'] as $level) {
+            $decided = $client->request('POST', "/api/v1/knowledge-articles/{$ids[$level]}/use-decisions", ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']])->toArray();
+            self::assertResponseIsSuccessful();
+            self::assertSame($level, $decided['effectiveLevel']);
+            self::assertSame($level, $decided['authorisedLevel']);
+            self::assertIsArray($decided['decisions']);
+            self::assertSame([['diffusion_authorised', $level]], array_map(static fn (mixed $decision): array => \is_array($decision) ? [$decision['kind'] ?? null, $decision['scope'] ?? null] : [], $decided['decisions']));
+        }
+
+        $anonymous = static::createClient();
         self::assertSame(['Fiche public'], self::titles($anonymous));
         $anonymous->request('GET', "/api/v1/knowledge-articles/{$ids['members']}", ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(404);
@@ -78,6 +96,69 @@ final class KnowledgeArticleApiTest extends ApiTestCase
             $client->request('GET', "/api/v1/knowledge-articles/{$ids[$level]}", ['headers' => self::json()]);
             self::assertResponseStatusCodeSame(404, $level);
         }
+    }
+
+    public function testOnlyAnAdministratorOfTheStructureDecidesTheUseOfAValidatedArticle(): void
+    {
+        $client = static::createClient();
+        $network = self::network();
+        self::accounts()->create('chef@adess.test');
+        self::habilitations()->grant('chef@adess.test', $network['france'], 'coordinator');
+        self::accounts()->create('admin@adess.test');
+        self::habilitations()->grant('admin@adess.test', $network['france'], 'admin');
+        self::accounts()->create('bob@adess.test');
+        self::habilitations()->grant('bob@adess.test', $network['belgium'], 'admin');
+        self::signedInAs($client, 'lea@adess.test');
+        self::habilitations()->grant('lea@adess.test', $network['france'], 'member');
+        $ids = [];
+        foreach (['public', 'structure'] as $level) {
+            $article = $client->request('POST', '/api/v1/knowledge-articles', ['headers' => self::json(), 'json' => ['structureId' => $network['france'], 'title' => 'Fiche '.$level, 'content' => 'Contenu', 'level' => $level]])->toArray();
+            self::assertIsString($article['id']);
+            $ids[$level] = $article['id'];
+        }
+        $url = "/api/v1/knowledge-articles/{$ids['public']}/use-decisions";
+
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(422, 'A draft is not diffused.');
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'publish_everywhere']]);
+        self::assertResponseStatusCodeSame(422);
+
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        foreach ($ids as $id) {
+            $client->request('POST', "/api/v1/knowledge-articles/{$id}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'submit']]);
+            $validated = $client->request('POST', "/api/v1/knowledge-articles/{$id}/qualification", ['headers' => self::json(), 'json' => ['transition' => 'validate']])->toArray();
+        }
+        self::assertSame('validated', $validated['status'] ?? null);
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(403, 'Validating the content is not authorising its diffusion: the coordinator may not.');
+
+        $client->loginUser(self::accounts()->securityUser('bob@adess.test'));
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $client->request('POST', "/api/v1/knowledge-articles/{$ids['structure']}/use-decisions", ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(422, 'An article kept inside its structure needs no diffusion authorisation.');
+        $client->request('POST', "/api/v1/knowledge-articles/{$ids['structure']}/use-decisions", ['headers' => self::json(), 'json' => ['decision' => 'allow_ai']]);
+        self::assertResponseStatusCodeSame(422, 'Only a public article may be processed by an AI.');
+        $article = $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']])->toArray();
+        self::assertResponseIsSuccessful();
+        self::assertSame('public', $article['effectiveLevel']);
+        self::assertFalse($article['aiProcessingAllowed']);
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(422, 'Already authorised.');
+        self::assertTrue($client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'allow_ai']])->toArray()['aiProcessingAllowed']);
+        $withdrawn = $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'withdraw_diffusion']])->toArray();
+        self::assertSame('structure', $withdrawn['effectiveLevel']);
+        self::assertIsArray($withdrawn['decisions']);
+        self::assertCount(3, $withdrawn['decisions'], 'Every decision is kept.');
+
+        self::assertSame([], self::titles(static::createClient()));
+
+        $client = static::createClient();
+        $client->request('POST', $url, ['headers' => self::json(), 'json' => ['decision' => 'authorise_diffusion']]);
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testACoordinatorQualifiesTheArticleOfAnother(): void

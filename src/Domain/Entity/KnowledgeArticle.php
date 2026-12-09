@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\Knowledge\InvalidArticleDecisionException;
 use App\Domain\Exception\Knowledge\InvalidQualificationException;
 use App\Domain\ValueObject\Account\AccountId;
+use App\Domain\ValueObject\Knowledge\ArticleDecisionKind;
 use App\Domain\ValueObject\Knowledge\ArticleStatus;
 use App\Domain\ValueObject\Knowledge\DiffusionLevel;
 use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
@@ -24,6 +26,12 @@ final class KnowledgeArticle
     private SlugList $themes;
 
     private \DateTimeImmutable $updatedAt;
+
+    /** The diffusion outside the structure expressly authorised, null when none is. */
+    private ?DiffusionLevel $authorisedLevel = null;
+
+    /** Whether a habilitated person allowed an AI provider to process this (public) article. */
+    private bool $aiProcessingAllowed = false;
 
     public function __construct(
         private KnowledgeArticleId $id,
@@ -62,8 +70,64 @@ final class KnowledgeArticle
         }
         $this->title = $title;
         $this->content = $content;
+        if ($level !== $this->level) {
+            $this->authorisedLevel = null;
+            $this->aiProcessingAllowed = $this->aiProcessingAllowed && DiffusionLevel::Public === $level;
+        }
         $this->level = $level;
         $this->updatedAt = $now;
+    }
+
+    /**
+     * Applies a decision about the use of the article. Validating the content does not diffuse it
+     * outside its structure: this needs an express authorisation, for the article's level.
+     *
+     * @throws InvalidArticleDecisionException
+     */
+    public function decide(ArticleDecisionKind $kind, \DateTimeImmutable $now): void
+    {
+        match ($kind) {
+            ArticleDecisionKind::DiffusionAuthorised => $this->authoriseDiffusion(),
+            ArticleDecisionKind::DiffusionWithdrawn => $this->withdrawDiffusion(),
+            ArticleDecisionKind::AiProcessingAllowed => $this->allowAiProcessing(),
+            ArticleDecisionKind::AiProcessingForbidden => $this->forbidAiProcessing(),
+        };
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * The level at which the article is actually diffused, null while it is not validated. A
+     * validated article meant for the network or the public stays inside its structure until its
+     * diffusion is authorised.
+     */
+    public function effectiveLevel(): ?DiffusionLevel
+    {
+        if (ArticleStatus::Validated !== $this->status) {
+            return null;
+        }
+        if (!$this->level->goesBeyondItsStructure() || $this->authorisedLevel === $this->level) {
+            return $this->level;
+        }
+
+        return DiffusionLevel::Structure;
+    }
+
+    public function authorisedLevel(): ?DiffusionLevel
+    {
+        return $this->authorisedLevel;
+    }
+
+    public function isAiProcessingAllowed(): bool
+    {
+        return $this->aiProcessingAllowed;
+    }
+
+    /**
+     * An AI provider may receive the article only when it is public and its processing was allowed.
+     */
+    public function mayBeProcessedByAi(): bool
+    {
+        return DiffusionLevel::Public === $this->level && $this->aiProcessingAllowed;
     }
 
     /**
@@ -76,6 +140,59 @@ final class KnowledgeArticle
         if ($this->isWrittenBy($reviewer)) {
             throw InvalidQualificationException::ownArticle();
         }
+    }
+
+    /**
+     * @throws InvalidArticleDecisionException
+     */
+    private function authoriseDiffusion(): void
+    {
+        if (!$this->level->goesBeyondItsStructure()) {
+            throw InvalidArticleDecisionException::insideItsStructure();
+        }
+        if (ArticleStatus::Validated !== $this->status) {
+            throw InvalidArticleDecisionException::notValidated();
+        }
+        if ($this->authorisedLevel === $this->level) {
+            throw InvalidArticleDecisionException::alreadyDecided();
+        }
+        $this->authorisedLevel = $this->level;
+    }
+
+    /**
+     * @throws InvalidArticleDecisionException
+     */
+    private function withdrawDiffusion(): void
+    {
+        if (null === $this->authorisedLevel) {
+            throw InvalidArticleDecisionException::alreadyDecided();
+        }
+        $this->authorisedLevel = null;
+    }
+
+    /**
+     * @throws InvalidArticleDecisionException
+     */
+    private function allowAiProcessing(): void
+    {
+        if (DiffusionLevel::Public !== $this->level) {
+            throw InvalidArticleDecisionException::aiOnlyForPublicArticles();
+        }
+        if ($this->aiProcessingAllowed) {
+            throw InvalidArticleDecisionException::alreadyDecided();
+        }
+        $this->aiProcessingAllowed = true;
+    }
+
+    /**
+     * @throws InvalidArticleDecisionException
+     */
+    private function forbidAiProcessing(): void
+    {
+        if (!$this->aiProcessingAllowed) {
+            throw InvalidArticleDecisionException::alreadyDecided();
+        }
+        $this->aiProcessingAllowed = false;
     }
 
     public function touch(\DateTimeImmutable $now): void

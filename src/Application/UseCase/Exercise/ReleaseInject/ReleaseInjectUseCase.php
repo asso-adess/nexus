@@ -9,6 +9,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\ExerciseClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\Exercise\InjectNotFoundException;
@@ -40,6 +41,7 @@ final readonly class ReleaseInjectUseCase implements UseCaseInterface
      * @throws InjectNotFoundException
      * @throws ExerciseNotFoundException
      * @throws ExerciseClosedException
+     * @throws ComponentClosedException
      * @throws AccountNotFoundException
      */
     public function execute(UseCaseRequestInterface $request): ReleaseInjectResponse

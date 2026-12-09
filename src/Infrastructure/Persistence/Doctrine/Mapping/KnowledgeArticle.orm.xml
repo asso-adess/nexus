@@ -14,6 +14,12 @@
         <field name="content" type="text_value"/>
         <field name="level" type="string" length="20" enum-type="App\Domain\ValueObject\Knowledge\DiffusionLevel"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Knowledge\ArticleStatus"/>
+        <field name="authorisedLevel" type="string" length="20" nullable="true" enum-type="App\Domain\ValueObject\Knowledge\DiffusionLevel"/>
+        <field name="aiProcessingAllowed" type="boolean">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
         <field name="themes" type="slug_list" length="1000">
             <options>
                 <option name="default"></option>

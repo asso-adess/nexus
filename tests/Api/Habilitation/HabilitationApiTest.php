@@ -63,6 +63,12 @@ final class HabilitationApiTest extends ApiTestCase
 
         $client->request('DELETE', '/api/v1/habilitations/'.$habilitation);
         self::assertResponseStatusCodeSame(422);
+
+        $client->request('POST', "/api/v1/structures/{$network['france']}/habilitations", ['headers' => self::json(), 'json' => ['account' => 'chef@adess.test', 'role' => 'coordinator']]);
+        self::assertResponseStatusCodeSame(403, 'Nobody grants or changes their own access.');
+        self::signedInAs($client, 'plateforme@adess.test', platformAdmin: true);
+        $client->request('POST', "/api/v1/structures/{$network['france']}/habilitations", ['headers' => self::json(), 'json' => ['account' => 'plateforme@adess.test', 'role' => 'admin']]);
+        self::assertResponseStatusCodeSame(403, 'Not even a platform administrator.');
     }
 
     public function testUnknownStructuresAndAccountsAreNotFound(): void

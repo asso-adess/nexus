@@ -18,11 +18,13 @@ Fonctionnalité: Confidentialité des fiches selon l'adhésion et non selon l'ad
       | bob@adess.test   | Bob Belge       | actif  | non            |
       | sans@adess.test  | Sam Sansadhésion | actif  | non            |
       | admin@adess.test | Ada Admin       | actif  | oui            |
+      | gestion@adess.test | Gaëlle Gestion | actif | non            |
     Et les habilitations suivantes existent :
       | email            | structure | rôle         |
       | lea@adess.test   | ADESS-FR  | membre       |
       | coord@adess.test | ADESS-FR  | coordinateur |
       | bob@adess.test   | ADESS-BE  | membre       |
+      | gestion@adess.test | ADESS-FR | administrateur |
     Et je suis connecté en tant que "lea@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
@@ -52,7 +54,39 @@ Fonctionnalité: Confidentialité des fiches selon l'adhésion et non selon l'ad
       {"transition": "validate"}
       """
 
+  Scénario: La validation par une coordinatrice ne vaut pas autorisation de diffusion au réseau
+    Étant donné je suis connecté en tant que "bob@adess.test"
+    Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_reseau}"
+    Alors le code de réponse est 404
+    Étant donné je suis connecté en tant que "coord@adess.test"
+    Quand j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_reseau}/use-decisions" avec le corps :
+      """
+      {"decision": "authorise_diffusion"}
+      """
+    Alors le code de réponse est 403
+    Étant donné je suis connecté en tant que "gestion@adess.test"
+    Quand je visite la page "/fr/connaissances/{fiche_reseau}"
+    Alors je vois "Diffusion hors de la structure non autorisée"
+    Quand je soumets le formulaire avec le bouton "Autoriser la diffusion"
+    Alors je vois "La diffusion a été autorisée."
+    Et je vois "par Gaëlle Gestion"
+    Étant donné je suis connecté en tant que "bob@adess.test"
+    Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_reseau}"
+    Alors le code de réponse est 200
+    Étant donné je suis connecté en tant que "gestion@adess.test"
+    Quand je visite la page "/fr/connaissances/{fiche_reseau}"
+    Et je soumets le formulaire avec le bouton "Retirer l'autorisation de diffusion"
+    Alors je vois "L'autorisation de diffusion a été retirée."
+    Étant donné je suis connecté en tant que "bob@adess.test"
+    Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_reseau}"
+    Alors le code de réponse est 404
+
   Scénario: Une fiche diffusée au réseau est lue par les adhérents, pas par un compte sans adhésion
+    Étant donné je suis connecté en tant que "gestion@adess.test"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche_reseau}/use-decisions" avec le corps :
+      """
+      {"decision": "authorise_diffusion"}
+      """
     Étant donné je suis connecté en tant que "bob@adess.test"
     Quand j'envoie une requête "GET" sur "/api/v1/knowledge-articles/{fiche_reseau}"
     Alors le code de réponse est 200
@@ -78,6 +112,14 @@ Fonctionnalité: Confidentialité des fiches selon l'adhésion et non selon l'ad
     Étant donné je suis connecté en tant que "admin@adess.test"
     Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/habilitations"
     Alors le code de réponse est 200
-    Et la liste contient 2 éléments
+    Et la liste contient 3 éléments
+    Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/studies"
+    Alors le code de réponse est 403
+    Quand j'envoie une requête "POST" sur "/api/v1/structures/{structure_ADESS_FR}/habilitations" avec le corps :
+      """
+      {"account": "admin@adess.test", "role": "coordinator"}
+      """
+    Alors le code de réponse est 403
+    Et la réponse contient "detail" égal à "Nobody grants or changes a habilitation for themselves: another administrator must."
     Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/studies"
     Alors le code de réponse est 403

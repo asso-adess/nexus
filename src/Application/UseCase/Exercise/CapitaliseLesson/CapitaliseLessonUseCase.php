@@ -10,6 +10,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\KnowledgeArticle;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\Exercise\LessonAlreadyCapitalisedException;
 use App\Domain\Exception\Exercise\LessonNotFoundException;
@@ -53,6 +54,7 @@ final readonly class CapitaliseLessonUseCase implements UseCaseInterface
      * @throws LessonNotFoundException
      * @throws ExerciseNotFoundException
      * @throws LessonAlreadyCapitalisedException
+     * @throws ComponentClosedException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): CapitaliseLessonResponse

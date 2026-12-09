@@ -1,5 +1,12 @@
 # 8. ADESS Global Crisis
 
+> **Accès réel fermé.** Le composant est développé et testé, mais il reste **fermé** (403 pour
+> tous) tant que les organisations membres, leurs représentants habilités et leurs espaces
+> organisationnels ne sont pas opérationnels et validés. Il n'ouvre que dans un environnement de
+> **démonstration isolé avec des données fictives** (`GLOBAL_CRISIS_ACCESS=demonstration`, réglage
+> de l'environnement de développement) ; la valeur par défaut est `closed`. Simulation,
+> préparation et RETEX sont conservés tels quels pour cette démonstration.
+
 - **Exercices** : un coordinateur planifie un exercice de simulation (titre, scénario, date) ; les
   membres de la structure s'y inscrivent.
 - **Injects** : événements programmés à T+HH:MM (par exemple « T+00:30 Appel de la préfecture »).

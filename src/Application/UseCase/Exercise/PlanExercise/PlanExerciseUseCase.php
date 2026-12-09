@@ -10,6 +10,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Exercise;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Exception\Structure\StructureNotFoundException;
@@ -47,11 +48,13 @@ final readonly class PlanExerciseUseCase implements UseCaseInterface
      *
      * @throws ActionNotAllowedException
      * @throws StructureNotFoundException
+     * @throws ComponentClosedException
      * @throws InvalidValueException
      * @throws AccountNotFoundException
      */
     public function execute(UseCaseRequestInterface $request): PlanExerciseResponse
     {
+        $this->exerciseAccess->requireOpen();
         $actor = $this->accessControl->actor($request->actorId);
         try {
             $structure = $this->structures->get(StructureId::make($request->structureId, $this->idValidator));

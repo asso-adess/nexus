@@ -18,6 +18,11 @@ final class ActionNotAllowedException extends ForbiddenException
         return new self('An inactive account cannot perform this action.');
     }
 
+    public static function selfGrant(): self
+    {
+        return new self('Nobody grants or changes a habilitation for themselves: another administrator must.');
+    }
+
     public static function missingRole(string $role): self
     {
         return new self(\sprintf('This action requires the "%s" authorisation in the structure.', $role));

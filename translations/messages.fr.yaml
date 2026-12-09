@@ -326,6 +326,32 @@ knowledge:
         request_changes: Demander des modifications
         validate: Valider la fiche
         archive: Archiver
+    use:
+        title: Diffusion et exploitation
+        help: La validation porte sur le contenu. La diffusion hors de la structure (réseau ou public) et l'exploitation par une IA demandent chacune une autorisation expresse d'un administrateur de la structure.
+        effective: Diffusion effective
+        not_diffused: Non diffusée (fiche non validée)
+        authorised: Diffusion autorisée
+        not_authorised: Diffusion hors de la structure non autorisée
+        ai_allowed: Exploitation par l'IA autorisée
+        ai_forbidden: Exploitation par l'IA non autorisée
+        history: Décisions
+        by: par %name%
+        actions:
+            authorise_diffusion: Autoriser la diffusion
+            withdraw_diffusion: Retirer l'autorisation de diffusion
+            allow_ai: Autoriser l'exploitation par l'IA
+            forbid_ai: Retirer l'autorisation d'exploitation par l'IA
+        done:
+            authorise_diffusion: La diffusion a été autorisée.
+            withdraw_diffusion: L'autorisation de diffusion a été retirée.
+            allow_ai: L'exploitation par l'IA a été autorisée.
+            forbid_ai: L'autorisation d'exploitation par l'IA a été retirée.
+        kinds:
+            diffusion_authorised: Diffusion autorisée
+            diffusion_withdrawn: Diffusion retirée
+            ai_processing_allowed: Exploitation par l'IA autorisée
+            ai_processing_forbidden: Exploitation par l'IA retirée
     qualified:
         submit: La fiche a été soumise à la relecture.
         request_changes: La fiche est revenue en brouillon.
