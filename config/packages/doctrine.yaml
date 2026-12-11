@@ -12,6 +12,8 @@ doctrine:
         types:
             # Shared
             label: App\Infrastructure\Persistence\Doctrine\Type\LabelType
+            totp_secret: App\Infrastructure\Persistence\Doctrine\Type\TotpSecretType
+            recovery_codes: App\Infrastructure\Persistence\Doctrine\Type\RecoveryCodesType
             email_address: App\Infrastructure\Persistence\Doctrine\Type\EmailAddressType
             country_code: App\Infrastructure\Persistence\Doctrine\Type\CountryCodeType
             language_code: App\Infrastructure\Persistence\Doctrine\Type\LanguageCodeType

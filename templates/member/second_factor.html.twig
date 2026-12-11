@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'second_factor.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('my_space') }}">← {{ 'member.space.title'|trans }}</a></p>
+    <h1>{{ 'second_factor.title'|trans }}</h1>
+    <p>{{ 'second_factor.intro'|trans }}</p>
+
+    {% if recoveryCodes is defined %}
+        <twig:Alert type="success">{{ 'second_factor.activated'|trans }}</twig:Alert>
+        <h2>{{ 'second_factor.recovery_codes'|trans }}</h2>
+        <p>{{ 'second_factor.recovery_codes_help'|trans }}</p>
+        <ul class="recovery-codes">
+            {% for code in recoveryCodes %}<li><code>{{ code }}</code></li>{% endfor %}
+        </ul>
+    {% elseif account.secondFactor %}
+        <p><span class="badge">{{ 'second_factor.state_on'|trans }}</span></p>
+        <form method="post">
+            <div class="field">
+                <label for="code">{{ 'second_factor.code'|trans }}</label>
+                <input type="text" id="code" name="code" autocomplete="one-time-code" required>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('my-second-factor') }}">
+            <input type="hidden" name="action" value="deactivate">
+            <button type="submit" class="danger">{{ 'second_factor.deactivate'|trans }}</button>
+        </form>
+    {% elseif enrollment is defined %}
+        <h2>{{ 'second_factor.enrollment'|trans }}</h2>
+        <p>{{ 'second_factor.enrollment_help'|trans }}</p>
+        <p>{{ 'second_factor.secret'|trans }} <code data-testid="secret">{{ enrollment.secret }}</code></p>
+        <p><a href="{{ enrollment.provisioningUri }}">{{ 'second_factor.open_app'|trans }}</a></p>
+        <form method="post">
+            <div class="field">
+                <label for="code">{{ 'second_factor.code'|trans }}</label>
+                <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('my-second-factor') }}">
+            <input type="hidden" name="action" value="activate">
+            <button type="submit">{{ 'second_factor.activate'|trans }}</button>
+        </form>
+    {% else %}
+        <p><span class="badge">{{ 'second_factor.state_off'|trans }}</span></p>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('my-second-factor') }}">
+            <input type="hidden" name="action" value="propose">
+            <button type="submit">{{ 'second_factor.propose'|trans }}</button>
+        </form>
+    {% endif %}
+{% endblock %}

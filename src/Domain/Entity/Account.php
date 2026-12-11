@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Entity;
 
+use App\Domain\Exception\InvalidValueException;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Account\AccountStatus;
 use App\Domain\ValueObject\Account\PasswordHash;
+use App\Domain\ValueObject\Account\RecoveryCodes;
+use App\Domain\ValueObject\Account\TotpSecret;
 use App\Domain\ValueObject\Shared\EmailAddress;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
@@ -25,6 +28,17 @@ final class Account
      * generation is refused at its next request.
      */
     private int $sessionGeneration = 0;
+
+    /** The secret of the active second factor (time-based one-time password), if any. */
+    private ?TotpSecret $totpSecret = null;
+
+    /** A secret proposed for activation, until the person confirms it with a valid code. */
+    private ?TotpSecret $pendingTotpSecret = null;
+
+    private ?RecoveryCodes $recoveryCodes = null;
+
+    /** The last time step accepted, so that a one-time password is never used twice. */
+    private int $lastTotpStep = 0;
 
     private function __construct(
         private AccountId $id,
@@ -64,6 +78,85 @@ final class Account
     public function sessionGeneration(): int
     {
         return $this->sessionGeneration;
+    }
+
+    /**
+     * Proposes a second factor: it is active only once confirmed with a valid code.
+     */
+    public function proposeSecondFactor(TotpSecret $secret): void
+    {
+        $this->pendingTotpSecret = $secret;
+    }
+
+    /**
+     * Activates the proposed second factor, confirmed with the code of time step $step.
+     *
+     * @throws InvalidValueException when no second factor was proposed
+     */
+    public function activateSecondFactor(int $step, RecoveryCodes $recoveryCodes): void
+    {
+        if (null === $this->pendingTotpSecret) {
+            throw new InvalidValueException('No second factor was proposed.');
+        }
+        $this->totpSecret = $this->pendingTotpSecret;
+        $this->pendingTotpSecret = null;
+        $this->recoveryCodes = $recoveryCodes;
+        $this->lastTotpStep = $step;
+    }
+
+    public function removeSecondFactor(): void
+    {
+        $this->totpSecret = null;
+        $this->pendingTotpSecret = null;
+        $this->recoveryCodes = null;
+        $this->lastTotpStep = 0;
+    }
+
+    /**
+     * Accepts the one-time password of time step $step once: an older or reused step is refused.
+     */
+    public function acceptTotpStep(int $step): bool
+    {
+        if ($step <= $this->lastTotpStep) {
+            return false;
+        }
+        $this->lastTotpStep = $step;
+
+        return true;
+    }
+
+    /**
+     * Uses a recovery code: true when it was valid, and it can no longer be used.
+     */
+    public function useRecoveryCode(string $code): bool
+    {
+        $left = $this->recoveryCodes?->without($code);
+        if (null === $left) {
+            return false;
+        }
+        $this->recoveryCodes = $left;
+
+        return true;
+    }
+
+    public function hasSecondFactor(): bool
+    {
+        return null !== $this->totpSecret;
+    }
+
+    public function totpSecret(): ?TotpSecret
+    {
+        return $this->totpSecret;
+    }
+
+    public function pendingTotpSecret(): ?TotpSecret
+    {
+        return $this->pendingTotpSecret;
+    }
+
+    public function recoveryCodesLeft(): int
+    {
+        return null === $this->recoveryCodes ? 0 : \count($this->recoveryCodes);
     }
 
     public function isActive(): bool

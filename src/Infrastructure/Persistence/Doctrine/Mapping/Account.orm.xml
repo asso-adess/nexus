@@ -18,6 +18,14 @@
         <field name="preferredLanguage" type="language_code" length="2"/>
         <field name="createdAt" type="datetime_immutable"/>
         <field name="reviewedAt" type="datetime_immutable" nullable="true"/>
+        <field name="totpSecret" type="totp_secret" length="64" nullable="true"/>
+        <field name="pendingTotpSecret" type="totp_secret" length="64" nullable="true"/>
+        <field name="recoveryCodes" type="recovery_codes" length="1000" nullable="true"/>
+        <field name="lastTotpStep" type="integer">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
         <field name="sessionGeneration" type="integer">
             <options>
                 <option name="default">0</option>

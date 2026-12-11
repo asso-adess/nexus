@@ -6,6 +6,18 @@
 - Un compte est **en attente** tant qu'un administrateur de la plateforme ne l'a pas **validé**
   (ou refusé). Un compte peut être **suspendu** puis **rétabli**. Seul un compte actif agit.
 - Le premier administrateur se crée en ligne de commande : `bin/console app:account:create-admin`.
+- **Double authentification** (`/fr/mon-espace/double-authentification`). Un membre l'active avec
+  une application d'authentification (codes à usage unique TOTP, RFC 6238, 6 chiffres, 30 s) : une
+  clé est proposée, elle n'est active qu'après la saisie d'un code valide ; huit codes de secours à
+  usage unique sont alors affichés **une seule fois** (seules leurs empreintes SHA-256 sont
+  conservées). Ensuite, après le mot de passe, la session reste bloquée tant qu'un code n'a pas été
+  donné : toute page mène à « Vérification en deux étapes », toute requête de l'API répond 401 sauf
+  `POST /api/v1/auth/second-factor` (la réponse de `POST /api/v1/auth/login` indique
+  `secondFactorRequired`). Un code n'est jamais accepté deux fois ; un code de secours remplace une
+  fois l'application. La personne la désactive avec un code valide ; un administrateur de la
+  plateforme la réinitialise pour un autre compte (appareil perdu), ce qui ferme aussi ses sessions
+  et figure dans l'historique des décisions. La clé n'apparaît plus après l'activation. La double
+  validation humaine des actes critiques (PAT-03) est un contrôle distinct, non traité ici.
 - **Déconnexion à distance.** Depuis « Mon espace », un membre ferme toutes ses sessions ouvertes
   (« Se déconnecter de tous mes appareils ») ; un administrateur de la plateforme ferme celles d'un
   compte (« Fermer ses sessions », ou `POST /api/v1/accounts/{id}/sessions/revoke`). Toute session

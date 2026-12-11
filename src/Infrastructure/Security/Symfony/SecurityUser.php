@@ -25,6 +25,7 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
         private bool $active,
         private array $roles,
         private int $sessionGeneration = 0,
+        private bool $secondFactor = false,
     ) {}
 
     public static function fromAccount(Account $account): self
@@ -42,6 +43,7 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
                 default => ['ROLE_USER'],
             },
             $account->sessionGeneration(),
+            $account->hasSecondFactor(),
         );
     }
 
@@ -61,6 +63,14 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
     public function sessionGeneration(): int
     {
         return $this->sessionGeneration;
+    }
+
+    /**
+     * Whether the account signs in with a second factor after its password.
+     */
+    public function hasSecondFactor(): bool
+    {
+        return $this->secondFactor;
     }
 
     public function isActive(): bool
@@ -92,6 +102,6 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
      */
     public function __serialize(): array
     {
-        return ['id' => $this->id, 'email' => $this->email, 'displayName' => $this->displayName, 'passwordHash' => null === $this->passwordHash ? null : hash('crc32c', $this->passwordHash), 'active' => $this->active, 'roles' => $this->roles, 'sessionGeneration' => $this->sessionGeneration];
+        return ['id' => $this->id, 'email' => $this->email, 'displayName' => $this->displayName, 'passwordHash' => null === $this->passwordHash ? null : hash('crc32c', $this->passwordHash), 'active' => $this->active, 'roles' => $this->roles, 'sessionGeneration' => $this->sessionGeneration, 'secondFactor' => $this->secondFactor];
     }
 }
