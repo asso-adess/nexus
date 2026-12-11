@@ -12,6 +12,7 @@
                 <td><span class="badge">{{ ('account.status.' ~ account.status)|trans }}</span></td>
                 <td>{{ account.createdAt|date('d/m/Y') }}</td>
                 <td>
+                    <a href="{{ path('account_decisions', {id: account.id}) }}">{{ 'decision.title'|trans }}</a>
                     {% for transition in transitions[account.status] ?? [] %}
                         <form method="post" action="{{ path('admin_account_review', {id: account.id, transition: transition, statut: account.status}) }}" class="inline">
                             <input type="hidden" name="_token" value="{{ csrf_token('review-' ~ account.id) }}">

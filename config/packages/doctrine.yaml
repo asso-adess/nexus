@@ -37,6 +37,7 @@ doctrine:
             inject_offset: App\Infrastructure\Persistence\Doctrine\Type\InjectOffsetType
             usage_units: App\Infrastructure\Persistence\Doctrine\Type\UsageUnitsType
             activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
+            decision_record_id: App\Infrastructure\Persistence\Doctrine\Type\DecisionRecordIdType
             attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
             verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
             notification_id: App\Infrastructure\Persistence\Doctrine\Type\NotificationIdType

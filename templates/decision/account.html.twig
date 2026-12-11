@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'decision.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'decision.title'|trans }}{% if decisions is not empty %} · {{ decisions|first.accountName }}{% endif %}</h1>
+    <p class="muted">{{ 'decision.intro'|trans }}</p>
+    {{ include('decision/_table.html.twig', {show_account: false, show_structure: true}) }}
+{% endblock %}

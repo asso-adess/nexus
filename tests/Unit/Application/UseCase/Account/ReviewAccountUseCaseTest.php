@@ -8,16 +8,21 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\Account\ReviewAccount\ReviewAccountRequest;
 use App\Application\UseCase\Account\ReviewAccount\ReviewAccountUseCase;
 use App\Domain\Entity\Account;
+use App\Domain\Entity\DecisionRecord;
 use App\Domain\Event\Account\AccountReviewed;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Event\DomainEventPublisherInterface;
+use App\Domain\Port\Identity\IdGeneratorInterface;
+use App\Domain\Port\Persistence\TransactionInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
+use App\Domain\Port\Repository\DecisionRecordRepositoryInterface;
 use App\Domain\Port\Workflow\WorkflowEngineInterface;
 use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\Account\AccountStatus;
 use App\Domain\ValueObject\Account\PasswordHash;
+use App\Domain\ValueObject\Decision\DecisionKind;
 use App\Domain\ValueObject\Shared\EmailAddress;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\LanguageCode;
@@ -27,6 +32,11 @@ final class ReviewAccountUseCaseTest extends TestCase
 {
     private Account $admin;
     private Account $member;
+
+    /**
+     * @var list<DecisionRecord>
+     */
+    private array $recorded = [];
 
     protected function setUp(): void
     {
@@ -47,6 +57,9 @@ final class ReviewAccountUseCaseTest extends TestCase
 
         self::assertSame('active', $account->status);
         self::assertNotNull($this->member->reviewedAt());
+        self::assertCount(1, $this->recorded, 'The decision is kept in the history.');
+        self::assertSame(DecisionKind::AccountValidated, $this->recorded[0]->kind());
+        self::assertSame(['pending', 'active', 'admin', 'lea'], [$this->recorded[0]->previousValue()?->value(), $this->recorded[0]->newValue()?->value(), $this->recorded[0]->decidedBy()->value(), $this->recorded[0]->accountId()->value()]);
     }
 
     public function testAMemberCannotReviewAccounts(): void
@@ -79,6 +92,15 @@ final class ReviewAccountUseCaseTest extends TestCase
         $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new \DateTimeImmutable('2026-12-02'));
 
-        return new ReviewAccountUseCase($accounts, new AccessControl($accounts, $this->createStub(\App\Domain\Port\Repository\HabilitationRepositoryInterface::class)), $workflow, $clock, $events);
+        $decisions = $this->createStub(DecisionRecordRepositoryInterface::class);
+        $decisions->method('add')->willReturnCallback(function (DecisionRecord $record): void {
+            $this->recorded[] = $record;
+        });
+        $transaction = $this->createStub(TransactionInterface::class);
+        $transaction->method('run')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+        $ids = $this->createStub(IdGeneratorInterface::class);
+        $ids->method('generate')->willReturn('decision');
+
+        return new ReviewAccountUseCase($accounts, new AccessControl($accounts, $this->createStub(\App\Domain\Port\Repository\HabilitationRepositoryInterface::class)), $workflow, $clock, $events, $decisions, $transaction, $ids);
     }
 }

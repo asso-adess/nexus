@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'decision.title'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'decision.title'|trans }} · {{ structure.name }}</h1>
+    <p class="muted">{{ 'decision.intro'|trans }}</p>
+    {{ include('decision/_table.html.twig', {show_account: true, show_structure: false}) }}
+{% endblock %}
