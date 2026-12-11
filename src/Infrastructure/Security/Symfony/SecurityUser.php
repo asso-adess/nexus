@@ -24,6 +24,7 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
         private ?string $passwordHash,
         private bool $active,
         private array $roles,
+        private int $sessionGeneration = 0,
     ) {}
 
     public static function fromAccount(Account $account): self
@@ -40,6 +41,7 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
                 $account->isPlatformAdmin() => ['ROLE_USER', 'ROLE_PLATFORM_ADMIN'],
                 default => ['ROLE_USER'],
             },
+            $account->sessionGeneration(),
         );
     }
 
@@ -51,6 +53,14 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
     public function displayName(): string
     {
         return $this->displayName;
+    }
+
+    /**
+     * The session generation of the account when this session was opened (remote sign-out).
+     */
+    public function sessionGeneration(): int
+    {
+        return $this->sessionGeneration;
     }
 
     public function isActive(): bool
@@ -82,6 +92,6 @@ final readonly class SecurityUser implements UserInterface, PasswordAuthenticate
      */
     public function __serialize(): array
     {
-        return ['id' => $this->id, 'email' => $this->email, 'displayName' => $this->displayName, 'passwordHash' => null === $this->passwordHash ? null : hash('crc32c', $this->passwordHash), 'active' => $this->active, 'roles' => $this->roles];
+        return ['id' => $this->id, 'email' => $this->email, 'displayName' => $this->displayName, 'passwordHash' => null === $this->passwordHash ? null : hash('crc32c', $this->passwordHash), 'active' => $this->active, 'roles' => $this->roles, 'sessionGeneration' => $this->sessionGeneration];
     }
 }

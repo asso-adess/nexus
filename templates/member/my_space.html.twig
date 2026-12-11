@@ -5,6 +5,10 @@
 {% block body %}
     <h1>{{ 'member.space.title'|trans }}</h1>
     <p><a class="button" href="{{ path('my_skills') }}">{{ 'skill.mine'|trans }}</a> <a class="button" href="{{ path('my_contributions') }}">{{ 'contribution.mine'|trans }}</a> <a class="button" href="{{ path('activity_log') }}">{{ 'activity.title'|trans }}</a> <a class="button" href="{{ path('my_attestations') }}">{{ 'attestation.mine'|trans }}</a> <a class="button" href="{{ path('preferences') }}">{{ 'preference.title'|trans }}</a> <a class="button" href="{{ path('account_decisions', {id: app.user.id}) }}">{{ 'decision.mine'|trans }}</a></p>
+    <form method="post" action="{{ path('my_sessions_revoke') }}" class="inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('revoke-my-sessions') }}">
+        <button type="submit" title="{{ 'member.space.revoke_sessions_help'|trans }}">{{ 'member.space.revoke_sessions'|trans }}</button>
+    </form>
     <h2>{{ 'member.space.structures'|trans }}</h2>
     {% if habilitations is empty %}
         <p>{{ 'member.space.no_structure'|trans }} <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a></p>

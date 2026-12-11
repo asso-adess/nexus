@@ -38,7 +38,13 @@ final readonly class SecurityUserProvider implements UserProviderInterface
             throw new UnsupportedUserException();
         }
 
-        return $this->loadUserByIdentifier($user->getUserIdentifier());
+        $refreshed = $this->loadUserByIdentifier($user->getUserIdentifier());
+        // Remote sign-out: a session opened before the sessions of the account were revoked ends here.
+        if ($refreshed->sessionGeneration() !== $user->sessionGeneration()) {
+            throw new UserNotFoundException();
+        }
+
+        return $refreshed;
     }
 
     public function supportsClass(string $class): bool

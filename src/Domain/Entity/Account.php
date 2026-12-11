@@ -20,6 +20,12 @@ final class Account
 {
     private ?\DateTimeImmutable $reviewedAt = null;
 
+    /**
+     * Changes each time the open sessions are revoked: a session opened under a former
+     * generation is refused at its next request.
+     */
+    private int $sessionGeneration = 0;
+
     private function __construct(
         private AccountId $id,
         private EmailAddress $email,
@@ -45,6 +51,19 @@ final class Account
         $account->reviewedAt = $now;
 
         return $account;
+    }
+
+    /**
+     * Closes every open session of the account (remote sign-out): they are refused at their next request.
+     */
+    public function revokeSessions(): void
+    {
+        ++$this->sessionGeneration;
+    }
+
+    public function sessionGeneration(): int
+    {
+        return $this->sessionGeneration;
     }
 
     public function isActive(): bool

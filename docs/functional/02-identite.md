@@ -6,6 +6,13 @@
 - Un compte est **en attente** tant qu'un administrateur de la plateforme ne l'a pas **validé**
   (ou refusé). Un compte peut être **suspendu** puis **rétabli**. Seul un compte actif agit.
 - Le premier administrateur se crée en ligne de commande : `bin/console app:account:create-admin`.
+- **Déconnexion à distance.** Depuis « Mon espace », un membre ferme toutes ses sessions ouvertes
+  (« Se déconnecter de tous mes appareils ») ; un administrateur de la plateforme ferme celles d'un
+  compte (« Fermer ses sessions », ou `POST /api/v1/accounts/{id}/sessions/revoke`). Toute session
+  ouverte avant la fermeture est refusée à sa requête suivante, pages comme API. La suspension d'un
+  compte ferme aussi ses sessions : une réintégration ne les rouvre pas. Chaque fermeture figure
+  dans l'historique des décisions du compte. Le retrait d'une habilitation, lui, est effectif dès la
+  requête suivante sans fermer la session : les droits sont vérifiés à chaque requête.
 
 ## Habilitations
 

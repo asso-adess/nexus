@@ -28,6 +28,7 @@ use App\Domain\ValueObject\Decision\DecisionRecordId;
 /**
  * A platform administrator validates or rejects a pending account, suspends or
  * reinstates an active one (workflow "account"). Nobody reviews their own account.
+ * A suspension also closes every open session of the account.
  * Each decision is kept in the history with its author.
  *
  * @implements UseCaseInterface<ReviewAccountRequest, ReviewAccountResponse>
@@ -75,6 +76,9 @@ final readonly class ReviewAccountUseCase implements UseCaseInterface
         $this->workflow->apply(self::WORKFLOW, $account, $request->transition);
         $now = $this->clock->now();
         $account->markReviewed($now);
+        if ('suspend' === $request->transition) {
+            $account->revokeSessions();
+        }
         $record = DecisionRecord::accountReviewed(DecisionRecordId::make($this->idGenerator->generate()), $account->id(), $request->transition, $previous, $account->status(), $actor->id(), $now);
         try {
             $this->transaction->run(function () use ($account, $record): void {
