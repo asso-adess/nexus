@@ -6,6 +6,7 @@ namespace App\Application\Service\Ai;
 
 use App\Domain\Entity\AiUsage;
 use App\Domain\Exception\Ai\AiBudgetExhaustedException;
+use App\Domain\Exception\Ai\AiNotActivatedException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdGeneratorInterface;
@@ -52,18 +53,33 @@ final readonly class UsageMeter
     }
 
     /**
-     * Units the next request may use, at most $wanted.
+     * Below this many units left for the answer, a request is not worth sending.
+     */
+    public const int MINIMAL_ANSWER_UNITS = 20;
+
+    /**
+     * Checked before anything is sent (AI-03): AI processing must be activated for the structure,
+     * and the budget left must cover the text sent ($inputUnits) plus a minimal answer. Returns
+     * the units the answer may use, at most $wantedAnswer, so the request never exceeds the budget.
      *
+     * @throws AiNotActivatedException
      * @throws AiBudgetExhaustedException
      */
-    public function allowance(StructureId $structureId, int $wanted): int
+    public function allowance(StructureId $structureId, int $inputUnits, int $wantedAnswer): int
     {
-        $remaining = $this->remaining($structureId);
+        $budget = $this->usages->findBudget($structureId);
+        if (null === $budget || !$budget->isEnabled()) {
+            throw AiNotActivatedException::forStructure();
+        }
+        $remaining = $budget->remaining($this->usedThisMonth($structureId));
         if ($remaining <= 0) {
             throw AiBudgetExhaustedException::create();
         }
+        if ($remaining - $inputUnits < self::MINIMAL_ANSWER_UNITS) {
+            throw AiBudgetExhaustedException::insufficientFor($inputUnits, $remaining);
+        }
 
-        return min($wanted, $remaining);
+        return min($wantedAnswer, $remaining - $inputUnits);
     }
 
     /**

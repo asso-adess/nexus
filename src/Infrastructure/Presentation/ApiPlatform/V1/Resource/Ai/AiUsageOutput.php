@@ -18,6 +18,7 @@ final readonly class AiUsageOutput
         public int $usedThisMonth,
         public int $remaining,
         public array $log,
+        public bool $enabled = false,
     ) {}
 
     public static function fromReadModel(AiUsageReport $report): self
@@ -25,6 +26,6 @@ final readonly class AiUsageOutput
         return new self($report->structureId, $report->monthlyUnits, $report->usedThisMonth, $report->remaining, array_map(
             static fn (UsageEntry $entry): array => ['at' => $entry->at->format(\DATE_ATOM), 'member' => $entry->memberName, 'purpose' => $entry->purpose, 'provider' => $entry->provider, 'units' => $entry->units],
             $report->log,
-        ));
+        ), $report->enabled);
     }
 }

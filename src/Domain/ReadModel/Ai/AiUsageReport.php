@@ -16,5 +16,6 @@ final readonly class AiUsageReport
         public int $remaining,
         public array $log,
         public bool $canSetBudget,
+        public bool $enabled = false,
     ) {}
 }

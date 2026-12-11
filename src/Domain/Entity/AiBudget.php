@@ -11,9 +11,13 @@ use App\Domain\ValueObject\Structure\StructureId;
 /**
  * The monthly AI budget of a structure, in usage units, set by a platform administrator.
  * A structure without a budget has none (0): AI costs are opted in.
+ * AI processing also needs an express activation for the structure (AI-03): a budget alone
+ * does not open it, and a deactivation stops it whatever the budget left.
  */
 final class AiBudget
 {
+    private bool $enabled = false;
+
     public function __construct(
         private StructureId $structureId,
         private UsageUnits $monthlyUnits,
@@ -26,6 +30,21 @@ final class AiBudget
         $this->monthlyUnits = $monthlyUnits;
         $this->setBy = $by;
         $this->setAt = $now;
+    }
+
+    /**
+     * A platform administrator activates or deactivates AI processing for the structure.
+     */
+    public function switch(bool $enabled, AccountId $by, \DateTimeImmutable $now): void
+    {
+        $this->enabled = $enabled;
+        $this->setBy = $by;
+        $this->setAt = $now;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
     }
 
     /**

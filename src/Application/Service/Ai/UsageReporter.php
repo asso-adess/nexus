@@ -36,8 +36,9 @@ final readonly class UsageReporter
             $log[] = new UsageEntry($usage->createdAt(), $names[$accountId], $usage->purpose()->value(), $usage->provider()->value(), $usage->units()->value());
         }
         $used = $this->meter->usedThisMonth($structureId);
-        $monthly = $this->usages->findBudget($structureId)?->monthlyUnits()->value() ?? 0;
+        $budget = $this->usages->findBudget($structureId);
+        $monthly = $budget?->monthlyUnits()->value() ?? 0;
 
-        return new AiUsageReport($structureId->value(), $monthly, $used, max(0, $monthly - $used), $log, $reader->isPlatformAdmin());
+        return new AiUsageReport($structureId->value(), $monthly, $used, max(0, $monthly - $used), $log, $reader->isPlatformAdmin(), $budget?->isEnabled() ?? false);
     }
 }

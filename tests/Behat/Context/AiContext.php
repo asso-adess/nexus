@@ -37,10 +37,15 @@ final readonly class AiContext implements Context
         FakeLanguageModel::enable();
     }
 
+    /**
+     * A monthly budget, with AI processing activated for the structure.
+     */
     #[Given('la structure :code dispose d\'un budget IA de :units unités')]
     public function grantBudget(string $code, int $units): void
     {
         $structureId = StructureId::make($this->api->interpolate('{structure_'.str_replace('-', '_', $code).'}'));
-        $this->usages->saveBudget(new AiBudget($structureId, new UsageUnits($units), AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable()));
+        $budget = new AiBudget($structureId, new UsageUnits($units), AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable());
+        $budget->switch(true, AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable());
+        $this->usages->saveBudget($budget);
     }
 }
