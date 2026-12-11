@@ -490,6 +490,12 @@ ai:
         provider: Provider
         units: Units
         no_usage: No AI usage.
+        state_on: AI activated for this structure
+        state_off: AI not activated for this structure
+        activate: Activate AI for this structure
+        deactivate: Deactivate AI for this structure
+        activated: AI processing is activated for this structure.
+        deactivated: AI processing is deactivated for this structure.
     title: AI assistant
     notice: AI proposals are never published without your validation; an accepted summary goes into the draft, which is reviewed again.
     suggest: Suggest a summary (AI)

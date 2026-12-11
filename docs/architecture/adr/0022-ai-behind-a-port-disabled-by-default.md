@@ -29,6 +29,9 @@ publish machine-written content that no human has checked. Usage costs money and
    qualification workflow again (ADR 0011, issue #31).
 4. **Budget per structure** (issue #39): each structure has a monthly budget in usage units; every
    call is written to a usage log, and a request is refused (422) once the month's budget is spent.
+   Since issue #96, AI processing also needs an **express activation per structure** by a platform
+   administrator (traced in the usage log), and the estimated cost of the text sent is checked
+   against the balance **before** sending, so that a request never exceeds the budget.
 5. Tests bind the port to `tests/Support/FakeLanguageModel`, disabled by default like production.
 
 ## Consequences

@@ -5,6 +5,11 @@
     <entity name="App\Domain\Entity\AiBudget" table="ai_budgets">
         <id name="structureId" type="structure_id" column="structure_id"/>
         <field name="monthlyUnits" type="usage_units"/>
+        <field name="enabled" type="boolean">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
         <field name="setBy" type="account_id"/>
         <field name="setAt" type="datetime_immutable"/>
     </entity>

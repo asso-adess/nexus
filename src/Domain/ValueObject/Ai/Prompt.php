@@ -23,4 +23,13 @@ final readonly class Prompt
             throw new InvalidValueException('A prompt needs an instruction, a text and a positive budget.');
         }
     }
+
+    /**
+     * What sending the instruction and the text costs, estimated before sending: one unit per
+     * four characters, rounded up (the usual order of magnitude of a token).
+     */
+    public static function estimateInputUnits(string $instruction, string $text): int
+    {
+        return (int) ceil((mb_strlen($instruction) + mb_strlen($text)) / 4);
+    }
 }

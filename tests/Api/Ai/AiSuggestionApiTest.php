@@ -76,7 +76,7 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::assertCount(1, $client->request('GET', $url, ['headers' => self::json()])->toArray());
     }
 
-    public function testTheMonthlyBudgetOfTheStructureCapsAiUsage(): void
+    public function testAiNeedsAnExpressActivationAndABudgetCoveringTheTextSent(): void
     {
         $client = static::createClient();
         $network = self::network();
@@ -89,9 +89,11 @@ final class AiSuggestionApiTest extends ApiTestCase
         $url = "/api/v1/knowledge-articles/{$article['id']}/summary-suggestions";
         $client->request('POST', $url, ['headers' => self::json()]);
         self::assertResponseStatusCodeSame(422);
-        self::assertStringContainsString('AI budget', (string) $client->getResponse()?->getContent(false));
+        self::assertStringContainsString('not activated', (string) $client->getResponse()?->getContent(false));
         $client->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 50]]);
         self::assertResponseStatusCodeSame(403);
+        $client->request('PUT', "/api/v1/structures/{$network['france']}/ai-activation", ['headers' => self::json(), 'json' => ['enabled' => true]]);
+        self::assertResponseStatusCodeSame(403, 'Only a platform administrator activates AI for a structure.');
         $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()]);
         self::assertResponseIsSuccessful();
 
@@ -104,20 +106,54 @@ final class AiSuggestionApiTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
         self::assertSame(50, $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 50]])->toArray()['remaining']);
         $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422, 'A budget alone does not activate AI processing.');
+        self::assertStringContainsString('not activated', (string) $client->getResponse()?->getContent(false));
 
-        $client->request('POST', $url, ['headers' => self::json()]);
-        self::assertResponseStatusCodeSame(201);
-        $usage = $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()])->toArray();
-        self::assertSame(39, $usage['usedThisMonth']);
-        self::assertSame(11, $usage['remaining']);
-        self::assertIsArray($usage['log']);
-        self::assertIsArray($usage['log'][0]);
-        self::assertSame(['Membre chef@adess.test', 'summary', 'fake', 39], [$usage['log'][0]['member'], $usage['log'][0]['purpose'], $usage['log'][0]['provider'], $usage['log'][0]['units']]);
-
-        $client->request('POST', $url, ['headers' => self::json()]);
-        self::assertResponseStatusCodeSame(201);
-        $client->request('POST', $url, ['headers' => self::json()]);
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-activation", ['headers' => self::json(), 'json' => []]);
         self::assertResponseStatusCodeSame(422);
+        $admin->request('PUT', '/api/v1/structures/00000000-0000-7000-8000-000000000000/ai-activation', ['headers' => self::json(), 'json' => ['enabled' => true]]);
+        self::assertResponseStatusCodeSame(404);
+        self::assertTrue($admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-activation", ['headers' => self::json(), 'json' => ['enabled' => true]])->toArray()['enabled']);
+        self::assertResponseStatusCodeSame(200);
+
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422, 'The text sent alone would exceed the 50 units left.');
+        self::assertStringContainsString('nothing was sent', (string) $client->getResponse()?->getContent(false));
+        self::assertSame(0, FakeLanguageModel::received(), 'The budget is checked before sending.');
+
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 200]]);
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        $accepted = 0;
+        for ($i = 0; $i < 10; ++$i) {
+            $client->request('POST', $url, ['headers' => self::json()]);
+            if (201 !== $client->getResponse()?->getStatusCode()) {
+                break;
+            }
+            ++$accepted;
+        }
+        self::assertResponseStatusCodeSame(422, 'Requests stop before the budget is exceeded.');
+        self::assertGreaterThan(0, $accepted);
+        self::assertSame($accepted, FakeLanguageModel::received());
+        $usage = $client->request('GET', "/api/v1/structures/{$network['france']}/ai-usage", ['headers' => self::json()])->toArray();
+        self::assertIsInt($usage['usedThisMonth']);
+        self::assertLessThanOrEqual(200, $usage['usedThisMonth'], 'The monthly budget is never exceeded.');
+        self::assertIsArray($usage['log']);
+        $purposes = array_map(static fn (mixed $entry): mixed => \is_array($entry) ? [$entry['member'], $entry['purpose'], $entry['units']] : null, $usage['log']);
+        self::assertContains(['Ada Admin', 'activation', 0], $purposes, 'The activation is traced in the usage log.');
+        self::assertContains(['Membre chef@adess.test', 'summary', 39], $purposes);
+
+        $client->loginUser(self::accounts()->securityUser('admin@adess.test'));
+        self::assertFalse($admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-activation", ['headers' => self::json(), 'json' => ['enabled' => false]])->toArray()['enabled']);
+        $admin->request('PUT', "/api/v1/structures/{$network['france']}/ai-budget", ['headers' => self::json(), 'json' => ['monthlyUnits' => 100000]]);
+        self::assertResponseStatusCodeSame(200);
+        $client->loginUser(self::accounts()->securityUser('chef@adess.test'));
+        $client->request('POST', $url, ['headers' => self::json()]);
+        self::assertResponseStatusCodeSame(422, 'A deactivation stops AI processing whatever the budget left.');
+        self::assertStringContainsString('not activated', (string) $client->getResponse()?->getContent(false));
     }
 
     public function testOnlyAPublicArticleIsEverSentToTheProvider(): void
@@ -161,6 +197,8 @@ final class AiSuggestionApiTest extends ApiTestCase
     private static function grantBudget(string $structureId, int $units): void
     {
         $usages = self::getContainer()->get(AiUsageRepositoryInterface::class);
-        $usages->saveBudget(new AiBudget(StructureId::make($structureId), new UsageUnits($units), AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable()));
+        $budget = new AiBudget(StructureId::make($structureId), new UsageUnits($units), AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable());
+        $budget->switch(true, AccountId::make('00000000-0000-7000-8000-000000000000'), new \DateTimeImmutable());
+        $usages->saveBudget($budget);
     }
 }

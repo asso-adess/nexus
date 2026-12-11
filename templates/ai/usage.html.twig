@@ -10,7 +10,13 @@
         <div class="stat"><strong>{{ report.remaining }}</strong> {{ 'ai.budget.remaining'|trans }}</div>
     </div>
 
+    <p><span class="badge">{{ (report.enabled ? 'ai.budget.state_on' : 'ai.budget.state_off')|trans }}</span></p>
     {% if report.canSetBudget %}
+        <form method="post" class="inline">
+            <input type="hidden" name="_token" value="{{ csrf_token('ai-activation-' ~ structure.id) }}">
+            <input type="hidden" name="enabled" value="{{ report.enabled ? '0' : '1' }}">
+            <button type="submit" class="{{ report.enabled ? 'danger' : '' }}">{{ (report.enabled ? 'ai.budget.deactivate' : 'ai.budget.activate')|trans }}</button>
+        </form>
         <form method="post" class="inline">
             <input type="hidden" name="_token" value="{{ csrf_token('ai-budget-' ~ structure.id) }}">
             <div class="field">

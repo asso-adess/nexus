@@ -11,6 +11,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\AiSuggestion;
 use App\Domain\Exception\Ai\AiBudgetExhaustedException;
+use App\Domain\Exception\Ai\AiNotActivatedException;
 use App\Domain\Exception\Ai\ConfidentialContentException;
 use App\Domain\Exception\Ai\LanguageModelUnavailableException;
 use App\Domain\Exception\InvalidValueException;
@@ -30,7 +31,8 @@ use App\Domain\ValueObject\Shared\Text;
 
 /**
  * The author or a coordinator asks a language model to suggest a summary of an article, within the
- * monthly AI budget of its structure. The suggestion is stored as a proposal (the article does not
+ * monthly AI budget of its structure, once AI processing is activated for it. The cost of the text
+ * sent is checked against the budget left before sending. The suggestion is stored as a proposal (the article does not
  * change) and the usage is logged.
  *
  * @implements UseCaseInterface<SuggestSummaryRequest, SuggestSummaryResponse>
@@ -58,6 +60,7 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
      * @throws KnowledgeArticleNotFoundException
      * @throws LanguageModelUnavailableException
      * @throws AiBudgetExhaustedException
+     * @throws AiNotActivatedException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): SuggestSummaryResponse
@@ -77,8 +80,9 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
         if (!$this->languageModel->isEnabled()) {
             throw LanguageModelUnavailableException::disabled();
         }
-        $allowance = $this->meter->allowance($article->structureId(), 400);
-        $completion = $this->languageModel->complete(new Prompt(self::INSTRUCTION, $article->title()->value()."\n\n".$article->content()->value(), $allowance));
+        $text = $article->title()->value()."\n\n".$article->content()->value();
+        $allowance = $this->meter->allowance($article->structureId(), Prompt::estimateInputUnits(self::INSTRUCTION, $text), 400);
+        $completion = $this->languageModel->complete(new Prompt(self::INSTRUCTION, $text, $allowance));
         $suggestion = new AiSuggestion(
             AiSuggestionId::make($this->idGenerator->generate()),
             $article->id(),
