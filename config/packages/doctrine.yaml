@@ -8,9 +8,62 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
 
-        # One custom type per Value Object stored in a column (ADR 0015), e.g.:
-        # types:
-        #     order_id: App\Infrastructure\Persistence\Doctrine\Type\OrderIdType
+        # One custom type per Value Object stored in a column (ADR 0015).
+        types:
+            # Shared
+            label: App\Infrastructure\Persistence\Doctrine\Type\LabelType
+            totp_secret: App\Infrastructure\Persistence\Doctrine\Type\TotpSecretType
+            recovery_codes: App\Infrastructure\Persistence\Doctrine\Type\RecoveryCodesType
+            email_address: App\Infrastructure\Persistence\Doctrine\Type\EmailAddressType
+            country_code: App\Infrastructure\Persistence\Doctrine\Type\CountryCodeType
+            language_code: App\Infrastructure\Persistence\Doctrine\Type\LanguageCodeType
+            language_list: App\Infrastructure\Persistence\Doctrine\Type\LanguageListType
+            # Account
+            account_id: App\Infrastructure\Persistence\Doctrine\Type\AccountIdType
+            password_hash: App\Infrastructure\Persistence\Doctrine\Type\PasswordHashType
+            # Habilitation
+            habilitation_id: App\Infrastructure\Persistence\Doctrine\Type\HabilitationIdType
+            skill_id: App\Infrastructure\Persistence\Doctrine\Type\SkillIdType
+            member_skill_id: App\Infrastructure\Persistence\Doctrine\Type\MemberSkillIdType
+            slug: App\Infrastructure\Persistence\Doctrine\Type\SlugType
+            membership_application_id: App\Infrastructure\Persistence\Doctrine\Type\MembershipApplicationIdType
+            text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
+            project_id: App\Infrastructure\Persistence\Doctrine\Type\ProjectIdType
+            slug_list: App\Infrastructure\Persistence\Doctrine\Type\SlugListType
+            keyword_list: App\Infrastructure\Persistence\Doctrine\Type\KeywordListType
+            mission_id: App\Infrastructure\Persistence\Doctrine\Type\MissionIdType
+            participation_id: App\Infrastructure\Persistence\Doctrine\Type\ParticipationIdType
+            day: App\Infrastructure\Persistence\Doctrine\Type\DayType
+            contribution_id: App\Infrastructure\Persistence\Doctrine\Type\ContributionIdType
+            duration: App\Infrastructure\Persistence\Doctrine\Type\DurationType
+            inject_offset: App\Infrastructure\Persistence\Doctrine\Type\InjectOffsetType
+            usage_units: App\Infrastructure\Persistence\Doctrine\Type\UsageUnitsType
+            activity_log_entry_id: App\Infrastructure\Persistence\Doctrine\Type\ActivityLogEntryIdType
+            decision_record_id: App\Infrastructure\Persistence\Doctrine\Type\DecisionRecordIdType
+            article_decision_id: App\Infrastructure\Persistence\Doctrine\Type\ArticleDecisionIdType
+            attestation_id: App\Infrastructure\Persistence\Doctrine\Type\AttestationIdType
+            verification_code: App\Infrastructure\Persistence\Doctrine\Type\VerificationCodeType
+            notification_id: App\Infrastructure\Persistence\Doctrine\Type\NotificationIdType
+            quiet_hours: App\Infrastructure\Persistence\Doctrine\Type\QuietHoursType
+            knowledge_article_id: App\Infrastructure\Persistence\Doctrine\Type\KnowledgeArticleIdType
+            exercise_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseIdType
+            exercise_participant_id: App\Infrastructure\Persistence\Doctrine\Type\ExerciseParticipantIdType
+            inject_id: App\Infrastructure\Persistence\Doctrine\Type\InjectIdType
+            lesson_id: App\Infrastructure\Persistence\Doctrine\Type\LessonIdType
+            theme_id: App\Infrastructure\Persistence\Doctrine\Type\ThemeIdType
+            ai_suggestion_id: App\Infrastructure\Persistence\Doctrine\Type\AiSuggestionIdType
+            ai_usage_id: App\Infrastructure\Persistence\Doctrine\Type\AiUsageIdType
+            publication_id: App\Infrastructure\Persistence\Doctrine\Type\PublicationIdType
+            publication_revision_id: App\Infrastructure\Persistence\Doctrine\Type\PublicationRevisionIdType
+            media_id: App\Infrastructure\Persistence\Doctrine\Type\MediaIdType
+            content_blocks: App\Infrastructure\Persistence\Doctrine\Type\ContentBlocksType
+            blog_category_id: App\Infrastructure\Persistence\Doctrine\Type\BlogCategoryIdType
+            localized_labels: App\Infrastructure\Persistence\Doctrine\Type\LocalizedLabelsType
+            study_id: App\Infrastructure\Persistence\Doctrine\Type\StudyIdType
+            study_contributor_id: App\Infrastructure\Persistence\Doctrine\Type\StudyContributorIdType
+            # Structure
+            structure_id: App\Infrastructure\Persistence\Doctrine\Type\StructureIdType
+            structure_code: App\Infrastructure\Persistence\Doctrine\Type\StructureCodeType
     orm:
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore

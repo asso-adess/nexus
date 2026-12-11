@@ -23,6 +23,12 @@ utilisent un domaine fictif (`Order`, `Customer`).
 | [0015](0015-persistence-doctrine-xml-mapping.md)              | Mapping Doctrine XML, types personnalisés, unicité garantie par la base     | `doctrine:schema:validate`                                  |
 | [0016](0016-quality-gate.md)                                  | Gate qualité : PHPStan max, Deptrac, PHPUnit, tests d'architecture          | CI, pre-commit                                              |
 | [0017](0017-issue-driven-delivery-workflow.md)                | Issue → branche → commits conventionnels → pull request                     | Templates GitHub                                            |
+| [0018](0018-behat-acceptance-scenarios-in-french.md)          | Scénarios d'acceptation Behat en français, exécutés contre le noyau          | `make behat`                                                |
+| [0019](0019-web-presentation-with-symfony-ux.md)             | Couche Web Symfony UX (contrôleurs invocables, Live Components), pages fr/en | `tests/Web`, `make behat`                                   |
+| [0020](0020-session-authentication-and-account-validation.md) | Authentification par session (formulaire + JSON), comptes validés par un humain | `tests/Api/Account`, `features/identite`                    |
+| [0021](0021-scheduled-jobs-and-digest-emails.md) | Tâches planifiées (Scheduler) et récapitulatifs par e-mail via un port Mailer | `tests/Functional/Scheduled`, `features/notifications` |
+| [0022](0022-ai-behind-a-port-disabled-by-default.md) | IA derrière un port, désactivée par défaut, propositions validées par un humain, budget par structure | `tests/Unit/Infrastructure`, `tests/Api/Ai`, `features/knowledge/assistant-ia.feature` |
+| [0023](0023-administration-grants-no-business-right.md) | Administrer la plateforme ne donne aucun droit sur le contenu des structures ; seules les habilitations l'ouvrent | `tests/Unit/Application/Service/AccessControlTest.php`, `tests/Api/Knowledge`, `features/knowledge/confidentialite.feature` |
 
 ## Origine
 

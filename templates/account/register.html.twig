@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'account.register.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'account.register.title'|trans }}</h1>
+    <p class="lead">{{ 'account.register.lead'|trans }}</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}
+            <div class="field">{{ form_row(child) }}</div>
+        {% endfor %}
+        <button type="submit">{{ 'account.register.submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

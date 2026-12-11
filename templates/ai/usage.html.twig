@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'ai.budget.title'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'ai.budget.title'|trans }} · {{ structure.name }}</h1>
+    <div class="stats">
+        <div class="stat"><strong>{{ report.monthlyUnits }}</strong> {{ 'ai.budget.monthly'|trans }}</div>
+        <div class="stat"><strong>{{ report.usedThisMonth }}</strong> {{ 'ai.budget.used'|trans }}</div>
+        <div class="stat"><strong>{{ report.remaining }}</strong> {{ 'ai.budget.remaining'|trans }}</div>
+    </div>
+
+    <p><span class="badge">{{ (report.enabled ? 'ai.budget.state_on' : 'ai.budget.state_off')|trans }}</span></p>
+    {% if report.canSetBudget %}
+        <form method="post" class="inline">
+            <input type="hidden" name="_token" value="{{ csrf_token('ai-activation-' ~ structure.id) }}">
+            <input type="hidden" name="enabled" value="{{ report.enabled ? '0' : '1' }}">
+            <button type="submit" class="{{ report.enabled ? 'danger' : '' }}">{{ (report.enabled ? 'ai.budget.deactivate' : 'ai.budget.activate')|trans }}</button>
+        </form>
+        <form method="post" class="inline">
+            <input type="hidden" name="_token" value="{{ csrf_token('ai-budget-' ~ structure.id) }}">
+            <div class="field">
+                <label for="monthlyUnits">{{ 'ai.budget.monthly_field'|trans }}</label>
+                <input id="monthlyUnits" name="monthlyUnits" type="number" min="0" value="{{ report.monthlyUnits }}">
+            </div>
+            <button type="submit">{{ 'ai.budget.save'|trans }}</button>
+        </form>
+    {% endif %}
+
+    <h2>{{ 'ai.budget.log'|trans }}</h2>
+    <table>
+        <thead><tr><th>{{ 'ai.budget.when'|trans }}</th><th>{{ 'ai.budget.member'|trans }}</th><th>{{ 'ai.budget.purpose'|trans }}</th><th>{{ 'ai.budget.provider'|trans }}</th><th>{{ 'ai.budget.units'|trans }}</th></tr></thead>
+        <tbody>
+            {% for entry in report.log %}
+                <tr><td>{{ entry.at|date('d/m/Y H:i') }}</td><td>{{ entry.memberName }}</td><td>{{ entry.purpose }}</td><td>{{ entry.provider }}</td><td>{{ entry.units }}</td></tr>
+            {% else %}
+                <tr><td colspan="5">{{ 'ai.budget.no_usage'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,697 @@
+app:
+    tagline: Safety and security
+    footer_about: Association of Security and Safety Experts, independent, non-political and non-operational. It brings together autonomous national associations around prevention and resilience.
+    footer_explore: Explore
+    footer_join: Get involved
+    rights: All rights reserved.
+    name: ADESS ecosystem
+    footer: ADESS – Association of Security and Safety Experts · independent, non-political and non-operational
+nav:
+    blog: Awareness
+    my_space: My space
+    admin: Administration
+    login: Sign in
+    logout: Sign out
+    register: Register
+    network: Network
+    label: Main navigation
+    languages: Languages
+    home: Home
+home:
+    title: The ADESS ecosystem
+    eyebrow: International prevention network
+    cta_blog: Read our prevention advice
+    cta_join: Become a volunteer
+    components_lead: Nine complementary spaces to raise awareness, train, prepare and share knowledge.
+    open: Open
+    closed: Closed, except in an isolated demonstration
+    lead: Organising skills, easing collaboration and preserving knowledge in global security, prevention, preparedness and resilience.
+    components: Components
+    principles: Our principles
+component:
+    sites:
+        name: "Institutional websites"
+        description: "Information, awareness, publications and memberships."
+    back_office:
+        name: "Back office"
+        description: "Administration of accounts, structures, memberships and authorisations."
+    connect:
+        name: "ADESS Connect"
+        description: "Organisation of activities, skills, projects and contributions."
+    knowledge:
+        name: "ADESS Knowledge"
+        description: "Structuring, qualifying and capitalising knowledge."
+    crisis:
+        name: "ADESS Global Crisis"
+        description: "Preparedness, simulations, exercises and resilience."
+    brain:
+        name: "ADESS Brain"
+        description: "Cross-cutting documentary, methodological and organisational assistance."
+    ai:
+        name: "ADESS AI"
+        description: "Controlled use of several artificial intelligence models."
+    nexus:
+        name: "ADESS Nexus"
+        description: "Development and improvement of open source solutions."
+    studies:
+        name: "Studies"
+        description: "Collaborative study and analysis work."
+principle:
+    autonomy: Legal autonomy of the national associations
+    partitioning: Partitioning of information
+    privacy: Protection of personal data
+    human_validation: Human validation
+    volunteering: Recognition of volunteering
+    costs: Cost control and sustainability
+structure:
+    list:
+        title: The ADESS network
+        lead: ADESS International and the legally autonomous national associations.
+        empty: No structure has been registered yet.
+    type:
+        international: International
+        national: National association
+    languages: Languages
+account:
+    status:
+        pending: Pending
+        active: Active
+        rejected: Rejected
+        suspended: Suspended
+    email: Email address
+    display_name: Display name
+    password: Password
+    password_help: At least 12 characters.
+    registered: Your account has been created. It will be active once an administrator validates it.
+    register:
+        title: Create an account
+        lead: An administrator checks your account before your first sign-in.
+        submit: Create my account
+    login:
+        title: Sign in
+        submit: Sign in
+        no_account: No account yet?
+admin:
+    dashboard:
+        title: Back office
+        pending: accounts to validate
+        active: active accounts
+        suspended: suspended accounts
+        national: national associations
+        skills: skills in the referential
+        search: Search an account
+        search_placeholder: Name or email address
+        all: All
+        results: "%count% account(s)"
+    accounts:
+        title: Accounts
+        empty: No account in this state.
+        status: Status
+        created: Registered
+        action:
+            validate: Validate
+            reject: Reject
+            suspend: Suspend
+            reinstate: Reinstate
+            revoke_sessions: Close sessions
+            reset_second_factor: Reset two-factor authentication
+        reviewed:
+            validate: The account has been validated.
+            reject: The account has been rejected.
+            suspend: The account has been suspended.
+            reinstate: The account has been reinstated.
+        sessions_revoked: The open sessions of the account have been closed.
+        second_factor_reset: The two-factor authentication of the account has been reset; its sessions are closed.
+member:
+    space:
+        title: My space
+        structures: My structures
+        no_structure: You are not a member of any structure yet.
+        revoke_sessions: Sign out of all my devices
+        second_factor: Two-factor authentication
+        revoke_sessions_help: Closes all your open sessions, this one included (lost device, shared computer).
+decision:
+    title: Decision history
+    mine: My history
+    intro: Every decision is kept, with its author and date. Nothing in it is changed or deleted.
+    none: No decision recorded.
+    date: Date
+    decision: Decision
+    person: Person
+    structure: Structure
+    change: Change
+    decided_by: Decided by
+    platform: Platform
+    kind:
+        account_validated: Account validated
+        account_rejected: Account rejected
+        account_suspended: Account suspended
+        account_reinstated: Account reinstated
+        membership_accepted: Membership accepted
+        membership_rejected: Membership rejected
+        habilitation_granted: Role granted
+        habilitation_changed: Role changed
+        habilitation_revoked: Role withdrawn
+        sessions_revoked: Sessions closed
+        second_factor_reset: Two-factor authentication reset
+habilitation:
+    role: Role
+    since: Since
+    members: Members
+    none: No member.
+    grant: Give a role
+    grant_submit: Give
+    granted: The role has been given.
+    roles:
+        member: Member
+        coordinator: Coordinator
+        admin: Administrator
+skill:
+    mine: My skills
+    skill: Skill
+    level: Level
+    status: Status
+    none: No skill declared.
+    declare: Declare a skill
+    declare_submit: Declare
+    declared: The skill has been declared; a coordinator will verify it.
+    levels:
+        beginner: Beginner
+        intermediate: Experienced
+        expert: Expert
+    statuses:
+        declared: Declared
+        verified: Verified
+membership:
+    apply: Join
+    apply_to: Join %name%
+    motivation: Your motivation
+    submit: Send my application
+    applied: Your membership application has been sent.
+    applications: Membership applications
+    none: No pending application.
+    action:
+        accept: Accept
+        reject: Reject
+    decided:
+        accept: The application has been accepted; the applicant is now a member.
+        reject: The application has been rejected.
+project:
+    title: Projects
+    name: Project name
+    description: Description
+    required_skills: Skills looked for
+    no_skill: No particular skill.
+    none: No project yet.
+    open: Open the project
+    create: Create a project
+    create_submit: Create the project
+    created: The project has been created.
+mission:
+    title: Missions
+    title_field: Mission title
+    description: Mission description
+    due_on: Due date
+    required_skill: Required skill
+    no_skill: None
+    none: No mission yet.
+    publish: Publish a mission
+    publish_submit: Publish the mission
+    published: The mission has been published.
+    apply: Volunteer
+    applied: Your application has been recorded.
+    staff: Staff
+    assign: Assign
+    assigned: The volunteer has been assigned to the mission.
+    participants: Applicants and assigned volunteers
+    no_participant: Nobody has volunteered yet.
+    suggestions: Suggestions (verified skill)
+    no_suggestion: No suggestion.
+    participation:
+        applied: Application sent
+        assigned: Assigned
+contribution:
+    mine: My contributions
+    validated_time: of validated volunteering
+    mission: Mission
+    minutes: Duration (minutes)
+    description: What I did
+    status: Status
+    none: No contribution declared.
+    declare: Declare a contribution
+    declare_submit: Declare
+    declared: Your contribution has been declared; a coordinator will validate it.
+    no_mission: You are not assigned to any mission yet.
+    to_review: Contributions to validate
+    nothing_to_review: No contribution to validate.
+    action:
+        validate: Validate
+        reject: Reject
+    reviewed:
+        validate: The contribution has been validated.
+        reject: The contribution has been rejected.
+    statuses:
+        declared: To validate
+        validated: Validated
+        rejected: Rejected
+activity:
+    title: My activity log
+    validated_time: validated in total
+    day: Date
+    entry_title: Activity
+    minutes: Duration (minutes)
+    none: Your log is empty.
+    add: Add an entry
+    add_submit: Add to my log
+    added: The entry has been added to your log.
+    sources:
+        validated_contribution: Validated contribution
+        personal: Personal note
+attestation:
+    title: Attestations
+    mine: My attestations
+    none: No attestation.
+    certifies: "%structure% certifies the volunteering of"
+    time: "%hours% h of validated volunteering"
+    skills: Verified skills
+    issued_on: Issued on %date%
+    code: Verification code
+    verify: Verify an attestation
+    verify_submit: Verify
+    authentic: This attestation is authentic.
+    unknown: No attestation matches this code.
+    issue: Issue an attestation
+    member: Member
+    issue_submit: Issue the attestation
+    issued: The attestation has been issued.
+    issued_list: Issued attestations
+notification:
+    title: Notifications
+    unread: "%count% unread notification(s)"
+    read_all: Mark all as read
+    mark_read: Mark as read
+    none: No notification.
+    types:
+        account_validated: Your account has been validated. Welcome!
+        membership_accepted: Your membership of %subject% has been accepted.
+        membership_rejected: Your membership application to %subject% has been rejected.
+        mission_assigned: "You have been assigned to the mission “%subject%”."
+        contribution_validated: "Your contribution to the mission “%subject%” has been validated."
+        mission_due_soon: "The mission “%subject%” is due soon."
+preference:
+    title: My preferences
+    help: Quiet hours are UTC hours (0 to 23); leave them empty to have none.
+    digest: Email digest
+    quiet_from: Quiet from (hour)
+    quiet_until: Quiet until (hour)
+    availability: My availability
+    submit: Save
+    saved: Your preferences have been saved.
+    frequency:
+        never: Never
+        daily: Daily
+        weekly: Weekly
+    availabilities:
+        available: Available
+        limited: Limited availability
+        unavailable: Unavailable
+digest:
+    subject: "ADESS: %count% unread notification(s)"
+    greeting: Hello %name%,
+    intro: "Here is what happened since your last digest:"
+    open: See my notifications
+knowledge:
+    themes: Themes
+    classify: Themes of the article
+    classify_submit: Save the themes
+    classified: The themes of the article have been saved.
+    theme_filter: Theme
+    all_themes: All themes
+    search: Search the articles
+    search_placeholder: Words of the title or content
+    results: "%count% article(s)"
+    qualification: Qualification
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        validate: Validate the article
+        archive: Archive
+    use:
+        title: Diffusion and processing
+        help: Validation concerns the content. Diffusion outside the structure (network or public) and processing by an AI each need an express authorisation from an administrator of the structure.
+        effective: Actual diffusion
+        not_diffused: Not diffused (article not validated)
+        authorised: Diffusion authorised
+        not_authorised: Diffusion outside the structure not authorised
+        ai_allowed: Processing by AI allowed
+        ai_forbidden: Processing by AI not allowed
+        history: Decisions
+        by: by %name%
+        actions:
+            authorise_diffusion: Authorise the diffusion
+            withdraw_diffusion: Withdraw the diffusion authorisation
+            allow_ai: Allow processing by AI
+            forbid_ai: Withdraw the AI processing authorisation
+        done:
+            authorise_diffusion: The diffusion has been authorised.
+            withdraw_diffusion: The diffusion authorisation has been withdrawn.
+            allow_ai: Processing by AI has been allowed.
+            forbid_ai: The AI processing authorisation has been withdrawn.
+        kinds:
+            diffusion_authorised: Diffusion authorised
+            diffusion_withdrawn: Diffusion withdrawn
+            ai_processing_allowed: Processing by AI allowed
+            ai_processing_forbidden: Processing by AI withdrawn
+    qualified:
+        submit: The article has been submitted for review.
+        request_changes: The article is back to draft.
+        validate: The article has been validated.
+        archive: The article has been archived.
+    title: Knowledge
+    none: No article to show.
+    read: Read the article
+    write: Write an article
+    write_submit: Save the article
+    written: The article has been saved.
+    no_structure: Join a structure to write articles on its behalf.
+    structure: Structure
+    article_title: Article title
+    content: Content
+    level: Diffusion level
+    updated: Updated on %date%
+    levels:
+        public: Public
+        members: Network members (valid membership)
+        structure: Members of the structure
+        restricted: Restricted (coordination)
+    statuses:
+        draft: Draft
+        in_review: In review
+        validated: Validated
+        archived: Archived
+exercise:
+    lesson:
+        title: After-action review
+        none: No lesson recorded.
+        kind: Kind
+        kinds:
+            strength: Strength
+            improvement: Area for improvement
+        content: Lesson
+        record: Record a lesson
+        record_submit: Record the lesson
+        recorded: The lesson has been recorded.
+        article_title: Article title
+        capitalise: Capitalise into an article
+        capitalised: The lesson has been capitalised into an article (draft).
+        see_article: See the article
+    conduct: Conduct of the exercise
+    transitions:
+        start: Start the exercise
+        finish: Finish the exercise
+    conducted:
+        start: The exercise has started.
+        finish: The exercise is finished.
+    timeline: Timeline
+    timeline_empty: The exercise has not started yet.
+    events:
+        started: Start of the exercise
+        inject: Inject
+        finished: End of the exercise
+    inject:
+        title: Injects
+        none: No inject.
+        title_field: Inject title
+        message: Message
+        offset: Moment (minutes after the start)
+        offset_short: Moment
+        schedule: Schedule an inject
+        schedule_submit: Schedule the inject
+        scheduled: The inject has been scheduled.
+        release: Release
+        released: The inject has been released.
+        released_at: Released at %time%
+    title: Exercises
+    none: No exercise planned.
+    open: Open the exercise
+    plan: Plan an exercise
+    plan_submit: Plan the exercise
+    planned: The exercise has been planned.
+    title_field: Exercise title
+    scenario: Scenario
+    scheduled_on: Exercise date
+    on: On %date%
+    participants: Participants
+    participant_count: "%count% participant(s)"
+    no_participant: No participant registered.
+    register: Register to the exercise
+    registered: You are registered to the exercise.
+    you_are_registered: You are registered
+    statuses:
+        planned: Planned
+        running: Running
+        finished: Finished
+theme:
+    title: Themes referential
+    none: No theme.
+    code: Code
+    label: Label
+    label_fr: French label
+    label_en: English label
+    keywords: Keywords
+    keywords_help: Separated by commas or spaces.
+    create: Add a theme
+    create_submit: Add the theme
+    created: The theme has been added.
+brain:
+    title: ADESS Brain
+    intro: Describe a need; explainable rules recommend validated articles and members with verified skills, without AI.
+    need: Your need
+    need_placeholder: "E.g. organise the reception of victims after a flood"
+    submit: Get recommendations
+    themes: Recognised themes
+    articles: Recommended articles
+    members: Skilled members
+    no_article: No validated article matches.
+    no_member: No member of your structures matches.
+    reasons:
+        theme: "Theme %value%"
+        title: "Word “%value%” in the title"
+        content: "Word “%value%” in the content"
+        skill: "Verified skill: %value%"
+ai:
+    budget:
+        title: AI budget
+        monthly: units per month
+        used: units used this month
+        remaining: units left
+        monthly_field: Monthly budget (units)
+        save: Save the budget
+        saved: The AI budget has been saved.
+        log: Usage log
+        when: Date
+        member: Member
+        purpose: Purpose
+        provider: Provider
+        units: Units
+        no_usage: No AI usage.
+        state_on: AI activated for this structure
+        state_off: AI not activated for this structure
+        activate: Activate AI for this structure
+        deactivate: Deactivate AI for this structure
+        activated: AI processing is activated for this structure.
+        deactivated: AI processing is deactivated for this structure.
+    title: AI assistant
+    notice: AI proposals are never published without your validation; an accepted summary goes into the draft, which is reviewed again.
+    suggest: Suggest a summary (AI)
+    suggested: A summary proposal has been produced. Review it before accepting it.
+    accept: Accept into the draft
+    reject: Reject
+    accepted: The summary has been added to the draft.
+    rejected: The proposal has been rejected.
+    statuses:
+        proposed: Proposal
+        accepted: Accepted
+        rejected: Rejected
+publication:
+    title: Public site publications
+    none: No publication.
+    language: Language
+    title_field: Title
+    body: Text
+    body_help: Separate paragraphs with a blank line. Headings, images, quotes and videos are added afterwards, by editing the article.
+    translations: Translations
+    no_translations: This article is not translated yet.
+    translation_language: Language of the translation
+    translation_title: Translated title
+    translate: Start the translation
+    translated: The translation was created as a draft, from the content of the article.
+    read_in: "Read in:"
+    network:
+        title: Network blog
+        intro: Awareness articles of every structure of the network.
+        countries: Countries
+        languages: Languages
+        all_countries: All countries
+        all_languages: All languages
+    search:
+        label: Search an article
+        submit: Search
+        invalid: Type 1 to 8 words of at least 2 letters (at most 100 characters).
+        results: "{0}No article for “%query%”.|{1}1 article for “%query%”.|]1,Inf[%count% articles for “%query%”."
+        none: No article matches your search.
+        clear: Clear the search
+    pagination:
+        label: Pages of articles
+        previous: Newer articles
+        next: Older articles
+        status: Page %page% of %pages%
+    feed:
+        subscribe: Subscribe (RSS)
+        description: Awareness articles of %site%.
+    excerpt: Excerpt
+    excerpt_help: Short introduction shown in lists (at most 300 characters); the start of the text otherwise.
+    cover: Cover image
+    no_image: No image
+    blocks: Content
+    block:
+        type: Block type
+        text: Text
+        level: Level
+        image: Image from the media library
+        video: Video address
+        video_help: A YouTube or Vimeo video.
+        caption: Caption
+        author: Quote author
+        remove: Remove
+        up: Move up
+        down: Move down
+        types:
+            paragraph: Paragraph
+            heading: Heading
+            image: Image
+            quote: Quote
+            video: Video
+    status: Status
+    statuses:
+        draft: Draft
+        in_review: In review
+        scheduled: Scheduled
+        published: Published
+        unpublished: Unpublished
+    write: Write a publication
+    write_submit: Save the draft
+    written: The publication has been saved as a draft.
+    publish: Publish
+    published: The publication is online.
+    see_site: See the site
+    site_empty: No news yet.
+    site_link: Public site
+    read_more: Read the article
+    slug: Article address (slug)
+    slug_help: Leave empty to derive it from the title.
+    meta_title: Search engine title
+    meta_description: Search engine description
+    category: Category
+    no_category: No category
+    categories: Categories
+    no_categories: No category yet.
+    category_name: Name (%language%)
+    category_slug_help: Leave empty to derive it from the name.
+    category_create: Add the category
+    category_created: The category has been added.
+    category_invalid: The category could not be added.
+    tags: Tags
+    tags_help: Lower-case keywords separated by commas (e.g. prevention, school).
+    all_articles: All articles
+    related: Related articles
+    filters:
+        category: 'Category: %label%'
+        tag: 'Tag: #%label%'
+        author: 'Articles by %label%'
+    publish_at: Online on
+    see_online: See online
+    revise: Edit the article
+    revise_submit: Save the new version
+    revised: The new version has been saved.
+    history: Version history
+    editor: Written by
+    date: Date
+    restore: Restore version
+    restored: The version has been restored.
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        publish: Publish
+        schedule: Schedule
+        unschedule: Cancel the schedule
+        unpublish: Unpublish
+    moved:
+        submit: The article has been submitted for review.
+        request_changes: The article has been sent back to its author.
+        publish: The publication is online.
+        schedule: The publication is scheduled.
+        unschedule: The schedule is cancelled.
+        unpublish: The article has been taken off the site.
+study:
+    title: Studies
+    none: No study.
+    title_field: Title
+    problem: Problem statement
+    analysis: Analysis
+    no_analysis: The analysis is not written yet.
+    status: Status
+    updated: Updated
+    statuses:
+        draft: Draft
+        in_review: In review
+        validated: Validated
+        published: Published
+    open: Open a study
+    open_submit: Open the study
+    opened: The study is open.
+    lead: Lead
+    contributors: Contributors
+    invite: Invite a contributor
+    contributor_email: Member's e-mail
+    invite_submit: Invite
+    save_analysis: Save the analysis
+    saved: The study has been updated.
+    see_article: See the knowledge article
+    transitions:
+        submit: Submit for review
+        request_changes: Request changes
+        validate: Validate the study
+        publish: Publish as a knowledge article
+
+media:
+    title: Media library
+    add: Add an image
+    file: Image
+    file_help: JPEG, PNG, WebP or GIF, at most 5 MB.
+    alt: Alternative text
+    alt_help: Describes the image to people who cannot see it.
+    upload: Upload
+    uploaded: The image was added to the media library.
+    none: The media library is empty.
+second_factor:
+    title: Two-factor authentication
+    intro: After your password, a one-time code from your authenticator application (FreeOTP, Aegis, Google Authenticator…) will be asked.
+    code: Verification code
+    state_on: Two-factor authentication active
+    state_off: Two-factor authentication inactive
+    propose: Activate two-factor authentication
+    enrollment: Add the account to your application
+    enrollment_help: Type the key below in your authenticator application (or open the link on your phone), then enter the 6-digit code it shows.
+    secret: "Key:"
+    open_app: Open in the authenticator application
+    activate: Confirm and activate
+    activated: Two-factor authentication is active.
+    recovery_codes: Recovery codes
+    recovery_codes_help: Keep these codes in a safe place. Each one replaces the application code once if you lose your phone. They will not be shown again.
+    deactivate: Deactivate two-factor authentication
+    deactivated: Two-factor authentication is deactivated.
+    challenge:
+        title: Two-step verification
+        help: Enter the code shown by your authenticator application, or a recovery code.
+        submit: Verify

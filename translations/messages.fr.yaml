@@ -1,0 +1,697 @@
+app:
+    tagline: Sécurité et sûreté
+    footer_about: Association des Experts en Sécurité et Sûreté, indépendante, apolitique et non opérationnelle. Elle réunit des associations nationales autonomes autour de la prévention et de la résilience.
+    footer_explore: Explorer
+    footer_join: Participer
+    rights: Tous droits réservés.
+    name: Écosystème ADESS
+    footer: ADESS – Association des Experts en Sécurité et Sûreté · indépendante, apolitique et non opérationnelle
+nav:
+    blog: Sensibilisation
+    my_space: Mon espace
+    admin: Administration
+    login: Connexion
+    logout: Déconnexion
+    register: Inscription
+    network: Le réseau
+    label: Navigation principale
+    languages: Langues
+    home: Accueil
+home:
+    title: L'écosystème ADESS
+    eyebrow: Réseau international de prévention
+    cta_blog: Lire nos conseils de prévention
+    cta_join: Devenir bénévole
+    components_lead: Neuf espaces complémentaires pour sensibiliser, se former, se préparer et partager les connaissances.
+    open: Ouvrir
+    closed: Fermé, hors démonstration isolée
+    lead: Organiser les compétences, faciliter la collaboration et préserver les connaissances en matière de sécurité globale, de prévention, de préparation et de résilience.
+    components: Les composantes
+    principles: Nos principes
+component:
+    sites:
+        name: "Sites institutionnels"
+        description: "Information, sensibilisation, publications et adhésions."
+    back_office:
+        name: "Back-office"
+        description: "Administration des comptes, structures, adhésions et habilitations."
+    connect:
+        name: "ADESS Connect"
+        description: "Organisation des activités, compétences, projets et contributions."
+    knowledge:
+        name: "ADESS Knowledge"
+        description: "Structuration, qualification et capitalisation des connaissances."
+    crisis:
+        name: "ADESS Global Crisis"
+        description: "Préparation, simulations, exercices et résilience."
+    brain:
+        name: "Cerveau ADESS"
+        description: "Assistance documentaire, méthodologique et organisationnelle transversale."
+    ai:
+        name: "ADESS AI"
+        description: "Utilisation maîtrisée de différents modèles d'intelligence artificielle."
+    nexus:
+        name: "ADESS Nexus"
+        description: "Développement et amélioration de solutions open source."
+    studies:
+        name: "Études"
+        description: "Travaux collaboratifs d'étude et d'analyse."
+principle:
+    autonomy: Autonomie juridique des associations nationales
+    partitioning: Cloisonnement des informations
+    privacy: Protection des données personnelles
+    human_validation: Validation humaine
+    volunteering: Reconnaissance du bénévolat
+    costs: Maîtrise des coûts et pérennité
+structure:
+    list:
+        title: Le réseau ADESS
+        lead: ADESS International et les associations nationales, juridiquement autonomes.
+        empty: Aucune structure n'est encore enregistrée.
+    type:
+        international: Internationale
+        national: Association nationale
+    languages: Langues
+account:
+    status:
+        pending: En attente
+        active: Actif
+        rejected: Refusé
+        suspended: Suspendu
+    email: Adresse e-mail
+    display_name: Nom affiché
+    password: Mot de passe
+    password_help: 12 caractères au minimum.
+    registered: Votre compte est créé. Il sera actif après validation par un administrateur.
+    register:
+        title: Créer un compte
+        lead: Votre compte sera vérifié par un administrateur avant votre première connexion.
+        submit: Créer mon compte
+    login:
+        title: Connexion
+        submit: Se connecter
+        no_account: Pas encore de compte ?
+admin:
+    dashboard:
+        title: Back-office
+        pending: comptes à valider
+        active: comptes actifs
+        suspended: comptes suspendus
+        national: associations nationales
+        skills: compétences au référentiel
+        search: Rechercher un compte
+        search_placeholder: Nom ou adresse e-mail
+        all: Tous
+        results: "%count% compte(s)"
+    accounts:
+        title: Comptes
+        empty: Aucun compte dans cet état.
+        status: Statut
+        created: Inscription
+        action:
+            validate: Valider
+            reject: Refuser
+            suspend: Suspendre
+            reinstate: Réactiver
+            revoke_sessions: Fermer ses sessions
+            reset_second_factor: Réinitialiser la double authentification
+        reviewed:
+            validate: Le compte a été validé.
+            reject: Le compte a été refusé.
+            suspend: Le compte a été suspendu.
+            reinstate: Le compte a été réactivé.
+        sessions_revoked: Les sessions ouvertes du compte ont été fermées.
+        second_factor_reset: La double authentification du compte a été réinitialisée ; ses sessions sont fermées.
+member:
+    space:
+        title: Mon espace
+        structures: Mes structures
+        no_structure: Vous n'êtes encore membre d'aucune structure.
+        revoke_sessions: Se déconnecter de tous mes appareils
+        second_factor: Double authentification
+        revoke_sessions_help: Ferme toutes vos sessions ouvertes, y compris celle-ci (appareil perdu, ordinateur partagé).
+decision:
+    title: Historique des décisions
+    mine: Mon historique
+    intro: Chaque décision est conservée, avec son auteur et sa date. Rien ne s'y modifie ni ne s'efface.
+    none: Aucune décision enregistrée.
+    date: Date
+    decision: Décision
+    person: Personne
+    structure: Structure
+    change: Changement
+    decided_by: Décidé par
+    platform: Plateforme
+    kind:
+        account_validated: Compte validé
+        account_rejected: Compte refusé
+        account_suspended: Compte suspendu
+        account_reinstated: Compte réintégré
+        membership_accepted: Adhésion acceptée
+        membership_rejected: Adhésion refusée
+        habilitation_granted: Rôle attribué
+        habilitation_changed: Rôle modifié
+        habilitation_revoked: Rôle retiré
+        sessions_revoked: Sessions fermées
+        second_factor_reset: Double authentification réinitialisée
+habilitation:
+    role: Rôle
+    since: Depuis le
+    members: Membres
+    none: Aucun membre.
+    grant: Attribuer un rôle
+    grant_submit: Attribuer
+    granted: Le rôle a été attribué.
+    roles:
+        member: Membre
+        coordinator: Coordinateur
+        admin: Administrateur
+skill:
+    mine: Mes compétences
+    skill: Compétence
+    level: Niveau
+    status: Statut
+    none: Aucune compétence déclarée.
+    declare: Déclarer une compétence
+    declare_submit: Déclarer
+    declared: La compétence a été déclarée ; un coordinateur la vérifiera.
+    levels:
+        beginner: Débutant
+        intermediate: Confirmé
+        expert: Expert
+    statuses:
+        declared: Déclarée
+        verified: Vérifiée
+membership:
+    apply: Adhérer
+    apply_to: Adhérer à %name%
+    motivation: Votre motivation
+    submit: Envoyer ma demande
+    applied: Votre demande d'adhésion a été envoyée.
+    applications: Demandes d'adhésion
+    none: Aucune demande en attente.
+    action:
+        accept: Accepter
+        reject: Refuser
+    decided:
+        accept: La demande a été acceptée ; le demandeur est désormais membre.
+        reject: La demande a été refusée.
+project:
+    title: Projets
+    name: Nom du projet
+    description: Description
+    required_skills: Compétences recherchées
+    no_skill: Aucune compétence particulière.
+    none: Aucun projet pour le moment.
+    open: Voir le projet
+    create: Créer un projet
+    create_submit: Créer le projet
+    created: Le projet a été créé.
+mission:
+    title: Missions
+    title_field: Intitulé de la mission
+    description: Description de la mission
+    due_on: Échéance
+    required_skill: Compétence requise
+    no_skill: Aucune
+    none: Aucune mission pour le moment.
+    publish: Publier une mission
+    publish_submit: Publier la mission
+    published: La mission a été publiée.
+    apply: Me proposer
+    applied: Votre candidature a été enregistrée.
+    staff: Affecter
+    assign: Affecter
+    assigned: Le bénévole a été affecté à la mission.
+    participants: Candidats et affectés
+    no_participant: Personne ne s'est encore proposé.
+    suggestions: Suggestions (compétence vérifiée)
+    no_suggestion: Aucune suggestion.
+    participation:
+        applied: Candidature envoyée
+        assigned: Affecté
+contribution:
+    mine: Mes contributions
+    validated_time: de bénévolat validées
+    mission: Mission
+    minutes: Durée (minutes)
+    description: Ce que j'ai fait
+    status: Statut
+    none: Aucune contribution déclarée.
+    declare: Déclarer une contribution
+    declare_submit: Déclarer
+    declared: Votre contribution a été déclarée ; un coordinateur la validera.
+    no_mission: Vous n'êtes affecté à aucune mission pour le moment.
+    to_review: Contributions à valider
+    nothing_to_review: Aucune contribution à valider.
+    action:
+        validate: Valider
+        reject: Refuser
+    reviewed:
+        validate: La contribution a été validée.
+        reject: La contribution a été refusée.
+    statuses:
+        declared: À valider
+        validated: Validée
+        rejected: Refusée
+activity:
+    title: Mon journal d'activité
+    validated_time: validées au total
+    day: Date
+    entry_title: Activité
+    minutes: Durée (minutes)
+    none: Votre journal est vide.
+    add: Ajouter une entrée
+    add_submit: Ajouter au journal
+    added: L'entrée a été ajoutée à votre journal.
+    sources:
+        validated_contribution: Contribution validée
+        personal: Note personnelle
+attestation:
+    title: Attestations
+    mine: Mes attestations
+    none: Aucune attestation.
+    certifies: "%structure% atteste l'engagement bénévole de"
+    time: "%hours% h de bénévolat validées"
+    skills: Compétences vérifiées
+    issued_on: Délivrée le %date%
+    code: Code de vérification
+    verify: Vérifier une attestation
+    verify_submit: Vérifier
+    authentic: Cette attestation est authentique.
+    unknown: Aucune attestation ne correspond à ce code.
+    issue: Délivrer une attestation
+    member: Membre
+    issue_submit: Délivrer l'attestation
+    issued: L'attestation a été délivrée.
+    issued_list: Attestations délivrées
+notification:
+    title: Notifications
+    unread: "%count% notification(s) non lue(s)"
+    read_all: Tout marquer comme lu
+    mark_read: Marquer comme lu
+    none: Aucune notification.
+    types:
+        account_validated: Votre compte a été validé. Bienvenue !
+        membership_accepted: Votre adhésion à %subject% a été acceptée.
+        membership_rejected: Votre demande d'adhésion à %subject% a été refusée.
+        mission_assigned: "Vous avez été affecté à la mission « %subject% »."
+        contribution_validated: "Votre contribution à la mission « %subject% » a été validée."
+        mission_due_soon: "La mission « %subject% » arrive à échéance."
+preference:
+    title: Mes préférences
+    help: Les heures de silence sont exprimées en heures UTC (de 0 à 23) ; laissez-les vides pour ne pas en avoir.
+    digest: Récapitulatif par e-mail
+    quiet_from: Silence à partir de (heure)
+    quiet_until: Silence jusqu'à (heure)
+    availability: Ma disponibilité
+    submit: Enregistrer
+    saved: Vos préférences ont été enregistrées.
+    frequency:
+        never: Jamais
+        daily: Quotidien
+        weekly: Hebdomadaire
+    availabilities:
+        available: Disponible
+        limited: Disponibilité limitée
+        unavailable: Indisponible
+digest:
+    subject: "ADESS : %count% notification(s) non lue(s)"
+    greeting: Bonjour %name%,
+    intro: "Voici ce qui s'est passé depuis votre dernier récapitulatif :"
+    open: Voir mes notifications
+knowledge:
+    themes: Thématiques
+    classify: Thématiques de la fiche
+    classify_submit: Enregistrer les thématiques
+    classified: Les thématiques de la fiche ont été enregistrées.
+    theme_filter: Thématique
+    all_themes: Toutes les thématiques
+    search: Rechercher dans les fiches
+    search_placeholder: Mots du titre ou du contenu
+    results: "%count% fiche(s)"
+    qualification: Qualification
+    transitions:
+        submit: Soumettre à la relecture
+        request_changes: Demander des modifications
+        validate: Valider la fiche
+        archive: Archiver
+    use:
+        title: Diffusion et exploitation
+        help: La validation porte sur le contenu. La diffusion hors de la structure (réseau ou public) et l'exploitation par une IA demandent chacune une autorisation expresse d'un administrateur de la structure.
+        effective: Diffusion effective
+        not_diffused: Non diffusée (fiche non validée)
+        authorised: Diffusion autorisée
+        not_authorised: Diffusion hors de la structure non autorisée
+        ai_allowed: Exploitation par l'IA autorisée
+        ai_forbidden: Exploitation par l'IA non autorisée
+        history: Décisions
+        by: par %name%
+        actions:
+            authorise_diffusion: Autoriser la diffusion
+            withdraw_diffusion: Retirer l'autorisation de diffusion
+            allow_ai: Autoriser l'exploitation par l'IA
+            forbid_ai: Retirer l'autorisation d'exploitation par l'IA
+        done:
+            authorise_diffusion: La diffusion a été autorisée.
+            withdraw_diffusion: L'autorisation de diffusion a été retirée.
+            allow_ai: L'exploitation par l'IA a été autorisée.
+            forbid_ai: L'autorisation d'exploitation par l'IA a été retirée.
+        kinds:
+            diffusion_authorised: Diffusion autorisée
+            diffusion_withdrawn: Diffusion retirée
+            ai_processing_allowed: Exploitation par l'IA autorisée
+            ai_processing_forbidden: Exploitation par l'IA retirée
+    qualified:
+        submit: La fiche a été soumise à la relecture.
+        request_changes: La fiche est revenue en brouillon.
+        validate: La fiche a été validée.
+        archive: La fiche a été archivée.
+    title: Connaissances
+    none: Aucune fiche à afficher.
+    read: Lire la fiche
+    write: Rédiger une fiche
+    write_submit: Enregistrer la fiche
+    written: La fiche a été enregistrée.
+    no_structure: Rejoignez une structure pour rédiger des fiches en son nom.
+    structure: Structure
+    article_title: Titre de la fiche
+    content: Contenu
+    level: Niveau de diffusion
+    updated: Mise à jour le %date%
+    levels:
+        public: Public
+        members: Membres du réseau (adhésion valide)
+        structure: Membres de la structure
+        restricted: Restreint (coordination)
+    statuses:
+        draft: Brouillon
+        in_review: En relecture
+        validated: Validée
+        archived: Archivée
+exercise:
+    lesson:
+        title: Retour d'expérience (RETEX)
+        none: Aucun enseignement consigné.
+        kind: Nature
+        kinds:
+            strength: Point fort
+            improvement: Axe d'amélioration
+        content: Enseignement
+        record: Consigner un enseignement
+        record_submit: Consigner l'enseignement
+        recorded: L'enseignement a été consigné.
+        article_title: Titre de la fiche
+        capitalise: Capitaliser en fiche
+        capitalised: L'enseignement a été capitalisé en fiche (brouillon).
+        see_article: Voir la fiche
+    conduct: Conduite de l'exercice
+    transitions:
+        start: Démarrer l'exercice
+        finish: Terminer l'exercice
+    conducted:
+        start: L'exercice a démarré.
+        finish: L'exercice est terminé.
+    timeline: Chronologie
+    timeline_empty: L'exercice n'a pas encore démarré.
+    events:
+        started: Début de l'exercice
+        inject: Inject
+        finished: Fin de l'exercice
+    inject:
+        title: Injects
+        none: Aucun inject.
+        title_field: Titre de l'inject
+        message: Message
+        offset: Moment (minutes après le début)
+        offset_short: Moment
+        schedule: Programmer un inject
+        schedule_submit: Programmer l'inject
+        scheduled: L'inject a été programmé.
+        release: Déclencher
+        released: L'inject a été déclenché.
+        released_at: Déclenché à %time%
+    title: Exercices
+    none: Aucun exercice planifié.
+    open: Voir l'exercice
+    plan: Planifier un exercice
+    plan_submit: Planifier l'exercice
+    planned: L'exercice a été planifié.
+    title_field: Titre de l'exercice
+    scenario: Scénario
+    scheduled_on: Date de l'exercice
+    on: Le %date%
+    participants: Participants
+    participant_count: "%count% participant(s)"
+    no_participant: Aucun participant inscrit.
+    register: M'inscrire à l'exercice
+    registered: Vous êtes inscrit à l'exercice.
+    you_are_registered: Vous êtes inscrit
+    statuses:
+        planned: Planifié
+        running: En cours
+        finished: Terminé
+theme:
+    title: Référentiel des thématiques
+    none: Aucune thématique.
+    code: Code
+    label: Libellé
+    label_fr: Libellé français
+    label_en: Libellé anglais
+    keywords: Mots-clés
+    keywords_help: Séparés par des virgules ou des espaces.
+    create: Ajouter une thématique
+    create_submit: Ajouter la thématique
+    created: La thématique a été ajoutée.
+brain:
+    title: Cerveau ADESS
+    intro: Décrivez un besoin ; des règles explicables recommandent des fiches validées et des membres aux compétences vérifiées, sans IA.
+    need: Votre besoin
+    need_placeholder: "Ex. : organiser l'accueil de sinistrés après une crue"
+    submit: Obtenir des recommandations
+    themes: Thématiques reconnues
+    articles: Fiches recommandées
+    members: Membres compétents
+    no_article: Aucune fiche validée ne correspond.
+    no_member: Aucun membre de vos structures ne correspond.
+    reasons:
+        theme: "Thématique %value%"
+        title: "Mot « %value% » dans le titre"
+        content: "Mot « %value% » dans le contenu"
+        skill: "Compétence vérifiée : %value%"
+ai:
+    budget:
+        title: Budget IA
+        monthly: unités par mois
+        used: unités utilisées ce mois-ci
+        remaining: unités restantes
+        monthly_field: Budget mensuel (unités)
+        save: Enregistrer le budget
+        saved: Le budget IA a été enregistré.
+        log: Journal des usages
+        when: Date
+        member: Membre
+        purpose: Usage
+        provider: Fournisseur
+        units: Unités
+        no_usage: Aucun usage de l'IA.
+        state_on: IA activée pour cette structure
+        state_off: IA non activée pour cette structure
+        activate: Activer l'IA pour cette structure
+        deactivate: Désactiver l'IA pour cette structure
+        activated: Le traitement par l'IA est activé pour cette structure.
+        deactivated: Le traitement par l'IA est désactivé pour cette structure.
+    title: Assistant IA
+    notice: Les propositions de l'IA ne sont jamais publiées sans votre validation ; un résumé accepté rejoint le brouillon, qui repasse en relecture.
+    suggest: Suggérer un résumé (IA)
+    suggested: Une proposition de résumé a été produite. Relisez-la avant de l'accepter.
+    accept: Accepter dans le brouillon
+    reject: Rejeter
+    accepted: Le résumé a été ajouté au brouillon.
+    rejected: La proposition a été rejetée.
+    statuses:
+        proposed: Proposition
+        accepted: Acceptée
+        rejected: Rejetée
+publication:
+    title: Publications du site public
+    none: Aucune publication.
+    language: Langue
+    title_field: Titre
+    body: Texte
+    body_help: Séparez les paragraphes par une ligne vide. Titres, images, citations et vidéos s'ajoutent ensuite, en modifiant l'article.
+    translations: Traductions
+    no_translations: Cet article n'est pas encore traduit.
+    translation_language: Langue de la traduction
+    translation_title: Titre traduit
+    translate: Commencer la traduction
+    translated: La traduction a été créée en brouillon, à partir du contenu de l'article.
+    read_in: "Lire en :"
+    network:
+        title: Blog du réseau
+        intro: Les articles de sensibilisation de toutes les structures du réseau.
+        countries: Pays
+        languages: Langues
+        all_countries: Tous les pays
+        all_languages: Toutes les langues
+    search:
+        label: Rechercher un article
+        submit: Rechercher
+        invalid: Saisissez de 1 à 8 mots d'au moins 2 lettres (100 caractères au plus).
+        results: "{0}Aucun article pour « %query% ».|{1}1 article pour « %query% ».|]1,Inf[%count% articles pour « %query% »."
+        none: Aucun article ne correspond à votre recherche.
+        clear: Effacer la recherche
+    pagination:
+        label: Pages des articles
+        previous: Articles plus récents
+        next: Articles plus anciens
+        status: Page %page% sur %pages%
+    feed:
+        subscribe: S'abonner (RSS)
+        description: Les articles de sensibilisation de %site%.
+    excerpt: Chapô
+    excerpt_help: Courte introduction affichée dans les listes (300 caractères au plus) ; à défaut, le début du texte.
+    cover: Image à la une
+    no_image: Aucune image
+    blocks: Contenu
+    block:
+        type: Type de bloc
+        text: Texte
+        level: Niveau
+        image: Image de la médiathèque
+        video: Adresse de la vidéo
+        video_help: Une vidéo YouTube ou Vimeo.
+        caption: Légende
+        author: Auteur de la citation
+        remove: Supprimer
+        up: Monter
+        down: Descendre
+        types:
+            paragraph: Paragraphe
+            heading: Intertitre
+            image: Image
+            quote: Citation
+            video: Vidéo
+    status: Statut
+    statuses:
+        draft: Brouillon
+        in_review: En relecture
+        scheduled: Programmée
+        published: Publiée
+        unpublished: Dépubliée
+    write: Rédiger une publication
+    write_submit: Enregistrer le brouillon
+    written: La publication a été enregistrée en brouillon.
+    publish: Publier
+    published: La publication est en ligne.
+    see_site: Voir le site
+    site_empty: Aucune actualité pour le moment.
+    site_link: Site public
+    read_more: Lire l'article
+    slug: Adresse de l'article (slug)
+    slug_help: Laissez vide pour la déduire du titre.
+    meta_title: Titre pour les moteurs de recherche
+    meta_description: Description pour les moteurs de recherche
+    category: Catégorie
+    no_category: Sans catégorie
+    categories: Catégories
+    no_categories: Aucune catégorie pour le moment.
+    category_name: Nom (%language%)
+    category_slug_help: Laissez vide pour la déduire du nom.
+    category_create: Ajouter la catégorie
+    category_created: La catégorie a été ajoutée.
+    category_invalid: La catégorie n'a pas pu être ajoutée.
+    tags: Tags
+    tags_help: Mots-clés en minuscules séparés par des virgules (ex. prevention, ecole).
+    all_articles: Tous les articles
+    related: Articles liés
+    filters:
+        category: 'Catégorie : %label%'
+        tag: 'Tag : #%label%'
+        author: 'Articles de %label%'
+    publish_at: Mise en ligne le
+    see_online: Voir en ligne
+    revise: Modifier l'article
+    revise_submit: Enregistrer la nouvelle version
+    revised: La nouvelle version a été enregistrée.
+    history: Historique des versions
+    editor: Rédigée par
+    date: Date
+    restore: Restaurer la version
+    restored: La version a été restaurée.
+    transitions:
+        submit: Soumettre à relecture
+        request_changes: Demander des modifications
+        publish: Publier
+        schedule: Programmer
+        unschedule: Annuler la programmation
+        unpublish: Dépublier
+    moved:
+        submit: L'article a été soumis à relecture.
+        request_changes: L'article a été renvoyé à son auteur.
+        publish: La publication est en ligne.
+        schedule: La mise en ligne est programmée.
+        unschedule: La programmation est annulée.
+        unpublish: L'article a été retiré du site.
+study:
+    title: Études
+    none: Aucune étude.
+    title_field: Titre
+    problem: Problématique
+    analysis: Analyse
+    no_analysis: L'analyse n'est pas encore rédigée.
+    status: Statut
+    updated: Mise à jour
+    statuses:
+        draft: Brouillon
+        in_review: En relecture
+        validated: Validée
+        published: Publiée
+    open: Ouvrir une étude
+    open_submit: Ouvrir l'étude
+    opened: L'étude est ouverte.
+    lead: Pilote
+    contributors: Contributeurs
+    invite: Inviter un contributeur
+    contributor_email: E-mail du membre
+    invite_submit: Inviter
+    save_analysis: Enregistrer l'analyse
+    saved: L'étude a été mise à jour.
+    see_article: Voir la fiche de connaissance
+    transitions:
+        submit: Soumettre à relecture
+        request_changes: Demander des modifications
+        validate: Valider l'étude
+        publish: Publier en fiche de connaissance
+
+media:
+    title: Médiathèque
+    add: Ajouter une image
+    file: Image
+    file_help: JPEG, PNG, WebP ou GIF, 5 Mo au plus.
+    alt: Texte alternatif
+    alt_help: Décrit l'image aux personnes qui ne la voient pas.
+    upload: Téléverser
+    uploaded: L'image a été ajoutée à la médiathèque.
+    none: La médiathèque est vide.
+second_factor:
+    title: Double authentification
+    intro: Après votre mot de passe, un code à usage unique de votre application d'authentification (FreeOTP, Aegis, Google Authenticator…) vous sera demandé.
+    code: Code de vérification
+    state_on: Double authentification active
+    state_off: Double authentification inactive
+    propose: Activer la double authentification
+    enrollment: Ajoutez le compte à votre application
+    enrollment_help: Saisissez la clé ci-dessous dans votre application d'authentification (ou ouvrez le lien sur votre téléphone), puis entrez le code à 6 chiffres qu'elle affiche.
+    secret: "Clé :"
+    open_app: Ouvrir dans l'application d'authentification
+    activate: Confirmer et activer
+    activated: La double authentification est active.
+    recovery_codes: Codes de secours
+    recovery_codes_help: Conservez ces codes en lieu sûr. Chacun remplace une fois le code de l'application si vous perdez votre téléphone. Ils ne seront plus affichés.
+    deactivate: Désactiver la double authentification
+    deactivated: La double authentification est désactivée.
+    challenge:
+        title: Vérification en deux étapes
+        help: Entrez le code affiché par votre application d'authentification, ou un code de secours.
+        submit: Vérifier

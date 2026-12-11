@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Media" table="media">
+        <indexes>
+            <index name="idx_media_structure" columns="structure_id,created_at"/>
+        </indexes>
+        <id name="id" type="media_id" column="id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="storageKey" type="string" length="255"/>
+        <field name="fileName" type="label" length="200"/>
+        <field name="type" type="string" length="20" enum-type="App\Domain\ValueObject\Media\MediaType"/>
+        <field name="bytes" type="integer"/>
+        <field name="width" type="integer"/>
+        <field name="height" type="integer"/>
+        <field name="alt" type="label" length="200"/>
+        <field name="uploadedBy" type="account_id"/>
+        <field name="createdAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

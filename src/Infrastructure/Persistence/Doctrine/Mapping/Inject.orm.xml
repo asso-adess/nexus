@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Inject" table="exercise_injects">
+        <indexes>
+            <index name="idx_injects_exercise" columns="exercise_id,offset_minutes"/>
+        </indexes>
+        <id name="id" type="inject_id" column="id"/>
+        <field name="exerciseId" type="exercise_id"/>
+        <field name="title" type="label" length="120"/>
+        <field name="message" type="text_value"/>
+        <field name="offset" type="inject_offset" column="offset_minutes"/>
+        <field name="releasedAt" type="datetime_immutable" nullable="true"/>
+    </entity>
+</doctrine-mapping>

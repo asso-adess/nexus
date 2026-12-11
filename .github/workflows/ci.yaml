@@ -59,6 +59,9 @@ jobs:
         run: docker compose exec -T php bin/console -e test doctrine:migrations:migrate --no-interaction --allow-no-migration
       - name: Run PHPUnit
         run: docker compose exec -T php bin/phpunit
+      - name: Run Behat (acceptance scenarios in French)
+        # The whole suite runs in one PHP process: the default 128 MB is not enough.
+        run: docker compose exec -T -e APP_ENV=test php php -d memory_limit=512M vendor/bin/behat --format=progress
       - name: Doctrine Schema Validator
         run: docker compose exec -T php bin/console -e test doctrine:schema:validate
   lint:

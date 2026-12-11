@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ exercise.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_exercises', {id: exercise.structureId}) }}">← {{ 'exercise.title'|trans }}</a></p>
+    <h1>{{ exercise.title }}</h1>
+    <p>
+        <span class="badge">{{ ('exercise.statuses.' ~ exercise.status)|trans }}</span>
+        {{ 'exercise.on'|trans({'%date%': exercise.scheduledOn|date('d/m/Y')}) }}
+    </p>
+    <h2>{{ 'exercise.scenario'|trans }}</h2>
+    <div class="article">{{ exercise.scenario|nl2br }}</div>
+
+    <h2>{{ 'exercise.participants'|trans }}</h2>
+    <ul>
+        {% for participant in exercise.participants %}
+            <li>{{ participant.displayName }}</li>
+        {% else %}
+            <li>{{ 'exercise.no_participant'|trans }}</li>
+        {% endfor %}
+    </ul>
+    {% if exercise.registered %}
+        <p><span class="badge">{{ 'exercise.you_are_registered'|trans }}</span></p>
+    {% elseif exercise.status != 'finished' %}
+        <form method="post" action="{{ path('exercise_register', {id: exercise.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('register-' ~ exercise.id) }}">
+            <button type="submit">{{ 'exercise.register'|trans }}</button>
+        </form>
+    {% endif %}
+
+    {% if exercise.transitions is not empty %}
+        <h2>{{ 'exercise.conduct'|trans }}</h2>
+        {% for transition in exercise.transitions %}
+            <form method="post" action="{{ path('exercise_conduct', {id: exercise.id}) }}" class="inline">
+                <input type="hidden" name="transition" value="{{ transition }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('conduct-' ~ exercise.id) }}">
+                <button type="submit">{{ ('exercise.transitions.' ~ transition)|trans }}</button>
+            </form>
+        {% endfor %}
+    {% endif %}
+
+    <h2>{{ 'exercise.inject.title'|trans }}</h2>
+    <table>
+        <thead><tr><th>{{ 'exercise.inject.offset_short'|trans }}</th><th>{{ 'exercise.inject.title_field'|trans }}</th><th>{{ 'exercise.inject.message'|trans }}</th><th></th></tr></thead>
+        <tbody>
+            {% for inject in exercise.injects %}
+                <tr>
+                    <td>{{ inject.offsetLabel }}</td>
+                    <td>{{ inject.title }}</td>
+                    <td>{{ inject.message|nl2br }}</td>
+                    <td>
+                        {% if inject.releasedAt %}
+                            <span class="badge">{{ 'exercise.inject.released_at'|trans({'%time%': inject.releasedAt|date('H:i')}) }}</span>
+                        {% elseif exercise.canManage and exercise.status == 'running' %}
+                            <form method="post" action="{{ path('exercise_release_inject', {exerciseId: exercise.id, id: inject.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('release-' ~ inject.id) }}">
+                                <button type="submit">{{ 'exercise.inject.release'|trans }} « {{ inject.title }} »</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">{{ 'exercise.inject.none'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if exercise.canManage and exercise.status != 'finished' %}
+        <h3>{{ 'exercise.inject.schedule'|trans }}</h3>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'exercise.inject.schedule_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
+
+    <h2>{{ 'exercise.timeline'|trans }}</h2>
+    <ol class="timeline">
+        {% for entry in exercise.timeline %}
+            <li><strong>{{ entry.at|date('H:i') }}</strong> {{ ('exercise.events.' ~ entry.event)|trans }}{% if entry.label %} : {{ entry.label }}{% endif %}</li>
+        {% else %}
+            <li>{{ 'exercise.timeline_empty'|trans }}</li>
+        {% endfor %}
+    </ol>
+
+    {% if exercise.status == 'finished' %}
+        <h2>{{ 'exercise.lesson.title'|trans }}</h2>
+        {% for lesson in exercise.lessons %}
+            <twig:Card title="{{ ('exercise.lesson.kinds.' ~ lesson.kind)|trans }}">
+                <p>{{ lesson.content|nl2br }}</p>
+                {% if lesson.articleId %}
+                    <p><a href="{{ path('knowledge_show', {id: lesson.articleId}) }}">{{ 'exercise.lesson.see_article'|trans }}</a></p>
+                {% elseif exercise.canManage %}
+                    <form method="post" action="{{ path('exercise_capitalise_lesson', {exerciseId: exercise.id, id: lesson.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('capitalise-' ~ lesson.id) }}">
+                        <div class="field">
+                            <label for="title-{{ lesson.id }}">{{ 'exercise.lesson.article_title'|trans }}</label>
+                            <input id="title-{{ lesson.id }}" name="title" required maxlength="120" value="{{ ('RETEX · ' ~ exercise.title)|slice(0, 120) }}">
+                        </div>
+                        <button type="submit">{{ 'exercise.lesson.capitalise'|trans }}</button>
+                    </form>
+                {% endif %}
+            </twig:Card>
+        {% else %}
+            <p>{{ 'exercise.lesson.none'|trans }}</p>
+        {% endfor %}
+        {% if exercise.canManage %}
+            <h3>{{ 'exercise.lesson.record'|trans }}</h3>
+            {{ form_start(lessonForm) }}
+                {% for child in lessonForm %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+                <button type="submit">{{ 'exercise.lesson.record_submit'|trans }}</button>
+            {{ form_end(lessonForm) }}
+        {% endif %}
+    {% endif %}
+{% endblock %}

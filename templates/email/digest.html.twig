@@ -1,0 +1,8 @@
+<p>{{ 'digest.greeting'|trans({'%name%': name}) }}</p>
+<p>{{ 'digest.intro'|trans }}</p>
+<ul>
+    {% for notification in notifications %}
+        <li>{{ ('notification.types.' ~ notification.type)|trans({'%subject%': notification.subject}) }}</li>
+    {% endfor %}
+</ul>
+<p><a href="{{ url('notifications') }}">{{ 'digest.open'|trans }}</a></p>

@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'membership.apply_to'|trans({'%name%': structure.name}) }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'membership.apply_to'|trans({'%name%': structure.name}) }}</h1>
+    <form method="post">
+        <div class="field">
+            <label for="motivation">{{ 'membership.motivation'|trans }}</label>
+            <textarea id="motivation" name="motivation" rows="6" required maxlength="2000"></textarea>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('apply-' ~ structure.id) }}">
+        <button type="submit">{{ 'membership.submit'|trans }}</button>
+    </form>
+{% endblock %}

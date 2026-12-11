@@ -10,7 +10,11 @@ reasons.
 - **Layers** (`src/Domain`, `src/Application`, `src/Infrastructure`): dependencies point inwards only.
   `src/Domain` is pure PHP: no Symfony, Doctrine, API Platform or PSR class, no attribute from them.
   `make deptrac` enforces it.
-- **No controllers, no `src/Entity`**: HTTP goes through API Platform resources in
+- **Web pages** (ADR 0019): Symfony UX (AssetMapper, Stimulus, Turbo, Twig/Live Components) in
+  `src/Infrastructure/Presentation/Web/{Controller,Form,Component}/<Feature>/`, invokable controllers
+  that only call a use case; pages are localised (`/fr`, `/en`, `translations/`). Behat scenarios are
+  written in French (`features/`, ADR 0018).
+- **No `src/Entity`, no controller outside the Web layer**: the JSON API goes through API Platform resources in
   `src/Infrastructure/Presentation/ApiPlatform/V1/Resource/<Feature>/` with Input/Output DTOs, and
   thin providers/processors in `.../V1/State/{Provider,Processor}/<Feature>/` that call a use case.
   No business decision and no `try/catch` in them.
@@ -21,8 +25,8 @@ reasons.
 - **Value Objects** for every business scalar (`final readonly`, validated in the constructor, throwing
   `App\Domain\Exception\InvalidValueException`). Never throw `\InvalidArgumentException` in the Domain
   or Application layers.
-- **Business exceptions** extend `NotFoundException` (404), `AlreadyExistException` (409) or
-  `InvalidDataException` (422); the HTTP mapping lives only in `config/packages/api_platform.yaml`.
+- **Business exceptions** extend `NotFoundException` (404), `AlreadyExistException` (409),
+  `InvalidDataException` (422) or `ForbiddenException` (403); the HTTP mapping lives only in `config/packages/api_platform.yaml`.
   Messages never contain personal data.
 - **Doctrine**: entities are mapped in XML in `src/Infrastructure/Persistence/Doctrine/Mapping/`, never
   with attributes; one DBAL type per stored Value Object in `.../Doctrine/Type/`; repositories in
@@ -32,8 +36,8 @@ reasons.
   `src/Infrastructure/<Concern>/<Technology>/`, bound in `config/services.yaml` (the composition root —
   the one place where YAML service definitions are expected). No `Service`, `Helper`, `Utils`, `Manager`
   folder or class name.
-- **Done means** `make test` is green (Deptrac + PHPStan level max + PHPUnit) and the feature has unit
-  tests (Domain, use case) and API tests for each status code. `GET /api/v1/health` must keep working.
+- **Done means** `make test` is green (Deptrac + PHPStan level max + PHPUnit + Behat) and the feature has unit
+  tests (Domain, use case), API tests for each status code and a French Behat scenario. `GET /api/v1/health` must keep working.
 - Commands run in the `php` container: use the `Makefile` targets (`make help`), or
   `docker compose exec php bin/console ...` instead of `symfony serve`.
 

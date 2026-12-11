@@ -1,0 +1,17 @@
+{# Content blocks of the article form (`blocks` Stimulus controller, declared on the form). #}
+<fieldset>
+    <legend>{{ 'publication.blocks'|trans }}</legend>
+    <div data-blocks-target="list">
+        {% for block in form.blocks %}
+            <div class="content-block" data-block>
+                {% for child in block %}{{ form_row(child) }}{% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+    <p class="block-add" hidden data-blocks-target="adders">
+        {% for type in ['paragraph', 'heading', 'image', 'quote', 'video'] %}
+            <button type="button" class="secondary" data-action="blocks#add" data-blocks-type-param="{{ type }}">+ {{ ('publication.block.types.' ~ type)|trans }}</button>
+        {% endfor %}
+    </p>
+    {% do form.blocks.setRendered %}
+</fieldset>
