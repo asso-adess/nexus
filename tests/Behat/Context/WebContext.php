@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Behat\Context;
 
 use App\Infrastructure\Persistence\Doctrine\Fixtures\DemoImages;
+use App\Infrastructure\Security\Totp\Rfc6238OneTimePassword;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
@@ -56,6 +57,24 @@ final class WebContext implements Context
     public function fill(string $field, string $value): void
     {
         $this->fields[$field] = $this->api->interpolate($value);
+    }
+
+    /**
+     * Plays the authenticator application: the secret is read on the activation page, then each
+     * code is the one of the next time step, so that no code is ever reused.
+     */
+    #[When('je remplis :field avec le code de mon application d\'authentification')]
+    public function fillOneTimePassword(string $field): void
+    {
+        $shown = $this->browser->client()->getCrawler()->filter('[data-testid="secret"]');
+        if ($shown->count() > 0) {
+            $this->storage->set('totp_secret', trim($shown->text()));
+            $this->storage->set('totp_uses', '0');
+        }
+        $secret = $this->storage->get('totp_secret');
+        $uses = (int) $this->storage->get('totp_uses');
+        $this->storage->set('totp_uses', (string) ($uses + 1));
+        $this->fields[$field] = Rfc6238OneTimePassword::code(Rfc6238OneTimePassword::base32Decode($secret), intdiv(time(), 30) + min($uses, 1));
     }
 
     #[When('je joins une image de :width par :height pixels dans :field')]

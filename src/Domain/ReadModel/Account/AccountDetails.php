@@ -16,6 +16,7 @@ final readonly class AccountDetails
         public bool $platformAdmin,
         public string $preferredLanguage,
         public \DateTimeImmutable $createdAt,
+        public bool $secondFactor = false,
     ) {}
 
     public static function fromAccount(Account $account): self
@@ -28,6 +29,7 @@ final readonly class AccountDetails
             $account->isPlatformAdmin(),
             $account->preferredLanguage()->value(),
             $account->createdAt(),
+            $account->hasSecondFactor(),
         );
     }
 }

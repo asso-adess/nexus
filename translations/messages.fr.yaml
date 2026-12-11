@@ -114,18 +114,21 @@ admin:
             suspend: Suspendre
             reinstate: Réactiver
             revoke_sessions: Fermer ses sessions
+            reset_second_factor: Réinitialiser la double authentification
         reviewed:
             validate: Le compte a été validé.
             reject: Le compte a été refusé.
             suspend: Le compte a été suspendu.
             reinstate: Le compte a été réactivé.
         sessions_revoked: Les sessions ouvertes du compte ont été fermées.
+        second_factor_reset: La double authentification du compte a été réinitialisée ; ses sessions sont fermées.
 member:
     space:
         title: Mon espace
         structures: Mes structures
         no_structure: Vous n'êtes encore membre d'aucune structure.
         revoke_sessions: Se déconnecter de tous mes appareils
+        second_factor: Double authentification
         revoke_sessions_help: Ferme toutes vos sessions ouvertes, y compris celle-ci (appareil perdu, ordinateur partagé).
 decision:
     title: Historique des décisions
@@ -150,6 +153,7 @@ decision:
         habilitation_changed: Rôle modifié
         habilitation_revoked: Rôle retiré
         sessions_revoked: Sessions fermées
+        second_factor_reset: Double authentification réinitialisée
 habilitation:
     role: Rôle
     since: Depuis le
@@ -670,3 +674,24 @@ media:
     upload: Téléverser
     uploaded: L'image a été ajoutée à la médiathèque.
     none: La médiathèque est vide.
+second_factor:
+    title: Double authentification
+    intro: Après votre mot de passe, un code à usage unique de votre application d'authentification (FreeOTP, Aegis, Google Authenticator…) vous sera demandé.
+    code: Code de vérification
+    state_on: Double authentification active
+    state_off: Double authentification inactive
+    propose: Activer la double authentification
+    enrollment: Ajoutez le compte à votre application
+    enrollment_help: Saisissez la clé ci-dessous dans votre application d'authentification (ou ouvrez le lien sur votre téléphone), puis entrez le code à 6 chiffres qu'elle affiche.
+    secret: "Clé :"
+    open_app: Ouvrir dans l'application d'authentification
+    activate: Confirmer et activer
+    activated: La double authentification est active.
+    recovery_codes: Codes de secours
+    recovery_codes_help: Conservez ces codes en lieu sûr. Chacun remplace une fois le code de l'application si vous perdez votre téléphone. Ils ne seront plus affichés.
+    deactivate: Désactiver la double authentification
+    deactivated: La double authentification est désactivée.
+    challenge:
+        title: Vérification en deux étapes
+        help: Entrez le code affiché par votre application d'authentification, ou un code de secours.
+        submit: Vérifier

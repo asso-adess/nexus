@@ -47,6 +47,14 @@ final class DecisionRecord
         return new self($id, DecisionKind::SessionsRevoked, $accountId, null, null, null, $decidedBy, $now);
     }
 
+    /**
+     * A platform administrator removed the second factor of an account (lost device), at the request of its owner.
+     */
+    public static function secondFactorReset(DecisionRecordId $id, AccountId $accountId, AccountId $decidedBy, \DateTimeImmutable $now): self
+    {
+        return new self($id, DecisionKind::SecondFactorReset, $accountId, null, null, null, $decidedBy, $now);
+    }
+
     public static function membershipDecided(DecisionRecordId $id, AccountId $accountId, StructureId $structureId, bool $accepted, AccountId $decidedBy, \DateTimeImmutable $now): self
     {
         return new self($id, $accepted ? DecisionKind::MembershipAccepted : DecisionKind::MembershipRejected, $accountId, $structureId, null, null, $decidedBy, $now);

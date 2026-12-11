@@ -27,6 +27,14 @@ them.
    Symfony roles (issue #19). The first platform administrator is created with
    `bin/console app:account:create-admin`.
 
+5. **Second factor** (issue #95): an account may add time-based one-time passwords (RFC 6238,
+   behind `OneTimePasswordInterface`, implemented without a third-party library) and single-use
+   recovery codes. After the password, `SecondFactorGate` marks the session as waiting for the code
+   and refuses everything else (redirection for pages, 401 for the API) until
+   `VerifySecondFactorUseCase` accepts a code; a time step is never accepted twice. **Remote
+   sign-out** (issue #94): each account carries a session generation, increased when its sessions
+   are revoked, and `SecurityUserProvider` refuses a session opened under a former generation.
+
 ## Consequences
 
 ### Positive

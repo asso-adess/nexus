@@ -16,10 +16,11 @@ final readonly class AccountOutput
         public bool $platformAdmin,
         public string $preferredLanguage,
         public string $createdAt,
+        public bool $secondFactor = false,
     ) {}
 
     public static function fromReadModel(AccountDetails $account): self
     {
-        return new self($account->id, $account->email, $account->displayName, $account->status, $account->platformAdmin, $account->preferredLanguage, $account->createdAt->format(\DATE_ATOM));
+        return new self($account->id, $account->email, $account->displayName, $account->status, $account->platformAdmin, $account->preferredLanguage, $account->createdAt->format(\DATE_ATOM), $account->secondFactor);
     }
 }

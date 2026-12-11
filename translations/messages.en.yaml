@@ -114,18 +114,21 @@ admin:
             suspend: Suspend
             reinstate: Reinstate
             revoke_sessions: Close sessions
+            reset_second_factor: Reset two-factor authentication
         reviewed:
             validate: The account has been validated.
             reject: The account has been rejected.
             suspend: The account has been suspended.
             reinstate: The account has been reinstated.
         sessions_revoked: The open sessions of the account have been closed.
+        second_factor_reset: The two-factor authentication of the account has been reset; its sessions are closed.
 member:
     space:
         title: My space
         structures: My structures
         no_structure: You are not a member of any structure yet.
         revoke_sessions: Sign out of all my devices
+        second_factor: Two-factor authentication
         revoke_sessions_help: Closes all your open sessions, this one included (lost device, shared computer).
 decision:
     title: Decision history
@@ -150,6 +153,7 @@ decision:
         habilitation_changed: Role changed
         habilitation_revoked: Role withdrawn
         sessions_revoked: Sessions closed
+        second_factor_reset: Two-factor authentication reset
 habilitation:
     role: Role
     since: Since
@@ -670,3 +674,24 @@ media:
     upload: Upload
     uploaded: The image was added to the media library.
     none: The media library is empty.
+second_factor:
+    title: Two-factor authentication
+    intro: After your password, a one-time code from your authenticator application (FreeOTP, Aegis, Google Authenticator…) will be asked.
+    code: Verification code
+    state_on: Two-factor authentication active
+    state_off: Two-factor authentication inactive
+    propose: Activate two-factor authentication
+    enrollment: Add the account to your application
+    enrollment_help: Type the key below in your authenticator application (or open the link on your phone), then enter the 6-digit code it shows.
+    secret: "Key:"
+    open_app: Open in the authenticator application
+    activate: Confirm and activate
+    activated: Two-factor authentication is active.
+    recovery_codes: Recovery codes
+    recovery_codes_help: Keep these codes in a safe place. Each one replaces the application code once if you lose your phone. They will not be shown again.
+    deactivate: Deactivate two-factor authentication
+    deactivated: Two-factor authentication is deactivated.
+    challenge:
+        title: Two-step verification
+        help: Enter the code shown by your authenticator application, or a recovery code.
+        submit: Verify
