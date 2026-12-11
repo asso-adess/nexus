@@ -19,6 +19,12 @@
                             <button type="submit" class="{{ transition in ['reject', 'suspend'] ? 'danger' : '' }}">{{ ('admin.accounts.action.' ~ transition)|trans }}</button>
                         </form>
                     {% endfor %}
+                    {% if account.status == 'active' and account.id != app.user.id %}
+                        <form method="post" action="{{ path('admin_account_revoke_sessions', {id: account.id, statut: account.status}) }}" class="inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('revoke-sessions-' ~ account.id) }}">
+                            <button type="submit">{{ 'admin.accounts.action.revoke_sessions'|trans }}</button>
+                        </form>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}

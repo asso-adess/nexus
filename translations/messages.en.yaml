@@ -112,16 +112,20 @@ admin:
             reject: Reject
             suspend: Suspend
             reinstate: Reinstate
+            revoke_sessions: Close sessions
         reviewed:
             validate: The account has been validated.
             reject: The account has been rejected.
             suspend: The account has been suspended.
             reinstate: The account has been reinstated.
+        sessions_revoked: The open sessions of the account have been closed.
 member:
     space:
         title: My space
         structures: My structures
         no_structure: You are not a member of any structure yet.
+        revoke_sessions: Sign out of all my devices
+        revoke_sessions_help: Closes all your open sessions, this one included (lost device, shared computer).
 decision:
     title: Decision history
     mine: My history
@@ -144,6 +148,7 @@ decision:
         habilitation_granted: Role granted
         habilitation_changed: Role changed
         habilitation_revoked: Role withdrawn
+        sessions_revoked: Sessions closed
 habilitation:
     role: Role
     since: Since

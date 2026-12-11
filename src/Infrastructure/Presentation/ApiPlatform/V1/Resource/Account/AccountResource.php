@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Account\RegisterAccountProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Account\ReviewAccountProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Account\RevokeSessionsProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\ListAccountsProvider;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\MeProvider;
 
@@ -41,6 +42,17 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Account\MeProv
             output: AccountOutput::class,
             read: false,
             processor: ReviewAccountProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/accounts/{id}/sessions/revoke',
+            openapi: new Operation(tags: self::TAGS, summary: 'Close every open session of an account (the person themselves or a platform administrator)'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: false,
+            output: AccountOutput::class,
+            read: false,
+            deserialize: false,
+            processor: RevokeSessionsProcessor::class,
         ),
         new Get(
             uriTemplate: '/me',

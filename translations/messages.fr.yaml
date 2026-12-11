@@ -112,16 +112,20 @@ admin:
             reject: Refuser
             suspend: Suspendre
             reinstate: Réactiver
+            revoke_sessions: Fermer ses sessions
         reviewed:
             validate: Le compte a été validé.
             reject: Le compte a été refusé.
             suspend: Le compte a été suspendu.
             reinstate: Le compte a été réactivé.
+        sessions_revoked: Les sessions ouvertes du compte ont été fermées.
 member:
     space:
         title: Mon espace
         structures: Mes structures
         no_structure: Vous n'êtes encore membre d'aucune structure.
+        revoke_sessions: Se déconnecter de tous mes appareils
+        revoke_sessions_help: Ferme toutes vos sessions ouvertes, y compris celle-ci (appareil perdu, ordinateur partagé).
 decision:
     title: Historique des décisions
     mine: Mon historique
@@ -144,6 +148,7 @@ decision:
         habilitation_granted: Rôle attribué
         habilitation_changed: Rôle modifié
         habilitation_revoked: Rôle retiré
+        sessions_revoked: Sessions fermées
 habilitation:
     role: Rôle
     since: Depuis le

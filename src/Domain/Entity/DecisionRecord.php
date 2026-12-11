@@ -39,6 +39,14 @@ final class DecisionRecord
         return new self($id, DecisionKind::ofAccountTransition($transition), $accountId, null, self::value($previous->value), self::value($status->value), $decidedBy, $now);
     }
 
+    /**
+     * Every open session of the account was closed, by the person themselves or a platform administrator.
+     */
+    public static function sessionsRevoked(DecisionRecordId $id, AccountId $accountId, AccountId $decidedBy, \DateTimeImmutable $now): self
+    {
+        return new self($id, DecisionKind::SessionsRevoked, $accountId, null, null, null, $decidedBy, $now);
+    }
+
     public static function membershipDecided(DecisionRecordId $id, AccountId $accountId, StructureId $structureId, bool $accepted, AccountId $decidedBy, \DateTimeImmutable $now): self
     {
         return new self($id, $accepted ? DecisionKind::MembershipAccepted : DecisionKind::MembershipRejected, $accountId, $structureId, null, null, $decidedBy, $now);
