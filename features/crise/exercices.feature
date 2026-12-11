@@ -54,3 +54,19 @@ Fonctionnalité: Exercices de simulation
     Étant donné je suis connecté en tant que "lea@adess.test"
     Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/exercises"
     Alors le code de réponse est 403
+
+  Scénario: Fermé, Global Crisis n'est plus proposé dans les menus
+    Étant donné ADESS Global Crisis est fermé dans cet environnement
+    Et je suis connecté en tant que "lea@adess.test"
+    Quand je visite la page "/fr/mon-espace"
+    Alors je vois "ADESS France"
+    Et je ne vois pas "Exercices"
+    Quand je visite la page "/fr/"
+    Alors je vois "Fermé, hors démonstration isolée"
+
+  Scénario: En démonstration isolée, Global Crisis est proposé dans les menus
+    Étant donné je suis connecté en tant que "lea@adess.test"
+    Quand je visite la page "/fr/mon-espace"
+    Alors je vois "Exercices"
+    Quand je visite la page "/fr/"
+    Alors je ne vois pas "Fermé, hors démonstration isolée"

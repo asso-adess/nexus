@@ -17,7 +17,7 @@
             {% for habilitation in habilitations %}
                 <twig:Card title="{{ habilitation.structureName }}">
                     <p><span class="badge">{{ ('habilitation.roles.' ~ habilitation.role)|trans }}</span></p>
-                    <p><a href="{{ path('structure_exercises', {id: habilitation.structureId}) }}">{{ 'exercise.title'|trans }}</a></p>
+                    {% if component_open('global_crisis') %}<p><a href="{{ path('structure_exercises', {id: habilitation.structureId}) }}">{{ 'exercise.title'|trans }}</a></p>{% endif %}
                     <p><a href="{{ path('structure_studies', {id: habilitation.structureId}) }}">{{ 'study.title'|trans }}</a></p>
                     {% if habilitation.role != 'member' %}
                         <p><a href="{{ path('structure_projects', {id: habilitation.structureId}) }}">{{ 'project.title'|trans }}</a></p>

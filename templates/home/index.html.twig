@@ -27,11 +27,19 @@
         </div>
         <div class="grid">
             {% for component, href in components %}
-                <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}" href="{{ href }}" class="card card-link component tone-{{ tones[component] }}">
-                    <span class="icon" aria-hidden="true">{% include 'home/_icon.html.twig' with {name: component} %}</span>
-                    <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
-                    <span class="go" aria-hidden="true">{{ 'home.open'|trans }} →</span>
-                </twig:Card>
+                {% if component == 'crisis' and not component_open('global_crisis') %}
+                    <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}" class="card component tone-{{ tones[component] }}">
+                        <span class="icon" aria-hidden="true">{% include 'home/_icon.html.twig' with {name: component} %}</span>
+                        <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
+                        <p><span class="badge">{{ 'home.closed'|trans }}</span></p>
+                    </twig:Card>
+                {% else %}
+                    <twig:Card title="{{ ('component.' ~ component ~ '.name')|trans }}" href="{{ href }}" class="card card-link component tone-{{ tones[component] }}">
+                        <span class="icon" aria-hidden="true">{% include 'home/_icon.html.twig' with {name: component} %}</span>
+                        <p>{{ ('component.' ~ component ~ '.description')|trans }}</p>
+                        <span class="go" aria-hidden="true">{{ 'home.open'|trans }} →</span>
+                    </twig:Card>
+                {% endif %}
             {% endfor %}
         </div>
     </section>
