@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Exception\Activation;
+
+use App\Domain\Exception\ForbiddenException;
+
+final class ComponentClosedException extends ForbiddenException
+{
+    public static function globalCrisis(): self
+    {
+        return new self('ADESS Global Crisis is closed: it opens once member organisations, their habilitated representatives and their spaces are operational and validated.');
+    }
+}

@@ -44,3 +44,13 @@ Fonctionnalité: Exercices de simulation
     Et je vois "Léa Bénévole"
     Quand j'envoie une requête "POST" sur "/api/v1/exercises/{exercice}/registrations"
     Alors le code de réponse est 409
+
+  Scénario: ADESS Global Crisis reste fermé hors d'une démonstration isolée
+    Étant donné ADESS Global Crisis est fermé dans cet environnement
+    Et je suis connecté en tant que "coord@adess.test"
+    Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/exercises"
+    Alors le code de réponse est 403
+    Et la réponse contient "detail" égal à "ADESS Global Crisis is closed: it opens once member organisations, their habilitated representatives and their spaces are operational and validated."
+    Étant donné je suis connecté en tant que "lea@adess.test"
+    Quand j'envoie une requête "GET" sur "/api/v1/structures/{structure_ADESS_FR}/exercises"
+    Alors le code de réponse est 403

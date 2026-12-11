@@ -11,12 +11,13 @@ use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Knowledge\KnowledgeArticleNotFoundException;
 use App\Domain\Port\Repository\KnowledgeArticleRepositoryInterface;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
-use App\Domain\ValueObject\Knowledge\ArticleStatus;
 use App\Domain\ValueObject\Knowledge\KnowledgeArticleId;
 
 /**
  * Reading and qualification rules of knowledge articles. The author and the coordinators of the
- * article's structure always read it; others read it once validated, according to its diffusion level.
+ * article's structure always read it; others read it once validated, according to the level at
+ * which it is actually diffused (outside its structure only once that diffusion is authorised).
+ * Administering the platform opens no article: only a habilitation does.
  */
 final readonly class KnowledgeAccess
 {
@@ -30,15 +31,18 @@ final readonly class KnowledgeAccess
         if (null !== $reader && ($article->isWrittenBy($reader->id()) || $this->canCurate($reader, $article))) {
             return true;
         }
-        if (ArticleStatus::Validated !== $article->status()) {
+        $level = $article->effectiveLevel();
+        if (null === $level) {
             return false;
         }
-        $level = $article->level();
         if (!$level->requiresAccount()) {
             return true;
         }
         if (null === $reader) {
             return false;
+        }
+        if ($level->requiresNetworkMembership()) {
+            return $this->accessControl->isNetworkMember($reader);
         }
         $role = $level->requiredRole();
 
@@ -51,6 +55,16 @@ final readonly class KnowledgeAccess
     public function canCurate(Account $reader, KnowledgeArticle $article): bool
     {
         return $this->accessControl->has($reader, $article->structureId(), HabilitationRole::Coordinator);
+    }
+
+    /**
+     * Administrators of the article's structure decide its use beyond the validation of its
+     * content: its diffusion outside the structure, and its processing by an AI provider. The same
+     * person may also have validated it, when they hold both authorisations.
+     */
+    public function canDecideUse(?Account $reader, KnowledgeArticle $article): bool
+    {
+        return null !== $reader && $this->accessControl->has($reader, $article->structureId(), HabilitationRole::Admin);
     }
 
     /**

@@ -17,9 +17,18 @@ final class FakeLanguageModel implements LanguageModelInterface
 {
     private static bool $available = false;
 
+    /** Texts received, to prove what was (or was not) sent to the provider. */
+    private static int $received = 0;
+
     public static function enable(bool $available = true): void
     {
         self::$available = $available;
+        self::$received = 0;
+    }
+
+    public static function received(): int
+    {
+        return self::$received;
     }
 
     public function isEnabled(): bool
@@ -32,6 +41,7 @@ final class FakeLanguageModel implements LanguageModelInterface
         if (!self::$available) {
             throw LanguageModelUnavailableException::disabled();
         }
+        ++self::$received;
         $lines = preg_split('/\R+/u', trim($prompt->text)) ?: [];
         $body = trim(implode(' ', \array_slice($lines, 1))) ?: trim($prompt->text);
         $first = preg_split('/(?<=[.!?])\s/u', $body)[0] ?? $body;

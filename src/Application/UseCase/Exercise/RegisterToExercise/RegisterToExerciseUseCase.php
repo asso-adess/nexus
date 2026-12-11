@@ -9,6 +9,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\AlreadyRegisteredException;
 use App\Domain\Exception\Exercise\ExerciseClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
@@ -42,6 +43,7 @@ final readonly class RegisterToExerciseUseCase implements UseCaseInterface
      * @throws ExerciseClosedException
      * @throws AlreadyRegisteredException
      * @throws AccountNotFoundException
+     * @throws ComponentClosedException
      * @throws InvalidValueException
      */
     public function execute(UseCaseRequestInterface $request): RegisterToExerciseResponse

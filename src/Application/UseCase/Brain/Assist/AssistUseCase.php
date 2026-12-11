@@ -157,9 +157,6 @@ final readonly class AssistUseCase implements UseCaseInterface
      */
     private function requireCoordinator(Account $actor): void
     {
-        if ($actor->isPlatformAdmin()) {
-            return;
-        }
         foreach ($this->habilitations->ofAccount($actor->id()) as $habilitation) {
             if ($habilitation->role()->includes(HabilitationRole::Coordinator)) {
                 return;

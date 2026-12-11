@@ -28,6 +28,11 @@ final readonly class DoctrineMediaRepository implements MediaRepositoryInterface
         return $this->entityManager->find(Media::class, $id->value()) ?? throw MediaNotFoundException::withId($id->value());
     }
 
+    public function getByStorageKey(string $storageKey): Media
+    {
+        return $this->entityManager->getRepository(Media::class)->findOneBy(['storageKey' => $storageKey]) ?? throw MediaNotFoundException::withId($storageKey);
+    }
+
     public function ofStructure(StructureId $structureId): array
     {
         return $this->entityManager->getRepository(Media::class)->findBy(['structureId' => $structureId], ['createdAt' => 'DESC', 'id' => 'DESC']);

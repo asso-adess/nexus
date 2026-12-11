@@ -34,8 +34,9 @@ use App\Domain\ValueObject\Structure\StructureId;
 
 /**
  * An administrator of a structure gives a role in that structure to an active
- * account, or changes it. They manage their own structure only. Each
- * decision is kept in the history, with the role it replaces.
+ * account, or changes it. They manage their own structure only, and never their
+ * own habilitation: nobody grants themselves an access. Each decision is kept
+ * in the history, with the role it replaces.
  *
  * @implements UseCaseInterface<GrantHabilitationRequest, GrantHabilitationResponse>
  */
@@ -72,12 +73,15 @@ final readonly class GrantHabilitationUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw StructureNotFoundException::withId($request->structureId);
         }
-        $this->accessControl->require($actor, $structure->id(), HabilitationRole::Admin);
+        $this->accessControl->requireAdministrativeRight($actor, $structure->id(), HabilitationRole::Admin);
         $role = HabilitationRole::tryFrom($request->role) ?? throw new InvalidValueException('The role must be member, coordinator or admin.');
 
         $account = str_contains($request->account, '@')
             ? ($this->accounts->findByEmail(new EmailAddress($request->account)) ?? throw AccountNotFoundException::withEmail())
             : $this->accounts->get(AccountId::make($request->account, $this->idValidator));
+        if ($account->id()->equals($actor->id())) {
+            throw ActionNotAllowedException::selfGrant();
+        }
         if (!$account->isActive()) {
             throw InvalidHabilitationException::inactiveAccount();
         }

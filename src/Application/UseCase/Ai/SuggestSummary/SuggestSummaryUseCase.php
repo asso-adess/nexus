@@ -11,6 +11,7 @@ use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\AiSuggestion;
 use App\Domain\Exception\Ai\AiBudgetExhaustedException;
+use App\Domain\Exception\Ai\ConfidentialContentException;
 use App\Domain\Exception\Ai\LanguageModelUnavailableException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Knowledge\KnowledgeArticleNotFoundException;
@@ -23,6 +24,7 @@ use App\Domain\Port\Repository\AiSuggestionRepositoryInterface;
 use App\Domain\ReadModel\Ai\SuggestionDetails;
 use App\Domain\ValueObject\Ai\AiSuggestionId;
 use App\Domain\ValueObject\Ai\Prompt;
+use App\Domain\ValueObject\Knowledge\DiffusionLevel;
 use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
 
@@ -52,6 +54,7 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
      * @param SuggestSummaryRequest $request
      *
      * @throws ActionNotAllowedException
+     * @throws ConfidentialContentException
      * @throws KnowledgeArticleNotFoundException
      * @throws LanguageModelUnavailableException
      * @throws AiBudgetExhaustedException
@@ -63,6 +66,12 @@ final readonly class SuggestSummaryUseCase implements UseCaseInterface
         $article = $this->knowledgeAccess->load($actor, $request->articleId);
         if (!$this->knowledgeAccess->canEdit($actor, $article)) {
             throw ActionNotAllowedException::missingRole('coordinator');
+        }
+        if (DiffusionLevel::Public !== $article->level()) {
+            throw ConfidentialContentException::notPublic();
+        }
+        if (!$article->mayBeProcessedByAi()) {
+            throw ConfidentialContentException::processingNotAllowed();
         }
 
         if (!$this->languageModel->isEnabled()) {

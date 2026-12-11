@@ -60,4 +60,42 @@
             </form>
         {% endfor %}
     {% endif %}
+    {% if article.canEdit or article.canDecideUse %}
+        <h2>{{ 'knowledge.use.title'|trans }}</h2>
+        <p class="muted">{{ 'knowledge.use.help'|trans }}</p>
+        <p>
+            {{ 'knowledge.use.effective'|trans }} :
+            <span class="badge">{{ article.effectiveLevel ? ('knowledge.levels.' ~ article.effectiveLevel)|trans : 'knowledge.use.not_diffused'|trans }}</span>
+            {% if article.level in ['members', 'public'] %}
+                <span class="badge">{{ article.authorisedLevel ? 'knowledge.use.authorised'|trans : 'knowledge.use.not_authorised'|trans }}</span>
+            {% endif %}
+            {% if article.level == 'public' %}
+                <span class="badge">{{ article.aiProcessingAllowed ? 'knowledge.use.ai_allowed'|trans : 'knowledge.use.ai_forbidden'|trans }}</span>
+            {% endif %}
+        </p>
+        {% if article.canDecideUse %}
+            {% set decisions = [] %}
+            {% if article.level in ['members', 'public'] %}
+                {% if article.authorisedLevel %}{% set decisions = decisions|merge(['withdraw_diffusion']) %}{% elseif article.status == 'validated' %}{% set decisions = decisions|merge(['authorise_diffusion']) %}{% endif %}
+            {% endif %}
+            {% if article.level == 'public' %}
+                {% set decisions = decisions|merge([article.aiProcessingAllowed ? 'forbid_ai' : 'allow_ai']) %}
+            {% endif %}
+            {% for decision in decisions %}
+                <form method="post" action="{{ path('knowledge_decide_use', {id: article.id}) }}" class="inline">
+                    <input type="hidden" name="decision" value="{{ decision }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('use-' ~ article.id) }}">
+                    <button type="submit" class="{{ decision in ['withdraw_diffusion', 'forbid_ai'] ? 'secondary' }}">{{ ('knowledge.use.actions.' ~ decision)|trans }}</button>
+                </form>
+            {% endfor %}
+        {% endif %}
+        {% if article.decisions is not empty %}
+            <h3>{{ 'knowledge.use.history'|trans }}</h3>
+            <ul>
+                {% for decision in article.decisions %}
+                    <li>{{ decision.decidedAt|date('d/m/Y H:i') }} · {{ ('knowledge.use.kinds.' ~ decision.kind)|trans }} ({{ ('knowledge.levels.' ~ decision.scope)|trans }}) {{ 'knowledge.use.by'|trans({'%name%': decision.decidedByName}) }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endif %}
 {% endblock %}

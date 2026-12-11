@@ -24,6 +24,11 @@
 	root /app/public
 	encode zstd br gzip
 
+	# Media libraries are served by the application after an access check (/media/...). Files
+	# left under the former public directory are never served directly (LOT 01, step 2).
+	@legacyUploads path /uploads/*
+	respond @legacyUploads 404
+
 	mercure {
 		# Share the hub between the addresses listed in SERVER_NAME (e.g. "localhost, php:80")
 		name default

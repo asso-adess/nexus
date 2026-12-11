@@ -20,6 +20,8 @@ use App\Application\UseCase\Exercise\ScheduleInject\ScheduleInjectRequest;
 use App\Application\UseCase\Exercise\ScheduleInject\ScheduleInjectUseCase;
 use App\Application\UseCase\Knowledge\ClassifyArticle\ClassifyArticleRequest;
 use App\Application\UseCase\Knowledge\ClassifyArticle\ClassifyArticleUseCase;
+use App\Application\UseCase\Knowledge\DecideArticleUse\DecideArticleUseRequest;
+use App\Application\UseCase\Knowledge\DecideArticleUse\DecideArticleUseUseCase;
 use App\Application\UseCase\Knowledge\QualifyArticle\QualifyArticleRequest;
 use App\Application\UseCase\Knowledge\QualifyArticle\QualifyArticleUseCase;
 use App\Application\UseCase\Knowledge\WriteArticle\WriteArticleRequest;
@@ -55,6 +57,7 @@ final class KnowledgeFixtures extends Fixture implements DependentFixtureInterfa
         private readonly WriteArticleUseCase $writeArticle,
         private readonly QualifyArticleUseCase $qualifyArticle,
         private readonly ClassifyArticleUseCase $classifyArticle,
+        private readonly DecideArticleUseUseCase $decideArticleUse,
         private readonly PlanExerciseUseCase $planExercise,
         private readonly RegisterToExerciseUseCase $registerToExercise,
         private readonly ScheduleInjectUseCase $scheduleInject,
@@ -87,21 +90,26 @@ final class KnowledgeFixtures extends Fixture implements DependentFixtureInterfa
         $reviewer = $this->directory->account(DemoDirectory::REVIEWER);
         $volunteer = $this->directory->account(DemoDirectory::VOLUNTEER);
 
-        $this->knowledge($france, $volunteer, $coordinator);
+        $this->knowledge($france, $volunteer, $coordinator, $this->directory->account(DemoDirectory::STRUCTURE_ADMIN));
         $this->crisis($france, $coordinator, $volunteer);
         $this->studies($france, $coordinator, $reviewer, $volunteer);
         $this->sites($france, $coordinator);
     }
 
     /**
+     * The validated public article is also authorised for diffusion outside ADESS France by an
+     * administrator of the structure: validating its content does not diffuse it (LOT 01). Its
+     * processing by an AI is not allowed.
+     *
      * @throws DomainException
      */
-    private function knowledge(string $france, string $volunteer, string $coordinator): void
+    private function knowledge(string $france, string $volunteer, string $coordinator, string $structureAdmin): void
     {
         $article = $this->writeArticle->execute(new WriteArticleRequest($volunteer, $france, 'Organiser une distribution alimentaire', "Préparer les colis la veille, prévoir un accueil des familles et un circuit à sens unique.\nNoter les besoins particuliers (bébés, régimes).", 'public'))->readModel->id;
         $this->qualifyArticle->execute(new QualifyArticleRequest($volunteer, $article, 'submit'));
         $this->qualifyArticle->execute(new QualifyArticleRequest($coordinator, $article, 'validate'));
         $this->classifyArticle->execute(new ClassifyArticleRequest($coordinator, $article, ['food-aid']));
+        $this->decideArticleUse->execute(new DecideArticleUseRequest($structureAdmin, $article, 'authorise_diffusion'));
 
         $this->writeArticle->execute(new WriteArticleRequest($volunteer, $france, 'Accueillir un nouveau bénévole', 'Présenter l\'association, la charte et le référent de mission.', 'members'));
     }
@@ -135,7 +143,10 @@ final class KnowledgeFixtures extends Fixture implements DependentFixtureInterfa
         $this->writeAnalysis->execute(new WriteStudyAnalysisRequest($volunteer, $study, 'Les horaires de distribution (en semaine, 14 h) ne conviennent plus aux familles qui travaillent. Une distribution le samedi matin est recommandée.'));
         $this->moveStudy->execute(new MoveStudyRequest($volunteer, $study, 'submit'));
         $this->moveStudy->execute(new MoveStudyRequest($reviewer, $study, 'validate'));
-        $this->publishStudy->execute(new PublishStudyRequest($reviewer, $study, 'public'));
+        $published = $this->publishStudy->execute(new PublishStudyRequest($reviewer, $study, 'public'))->readModel->articleId;
+        if (null !== $published) {
+            $this->decideArticleUse->execute(new DecideArticleUseRequest($this->directory->account(DemoDirectory::STRUCTURE_ADMIN), $published, 'authorise_diffusion'));
+        }
 
         $this->openStudy->execute(new OpenStudyRequest($coordinator, $france, 'Fidélisation des bénévoles', 'Combien de bénévoles restent actifs après six mois, et pourquoi ?'));
     }

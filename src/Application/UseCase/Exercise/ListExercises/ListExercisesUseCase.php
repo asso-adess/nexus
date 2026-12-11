@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Application\UseCase\Exercise\ListExercises;
 
+use App\Application\Service\Exercise\ExerciseAccess;
 use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Entity\Exercise;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
 use App\Domain\Exception\Structure\StructureNotFoundException;
@@ -28,6 +30,7 @@ final readonly class ListExercisesUseCase implements UseCaseInterface
 {
     public function __construct(
         private AccessControl $accessControl,
+        private ExerciseAccess $exerciseAccess,
         private StructureRepositoryInterface $structures,
         private ExerciseRepositoryInterface $exercises,
         private IdValidatorInterface $idValidator,
@@ -38,9 +41,11 @@ final readonly class ListExercisesUseCase implements UseCaseInterface
      *
      * @throws ActionNotAllowedException
      * @throws StructureNotFoundException
+     * @throws ComponentClosedException
      */
     public function execute(UseCaseRequestInterface $request): ListExercisesResponse
     {
+        $this->exerciseAccess->requireOpen();
         $actor = $this->accessControl->actor($request->actorId);
         try {
             $structure = $this->structures->get(StructureId::make($request->structureId, $this->idValidator));

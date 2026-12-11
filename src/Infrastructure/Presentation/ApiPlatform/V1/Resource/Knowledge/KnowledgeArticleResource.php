@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\ClassifyArticleProcessor;
+use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\DecideArticleUseProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\QualifyArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\RewriteArticleProcessor;
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\Knowledge\WriteArticleProcessor;
@@ -59,6 +60,16 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\Knowledge\Sear
             output: KnowledgeArticleOutput::class,
             read: false,
             processor: QualifyArticleProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/knowledge-articles/{id}/use-decisions',
+            openapi: new Operation(tags: self::TAGS, summary: 'Authorise or withdraw the diffusion of a validated article outside its structure, allow or forbid its processing by an AI (administrators of its structure); every decision is kept'),
+            status: 200,
+            security: "is_granted('ROLE_USER')",
+            input: DecideArticleUseInput::class,
+            output: KnowledgeArticleOutput::class,
+            read: false,
+            processor: DecideArticleUseProcessor::class,
         ),
         new Post(
             uriTemplate: '/knowledge-articles/{id}/themes',

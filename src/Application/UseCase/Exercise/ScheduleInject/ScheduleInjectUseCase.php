@@ -9,6 +9,7 @@ use App\Application\Service\Security\AccessControl;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Activation\ComponentClosedException;
 use App\Domain\Exception\Exercise\ExerciseClosedException;
 use App\Domain\Exception\Exercise\ExerciseNotFoundException;
 use App\Domain\Exception\InvalidValueException;
@@ -42,6 +43,7 @@ final readonly class ScheduleInjectUseCase implements UseCaseInterface
      * @throws ExerciseNotFoundException
      * @throws ExerciseClosedException
      * @throws InvalidValueException
+     * @throws ComponentClosedException
      * @throws AccountNotFoundException
      */
     public function execute(UseCaseRequestInterface $request): ScheduleInjectResponse

@@ -19,6 +19,11 @@ interface MediaRepositoryInterface
     public function get(MediaId $id): Media;
 
     /**
+     * @throws MediaNotFoundException
+     */
+    public function getByStorageKey(string $storageKey): Media;
+
+    /**
      * Media of a structure's library, the most recent first.
      *
      * @return list<Media>

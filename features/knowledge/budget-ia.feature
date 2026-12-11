@@ -14,9 +14,11 @@ Fonctionnalité: Budget IA par structure et journal d'usage
       | email            | nom          | statut | administrateur |
       | admin@adess.test | Ada Admin    | actif  | oui            |
       | coord@adess.test | Chloé Coordo | actif  | non            |
+      | gestion@adess.test | Gaëlle Gestion | actif | non          |
     Et les habilitations suivantes existent :
-      | email            | structure | rôle         |
-      | coord@adess.test | ADESS-FR  | coordinateur |
+      | email              | structure | rôle           |
+      | coord@adess.test   | ADESS-FR  | coordinateur   |
+      | gestion@adess.test | ADESS-FR  | administrateur |
     Et l'assistant IA est activé
 
   Scénario: L'administratrice accorde un budget, l'usage est journalisé
@@ -28,9 +30,15 @@ Fonctionnalité: Budget IA par structure et journal d'usage
     Étant donné je suis connecté en tant que "coord@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
-      {"structureId": "{structure_ADESS_FR}", "title": "Plan grand froid", "content": "Ouvrir un accueil de nuit.", "level": "members"}
+      {"structureId": "{structure_ADESS_FR}", "title": "Plan grand froid", "content": "Ouvrir un accueil de nuit.", "level": "public"}
       """
     Et je mémorise "id" sous "fiche"
+    Et je suis connecté en tant que "gestion@adess.test"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/use-decisions" avec le corps :
+      """
+      {"decision": "allow_ai"}
+      """
+    Et je suis connecté en tant que "coord@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/summary-suggestions"
     Quand je visite la page "/fr/structures/{structure_ADESS_FR}/ia"
     Alors je vois "Chloé Coordo"
@@ -41,8 +49,14 @@ Fonctionnalité: Budget IA par structure et journal d'usage
     Étant donné je suis connecté en tant que "coord@adess.test"
     Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles" avec le corps :
       """
-      {"structureId": "{structure_ADESS_FR}", "title": "Plan canicule", "content": "Hydrater.", "level": "members"}
+      {"structureId": "{structure_ADESS_FR}", "title": "Plan canicule", "content": "Hydrater.", "level": "public"}
       """
     Et je mémorise "id" sous "fiche"
+    Et je suis connecté en tant que "gestion@adess.test"
+    Et j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/use-decisions" avec le corps :
+      """
+      {"decision": "allow_ai"}
+      """
+    Et je suis connecté en tant que "coord@adess.test"
     Quand j'envoie une requête "POST" sur "/api/v1/knowledge-articles/{fiche}/summary-suggestions"
     Alors le code de réponse est 422
