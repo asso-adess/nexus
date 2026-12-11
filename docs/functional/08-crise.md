@@ -5,7 +5,9 @@
 > organisationnels ne sont pas opérationnels et validés. Il n'ouvre que dans un environnement de
 > **démonstration isolé avec des données fictives** (`GLOBAL_CRISIS_ACCESS=demonstration`, réglage
 > de l'environnement de développement) ; la valeur par défaut est `closed`. Simulation,
-> préparation et RETEX sont conservés tels quels pour cette démonstration.
+> préparation et RETEX sont conservés tels quels pour cette démonstration. Fermé, le composant
+> n'est plus proposé dans les menus (« Mon espace ») et sa tuile d'accueil indique « Fermé, hors
+> démonstration isolée » sans lien ; un accès direct reste refusé (403).
 
 - **Exercices** : un coordinateur planifie un exercice de simulation (titre, scénario, date) ; les
   membres de la structure s'y inscrivent.
