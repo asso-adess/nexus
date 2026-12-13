@@ -754,5 +754,67 @@ exceptional_access:
         rejected: Refusé
         revoked: Révoqué
         expired: Expiré
+document:
+    title: Documents
+    intro_members: Les documents en vigueur de la structure. Seule la version en vigueur de chacun est affichée.
+    intro_managers: Les documents de la structure, en vigueur ou en préparation. Une version approuvée ne se modifie plus ; un changement passe par une nouvelle version.
+    none: Aucun document.
+    reference: Référence
+    reference_help: Par exemple CH-01. Elle peut changer sans effet sur les versions ni sur les règles.
+    title_label: Intitulé
+    classification: Classification
+    classification_help: Facultative, libre (charte, convention, règlement…).
+    content: Texte
+    in_force: En vigueur
+    not_in_force: Aucune version en vigueur
+    version_number: Version %number%
+    effective_from: en vigueur depuis le %date%
+    create: Enregistrer un document
+    create_submit: Enregistrer le document
+    created: Le document est enregistré ; sa première version est en préparation.
+    back: ← Documents de la structure
+    text_in_force: Texte en vigueur
+    no_version_in_force: Aucune version n'est en vigueur.
+    versions: Versions
+    number: N°
+    status_label: Statut
+    author: Auteur
+    created_at: Créée le
+    status:
+        preparatory: En préparation
+        approved: Approuvée
+        in_force: En vigueur
+        replaced: Remplacée
+        archived: Archivée
+    transition:
+        approve: Approuver la version %number%
+        bring_into_force: Mettre en vigueur la version %number%
+        archive: Archiver la version %number%
+    transition_done:
+        approve: La version est approuvée.
+        bring_into_force: La version est en vigueur ; la précédente est remplacée.
+        archive: La version est archivée.
+    prepare_version: Préparer une nouvelle version
+    revise_version: Version %number% en préparation
+    version_rule: Une seule version en préparation à la fois. Un autre administrateur de la structure que son auteur l'approuve, puis la met en vigueur.
+    prepare_submit: Préparer la version
+    revise_submit: Enregistrer le texte
+    version_saved: Le texte de la version en préparation est enregistré.
+    rename: Référence et intitulé
+    rename_rule: Le document garde son identifiant, ses versions et son historique ; l'ancienne référence reste dans l'historique.
+    rename_submit: Modifier
+    renamed: La référence et l'intitulé sont modifiés.
+    history: Historique
+    when: Date
+    what: Événement
+    who: Par
+    event:
+        created: Document enregistré
+        renamed: "Référence ou intitulé modifié (auparavant : %previous%)"
+        version_prepared: Version %number% en préparation
+        version_approved: Version %number% approuvée
+        version_in_force: Version %number% mise en vigueur
+        version_replaced: Version %number% remplacée
+        version_archived: Version %number% archivée
 concurrency:
     conflict: "La fiche a été modifiée par une autre personne pendant votre action. Rien n'a été enregistré : vérifiez-la et recommencez."

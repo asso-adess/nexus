@@ -38,6 +38,11 @@ final class ActionNotAllowedException extends ForbiddenException
         return new self('Nobody grants or changes a habilitation for themselves: another administrator must.');
     }
 
+    public static function ownDocumentVersion(): self
+    {
+        return new self('Nobody approves a document version they wrote or rewrote: another administrator of the structure must.');
+    }
+
     public static function missingRole(string $role): self
     {
         return new self(\sprintf('This action requires the "%s" authorisation in the structure.', $role));

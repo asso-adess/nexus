@@ -31,5 +31,30 @@
     adhésion active « bénévole », datée de sa première habilitation, sans remise à zéro
     (migration `Version20261211011246`).
   - **Hors périmètre** : les règles 2027 (âge, collèges), qui attendent l'adoption des textes.
+- **Documents de la structure** (LOT 01, étape 6, DOC-01 ; `/fr/structures/{id}/documents`,
+  `/api/v1/structures/{id}/documents`) : chartes, conventions, règlements…
+  - **Identité stable** : un document garde son identifiant. Sa référence (« CH-01 »), son
+    intitulé et sa classification se modifient sans toucher à ses versions ; l'ancienne référence
+    reste dans l'historique.
+  - **Versions** : chaque version a un numéro, un texte, un auteur et une date. Son statut va de
+    **en préparation** à **approuvée**, puis **en vigueur**, puis **remplacée**. Elle peut aussi
+    être **archivée**.
+    - Seule une version en préparation se modifie, et il n'y en a qu'une à la fois.
+    - Une version approuvée est figée : un changement passe par une nouvelle version.
+    - Mettre une version en vigueur fixe sa date d'effet et remplace la précédente.
+  - **Qui fait quoi** (provisoire, en attendant les fonctions statutaires) :
+    - les coordinateurs et administrateurs de la structure enregistrent les documents et
+      rédigent les versions ;
+    - un administrateur de la structure approuve, met en vigueur ou archive. Personne n'approuve
+      une version qu'il a rédigée ;
+    - les membres de la structure lisent la version en vigueur, et seulement elle.
+    - L'administration de la plateforme n'ouvre aucun document (ADR 0023).
+  - **Historique** : création, changements de référence, préparation, approbation, mise en
+    vigueur, remplacement et archivage, avec l'auteur et la date. Il se complète sans jamais
+    s'effacer.
+  - **Données de démonstration** : textes fictifs. Les listes de référence de l'association
+    (types de documents, modèles) n'ont pas été transmises ; la classification est libre.
+  - **À venir** (épopée #113) : engagements rattachés à une version (prise de connaissance,
+    acceptation, signature), prérequis d'activité, relations entre documents.
 - **Tableau de bord** (`/fr/admin`) : chiffres clés du réseau (comptes par statut, structures,
   associations nationales, compétences du référentiel) pour les administrateurs de la plateforme.
