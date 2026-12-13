@@ -18,6 +18,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 final class Media
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     public const int MAX_BYTES = 5 * 1024 * 1024;
 
     private function __construct(

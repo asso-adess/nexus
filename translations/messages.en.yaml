@@ -754,3 +754,5 @@ exceptional_access:
         rejected: Rejected
         revoked: Revoked
         expired: Expired
+concurrency:
+    conflict: Someone else changed this record during your action. Nothing was saved; check it and try again.

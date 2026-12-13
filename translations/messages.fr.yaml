@@ -754,3 +754,5 @@ exceptional_access:
         rejected: Refusé
         revoked: Révoqué
         expired: Expiré
+concurrency:
+    conflict: "La fiche a été modifiée par une autre personne pendant votre action. Rien n'a été enregistré : vérifiez-la et recommencez."

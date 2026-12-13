@@ -7,6 +7,7 @@ use App\Tests\Behat\Context\ActivationContext;
 use App\Tests\Behat\Context\AiContext;
 use App\Tests\Behat\Context\ApiContext;
 use App\Tests\Behat\Context\AuthContext;
+use App\Tests\Behat\Context\ConcurrencyContext;
 use App\Tests\Behat\Context\ConsoleContext;
 use App\Tests\Behat\Context\DatabaseContext;
 use App\Tests\Behat\Context\OrganisationContext;
@@ -33,6 +34,6 @@ return (new Config())
             ->withSuite(
                 (new Suite('default'))
                     ->withPaths('features')
-                    ->withContexts(DatabaseContext::class, ApiContext::class, WebContext::class, AuthContext::class, OrganisationContext::class, ConsoleContext::class, AiContext::class, ActivationContext::class),
+                    ->withContexts(DatabaseContext::class, ApiContext::class, WebContext::class, AuthContext::class, OrganisationContext::class, ConsoleContext::class, AiContext::class, ActivationContext::class, ConcurrencyContext::class),
             ),
     );

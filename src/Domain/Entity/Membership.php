@@ -19,6 +19,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 class Membership
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private MembershipStatus $status = MembershipStatus::Active;
 
     private function __construct(

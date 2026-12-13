@@ -26,6 +26,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 final class Publication
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     public const int MAX_TAGS = 10;
 
     private PublicationStatus $status = PublicationStatus::Draft;

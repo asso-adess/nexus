@@ -8,5 +8,6 @@
         <field name="quietHours" type="quiet_hours" length="5" nullable="true"/>
         <field name="availability" type="string" length="20" enum-type="App\Domain\ValueObject\Preference\Availability"/>
         <field name="lastDigestAt" type="datetime_immutable" nullable="true"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

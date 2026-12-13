@@ -14,6 +14,9 @@ use App\Domain\ValueObject\Preference\QuietHours;
  */
 final class MemberPreferences
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private ?\DateTimeImmutable $lastDigestAt = null;
 
     public function __construct(

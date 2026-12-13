@@ -16,5 +16,6 @@
         <field name="finishedAt" type="datetime_immutable" nullable="true"/>
         <field name="plannedBy" type="account_id"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

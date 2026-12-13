@@ -17,5 +17,6 @@
         <field name="alt" type="label" length="200"/>
         <field name="uploadedBy" type="account_id"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

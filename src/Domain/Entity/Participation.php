@@ -14,6 +14,9 @@ use App\Domain\ValueObject\Mission\ParticipationStatus;
  */
 final class Participation
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private ?AccountId $assignedBy = null;
     private ?\DateTimeImmutable $assignedAt = null;
     private ?\DateTimeImmutable $remindedAt = null;

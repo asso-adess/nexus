@@ -21,6 +21,9 @@ use App\Domain\ValueObject\Shared\LanguageCode;
  */
 final class Account
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private ?\DateTimeImmutable $reviewedAt = null;
 
     /**

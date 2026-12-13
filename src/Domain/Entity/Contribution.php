@@ -18,6 +18,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 final class Contribution
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private ContributionStatus $status = ContributionStatus::Declared;
     private ?AccountId $reviewedBy = null;
     private ?\DateTimeImmutable $reviewedAt = null;
