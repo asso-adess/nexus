@@ -754,5 +754,67 @@ exceptional_access:
         rejected: Rejected
         revoked: Revoked
         expired: Expired
+document:
+    title: Documents
+    intro_members: The documents of the structure in force. Only the version in force of each is shown.
+    intro_managers: The documents of the structure, in force or being prepared. An approved version no longer changes; a change takes a new version.
+    none: No document.
+    reference: Reference
+    reference_help: For example CH-01. It can change without any effect on the versions or the rules.
+    title_label: Title
+    classification: Classification
+    classification_help: Optional, free (charter, agreement, rules…).
+    content: Text
+    in_force: In force
+    not_in_force: No version in force
+    version_number: Version %number%
+    effective_from: in force since %date%
+    create: Register a document
+    create_submit: Register the document
+    created: The document is registered; its first version is being prepared.
+    back: ← Documents of the structure
+    text_in_force: Text in force
+    no_version_in_force: No version is in force.
+    versions: Versions
+    number: No.
+    status_label: Status
+    author: Author
+    created_at: Created on
+    status:
+        preparatory: Being prepared
+        approved: Approved
+        in_force: In force
+        replaced: Replaced
+        archived: Archived
+    transition:
+        approve: Approve version %number%
+        bring_into_force: Bring version %number% into force
+        archive: Archive version %number%
+    transition_done:
+        approve: The version is approved.
+        bring_into_force: The version is in force; the previous one is replaced.
+        archive: The version is archived.
+    prepare_version: Prepare a new version
+    revise_version: Version %number% being prepared
+    version_rule: One version being prepared at a time. An administrator of the structure other than its author approves it, then brings it into force.
+    prepare_submit: Prepare the version
+    revise_submit: Save the text
+    version_saved: The text of the version being prepared is saved.
+    rename: Reference and title
+    rename_rule: The document keeps its identifier, its versions and its history; the former reference stays in the history.
+    rename_submit: Change
+    renamed: The reference and title are changed.
+    history: History
+    when: Date
+    what: Event
+    who: By
+    event:
+        created: Document registered
+        renamed: "Reference or title changed (previously: %previous%)"
+        version_prepared: Version %number% being prepared
+        version_approved: Version %number% approved
+        version_in_force: Version %number% brought into force
+        version_replaced: Version %number% replaced
+        version_archived: Version %number% archived
 concurrency:
     conflict: Someone else changed this record during your action. Nothing was saved; check it and try again.

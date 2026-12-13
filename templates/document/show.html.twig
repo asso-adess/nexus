@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ document.reference }} · {{ document.title }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_documents', {id: document.structureId}) }}">{{ 'document.back'|trans }}</a></p>
+    <h1>{{ document.reference }} · {{ document.title }}</h1>
+    {% if document.classification %}<p><span class="badge">{{ document.classification }}</span></p>{% endif %}
+
+    <h2>{{ 'document.text_in_force'|trans }}</h2>
+    {% if document.inForce %}
+        <p class="muted">{{ 'document.version_number'|trans({'%number%': document.inForce.number}) }} · {{ 'document.effective_from'|trans({'%date%': document.inForce.effectiveFrom|date('d/m/Y')}) }}</p>
+        <article class="card">{{ document.inForce.content|nl2br }}</article>
+    {% else %}
+        <p>{{ 'document.no_version_in_force'|trans }}</p>
+    {% endif %}
+
+    {% if document.managed %}
+        <h2>{{ 'document.versions'|trans }}</h2>
+        <table>
+            <thead><tr><th>{{ 'document.number'|trans }}</th><th>{{ 'document.status_label'|trans }}</th><th>{{ 'document.author'|trans }}</th><th>{{ 'document.created_at'|trans }}</th>{% if document.decides %}<th></th>{% endif %}</tr></thead>
+            <tbody>
+            {% for version in document.versions %}
+                <tr>
+                    <td>{{ version.number }}</td>
+                    <td><span class="badge">{{ ('document.status.' ~ version.status)|trans }}</span></td>
+                    <td>{{ version.authorName }}</td>
+                    <td>{{ version.createdAt|date('d/m/Y') }}</td>
+                    {% if document.decides %}
+                        <td>
+                            {% set transitions = {preparatory: version.writtenByReader ? ['archive'] : ['approve', 'archive'], approved: ['bring_into_force', 'archive'], in_force: ['archive']}[version.status] ?? [] %}
+                            {% if transitions is not empty %}
+                                <form method="post" action="{{ path('document_version_status', {id: document.id, versionId: version.id}) }}" class="inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('document-version-' ~ version.id) }}">
+                                    {% for transition in transitions %}
+                                        <button type="submit" name="transition" value="{{ transition }}" class="{{ transition == 'archive' ? 'danger' }}">{{ ('document.transition.' ~ transition)|trans({'%number%': version.number}) }}</button>
+                                    {% endfor %}
+                                </form>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>{{ (preparatory ? 'document.revise_version' : 'document.prepare_version')|trans({'%number%': preparatory.number ?? ''}) }}</h2>
+        <p>{{ 'document.version_rule'|trans }}</p>
+        {{ form_start(version_form) }}
+            {{ form_errors(version_form) }}
+            {% for child in version_form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ (preparatory ? 'document.revise_submit' : 'document.prepare_submit')|trans }}</button>
+        {{ form_end(version_form) }}
+
+        <h2>{{ 'document.rename'|trans }}</h2>
+        <p>{{ 'document.rename_rule'|trans }}</p>
+        {{ form_start(rename_form) }}
+            {{ form_errors(rename_form) }}
+            {% for child in rename_form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'document.rename_submit'|trans }}</button>
+        {{ form_end(rename_form) }}
+
+        <h2>{{ 'document.history'|trans }}</h2>
+        <table>
+            <thead><tr><th>{{ 'document.when'|trans }}</th><th>{{ 'document.what'|trans }}</th><th>{{ 'document.who'|trans }}</th></tr></thead>
+            <tbody>
+            {% for event in document.history %}
+                <tr>
+                    <td>{{ event.occurredAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ ('document.event.' ~ event.kind)|trans({'%number%': event.versionNumber, '%previous%': event.previousValue}) }}</td>
+                    <td>{{ event.actorName }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
