@@ -12,5 +12,6 @@
         </field>
         <field name="setBy" type="account_id"/>
         <field name="setAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

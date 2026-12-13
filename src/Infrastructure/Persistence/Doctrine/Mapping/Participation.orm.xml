@@ -17,5 +17,6 @@
         <field name="assignedAt" type="datetime_immutable" nullable="true"/>
         <field name="remindedAt" type="datetime_immutable" nullable="true"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

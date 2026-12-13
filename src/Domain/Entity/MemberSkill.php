@@ -17,6 +17,9 @@ use App\Domain\ValueObject\Skill\SkillStatus;
  */
 final class MemberSkill
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private SkillStatus $status = SkillStatus::Declared;
     private ?AccountId $verifiedBy = null;
     private ?\DateTimeImmutable $verifiedAt = null;

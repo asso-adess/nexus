@@ -20,5 +20,6 @@
         <field name="revokedBy" type="account_id" nullable="true"/>
         <field name="revokedAt" type="datetime_immutable" nullable="true"/>
         <field name="lastUsedAt" type="datetime_immutable" nullable="true"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

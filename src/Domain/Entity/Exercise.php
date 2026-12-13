@@ -24,6 +24,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 final class Exercise
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     private ExerciseStatus $status = ExerciseStatus::Planned;
 
     private ?\DateTimeImmutable $startedAt = null;

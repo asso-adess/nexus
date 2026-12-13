@@ -31,5 +31,6 @@
                 <option name="default">0</option>
             </options>
         </field>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

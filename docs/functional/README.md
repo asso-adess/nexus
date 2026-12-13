@@ -36,6 +36,23 @@ français dans `features/` : ce sont eux qui font foi.
 Les droits sont **cloisonnés par structure** : une donnée interne d'une structure n'existe pas
 (404) pour qui n'en est pas membre.
 
+## Opérations simultanées
+
+Quand deux personnes agissent **au même moment** sur la même fiche (par exemple, deux
+administrateurs qui décident de la même demande d'adhésion), une seule action est retenue. L'autre
+est refusée **sans rien enregistrer**, et la décision déjà prise n'est jamais écrasée :
+
+- sur les pages, la personne revient sur la page d'où elle a agi, avec le message « La fiche a été
+  modifiée par une autre personne pendant votre action. Rien n'a été enregistré : vérifiez-la et
+  recommencez. » ;
+- par l'API, la réponse est 409.
+
+Cela vaut pour toute fiche qui change après sa création : comptes, adhésions et demandes,
+accès exceptionnels, contributions et participations, fiches de connaissance, études, exercices,
+articles, médias, compétences, préférences, thématiques, budgets et suggestions d'IA
+([ADR 0024](../architecture/adr/0024-optimistic-locking-of-changed-entities.md),
+`features/systeme/operations-simultanees.feature`).
+
 ## Données de démonstration
 
 ```console

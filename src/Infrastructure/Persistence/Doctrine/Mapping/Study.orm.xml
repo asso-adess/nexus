@@ -16,5 +16,6 @@
         <field name="articleId" type="knowledge_article_id" nullable="true"/>
         <field name="createdAt" type="datetime_immutable"/>
         <field name="updatedAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

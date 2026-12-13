@@ -12,5 +12,6 @@
         <field name="labelEn" type="label" length="120"/>
         <field name="keywords" type="keyword_list" length="1300"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

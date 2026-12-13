@@ -15,5 +15,6 @@
         <field name="category" type="string" length="30" enum-type="App\Domain\ValueObject\Membership\MembershipCategory"/>
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\Membership\MembershipStatus"/>
         <field name="effectiveFrom" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

@@ -17,5 +17,6 @@
         <field name="verifiedBy" type="account_id" nullable="true"/>
         <field name="verifiedAt" type="datetime_immutable" nullable="true"/>
         <field name="declaredAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>

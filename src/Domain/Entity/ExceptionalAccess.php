@@ -22,6 +22,9 @@ use App\Domain\ValueObject\Structure\StructureId;
  */
 class ExceptionalAccess
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     public const int MAXIMUM_HOURS = 24;
     private const int MINIMAL_JUSTIFICATION = 20;
     /** Uses closer than this are traced once. */

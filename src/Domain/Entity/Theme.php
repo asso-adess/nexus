@@ -15,6 +15,9 @@ use App\Domain\ValueObject\Theme\ThemeId;
  */
 final class Theme
 {
+    /** Concurrency token: the persistence layer increments it on each write and refuses a write made on a stale copy (ADR 0024). */
+    private int $version = 1;
+
     public function __construct(
         private ThemeId $id,
         private Slug $code,

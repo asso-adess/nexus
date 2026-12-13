@@ -15,5 +15,6 @@
         <field name="decidedBy" type="account_id" nullable="true"/>
         <field name="decidedAt" type="datetime_immutable" nullable="true"/>
         <field name="createdAt" type="datetime_immutable"/>
+        <field name="version" type="integer" version="true"/>
     </entity>
 </doctrine-mapping>
