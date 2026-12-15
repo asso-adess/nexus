@@ -6,6 +6,7 @@ namespace App\Domain\ReadModel\Mandate;
 
 use App\Domain\Entity\Account;
 use App\Domain\Entity\Mandate;
+use App\Domain\Entity\Structure;
 
 final readonly class MandateDetails
 {
@@ -18,6 +19,7 @@ final readonly class MandateDetails
         public string $accountName,
         public bool $accountActive,
         public string $structureId,
+        public string $structureName,
         public string $function,
         public bool $statutory,
         public string $basis,
@@ -31,7 +33,7 @@ final readonly class MandateDetails
         public ?\DateTimeImmutable $endedAt,
     ) {}
 
-    public static function of(Mandate $mandate, Account $holder, \DateTimeImmutable $now): self
+    public static function of(Mandate $mandate, Account $holder, Structure $structure, \DateTimeImmutable $now): self
     {
         return new self(
             $mandate->id()->value(),
@@ -39,6 +41,7 @@ final readonly class MandateDetails
             $holder->displayName()->value(),
             $holder->isActive(),
             $mandate->structureId()->value(),
+            $structure->name()->value(),
             $mandate->function()->value,
             $mandate->function()->isStatutory(),
             $mandate->basis()->value,

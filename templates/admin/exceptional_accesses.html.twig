@@ -58,6 +58,7 @@
                         <td>{{ access.justification }}</td>
                         <td>
                             {{ ('exceptional_access.status.' ~ access.status)|trans }}
+                            {% if access.status == 'requested' and not access.authorityAvailable %}<br><small>{{ 'exceptional_access.no_authority'|trans }}</small>{% endif %}
                             {% if access.decidedByName %}<br><small>{{ 'exceptional_access.decided_by'|trans({'%name%': access.decidedByName}) }}</small>{% endif %}
                             {% if access.endsAt and access.status == 'approved' %}<br><small>{{ 'exceptional_access.until'|trans({'%date%': access.endsAt|date('d/m/Y H:i')}) }}</small>{% endif %}
                         </td>
@@ -65,14 +66,7 @@
                             {% for use in access.uses %}{{ use|date('d/m/Y H:i') }}{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}
                         </td>
                         <td>
-                            {% if access.status == 'requested' and access.beneficiaryId != app.user.id %}
-                                <form method="post" class="inline">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('exceptional-access') }}">
-                                    <input type="hidden" name="access" value="{{ access.id }}">
-                                    <button type="submit" name="action" value="approve">{{ 'exceptional_access.approve'|trans }}</button>
-                                    <button type="submit" name="action" value="reject" class="danger">{{ 'exceptional_access.reject'|trans }}</button>
-                                </form>
-                            {% elseif access.status == 'approved' %}
+                            {% if access.status == 'approved' %}
                                 <form method="post" class="inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('exceptional-access') }}">
                                     <input type="hidden" name="access" value="{{ access.id }}">

@@ -14,14 +14,14 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Processor\ExceptionalAc
 use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\ExceptionalAccess\ListExceptionalAccessesProvider;
 
 /**
- * Exceptional access of a platform administrator to the content of a structure (issue #100).
+ * Exceptional access of a platform administrator to the content of a structure (issues #100 and #120).
  */
 #[ApiResource(
     shortName: 'ExceptionalAccess',
     operations: [
         new GetCollection(
             uriTemplate: '/exceptional-accesses',
-            openapi: new Operation(tags: self::TAGS, summary: 'Every exceptional access, its decision and the trace of its uses (platform administrators)'),
+            openapi: new Operation(tags: self::TAGS, summary: 'The exceptional accesses, their decision and the trace of their uses (platform administrators: all; competent authority: those of its structures)'),
             paginationEnabled: false,
             security: "is_granted('ROLE_USER')",
             output: ExceptionalAccessOutput::class,
@@ -38,7 +38,7 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\ExceptionalAcc
         ),
         new Post(
             uriTemplate: '/exceptional-accesses/{id}/decision',
-            openapi: new Operation(tags: self::TAGS, summary: 'Approve or reject an exceptional access (another platform administrator, with a second factor)'),
+            openapi: new Operation(tags: self::TAGS, summary: 'Approve or reject an exceptional access (the competent authority of the structure: its president or an express delegate, with a second factor)'),
             status: 200,
             security: "is_granted('ROLE_USER')",
             input: DecideExceptionalAccessInput::class,
@@ -48,7 +48,7 @@ use App\Infrastructure\Presentation\ApiPlatform\V1\State\Provider\ExceptionalAcc
         ),
         new Post(
             uriTemplate: '/exceptional-accesses/{id}/revocation',
-            openapi: new Operation(tags: self::TAGS, summary: 'End an exceptional access before its end time (its beneficiary or a platform administrator)'),
+            openapi: new Operation(tags: self::TAGS, summary: 'End an exceptional access before its end time (its beneficiary, a platform administrator or the competent authority of the structure)'),
             status: 200,
             security: "is_granted('ROLE_USER')",
             input: false,

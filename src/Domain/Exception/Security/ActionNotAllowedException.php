@@ -20,7 +20,12 @@ final class ActionNotAllowedException extends ForbiddenException
 
     public static function ownExceptionalAccess(): self
     {
-        return new self('An exceptional access is approved by another platform administrator than the person who asked for it.');
+        return new self('An exceptional access is approved by the competent authority of the structure, never by the person who asked for it.');
+    }
+
+    public static function exceptionalAccessesNotVisible(): self
+    {
+        return new self('Exceptional accesses are read by the platform administrators and by the competent authority of the structure concerned.');
     }
 
     public static function secondFactorRequired(): self

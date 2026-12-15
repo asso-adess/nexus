@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'exceptional_access.decisions.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('my_space') }}">← {{ 'member.space.title'|trans }}</a></p>
+    <h1>{{ 'exceptional_access.decisions.title'|trans }}</h1>
+    <p>{{ 'exceptional_access.decisions.intro'|trans }}</p>
+
+    {% if accesses is empty %}
+        <p>{{ 'exceptional_access.none'|trans }}</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'exceptional_access.beneficiary'|trans }}</th>
+                    <th>{{ 'exceptional_access.structure'|trans }}</th>
+                    <th>{{ 'exceptional_access.justification'|trans }}</th>
+                    <th>{{ 'exceptional_access.state'|trans }}</th>
+                    <th>{{ 'exceptional_access.uses'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for access in accesses %}
+                    <tr>
+                        <td>{{ access.beneficiaryName }}</td>
+                        <td>{{ access.structureName }} — {{ ('habilitation.roles.' ~ access.role)|trans }}, {{ access.hours }} h</td>
+                        <td>{{ access.justification }}</td>
+                        <td>
+                            {{ ('exceptional_access.status.' ~ access.status)|trans }}
+                            {% if access.decidedByName %}<br><small>{{ 'exceptional_access.decided_by'|trans({'%name%': access.decidedByName}) }}</small>{% endif %}
+                            {% if access.endsAt and access.status == 'approved' %}<br><small>{{ 'exceptional_access.until'|trans({'%date%': access.endsAt|date('d/m/Y H:i')}) }}</small>{% endif %}
+                        </td>
+                        <td>
+                            {% for use in access.uses %}{{ use|date('d/m/Y H:i') }}{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}
+                        </td>
+                        <td>
+                            {% if access.status == 'requested' and access.beneficiaryId != app.user.id %}
+                                <form method="post" class="inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('exceptional-access-decision') }}">
+                                    <input type="hidden" name="access" value="{{ access.id }}">
+                                    <button type="submit" name="action" value="approve">{{ 'exceptional_access.approve'|trans }}</button>
+                                    <button type="submit" name="action" value="reject" class="danger">{{ 'exceptional_access.reject'|trans }}</button>
+                                </form>
+                            {% elseif access.status == 'approved' %}
+                                <form method="post" class="inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('exceptional-access-decision') }}">
+                                    <input type="hidden" name="access" value="{{ access.id }}">
+                                    <button type="submit" name="action" value="revoke" class="danger">{{ 'exceptional_access.revoke'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

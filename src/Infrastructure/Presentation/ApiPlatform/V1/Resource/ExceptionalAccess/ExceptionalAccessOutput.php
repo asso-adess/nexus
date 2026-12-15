@@ -9,7 +9,9 @@ use App\Domain\ReadModel\ExceptionalAccess\ExceptionalAccessDetails;
 final readonly class ExceptionalAccessOutput
 {
     /**
-     * @param list<string> $uses when the access was used, most recent first
+     * @param ?string      $decidedAs          the title under which it was decided: "mandate:<function>" or "delegation:<id>"
+     * @param list<string> $uses               when the access was used, most recent first
+     * @param bool         $authorityAvailable whether a competent authority able to decide exists for the structure today
      */
     public function __construct(
         public string $id,
@@ -24,9 +26,11 @@ final readonly class ExceptionalAccessOutput
         public string $requestedAt,
         public ?string $decidedBy,
         public ?string $decidedAt,
+        public ?string $decidedAs,
         public ?string $endsAt,
         public ?string $revokedAt,
         public array $uses,
+        public bool $authorityAvailable,
     ) {}
 
     public static function fromReadModel(ExceptionalAccessDetails $access): self
@@ -44,9 +48,11 @@ final readonly class ExceptionalAccessOutput
             $access->requestedAt->format(\DATE_ATOM),
             $access->decidedByName,
             $access->decidedAt?->format(\DATE_ATOM),
+            $access->decidedAs,
             $access->endsAt?->format(\DATE_ATOM),
             $access->revokedAt?->format(\DATE_ATOM),
             array_map(static fn (\DateTimeImmutable $use): string => $use->format(\DATE_ATOM), $access->uses),
+            $access->authorityAvailable,
         );
     }
 }

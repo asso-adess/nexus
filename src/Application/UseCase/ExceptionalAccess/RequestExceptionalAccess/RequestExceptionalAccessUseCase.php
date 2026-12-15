@@ -32,8 +32,9 @@ use App\Domain\ValueObject\Structure\StructureId;
 
 /**
  * A platform administrator, who has no right on a structure's content, asks for a time-limited
- * access to it, with a justification. Nothing opens before another administrator approves it.
- * The person asking must sign in with a second factor.
+ * access to it, with a justification. Nothing opens before the competent authority of that
+ * structure approves it; without such an authority, the request stays suspended. The person asking
+ * must sign in with a second factor.
  *
  * @implements UseCaseInterface<RequestExceptionalAccessRequest, RequestExceptionalAccessResponse>
  */

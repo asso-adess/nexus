@@ -8,9 +8,11 @@ use App\Domain\Entity\Account;
 use App\Domain\Entity\Delegation;
 use App\Domain\Entity\Mandate;
 use App\Domain\Exception\Account\AccountNotFoundException;
+use App\Domain\Exception\Structure\StructureNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\MandateRepositoryInterface;
+use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ReadModel\Mandate\DelegationDetails;
 use App\Domain\ReadModel\Mandate\MandateDetails;
 use App\Domain\ReadModel\Mandate\StructureMandates;
@@ -26,6 +28,7 @@ final readonly class MandatePresenter
     public function __construct(
         private MandateRepositoryInterface $mandates,
         private AccountRepositoryInterface $accounts,
+        private StructureRepositoryInterface $structures,
         private AccessControl $accessControl,
         private CompetentAuthority $authority,
         private ClockInterface $clock,
@@ -33,14 +36,16 @@ final readonly class MandatePresenter
 
     /**
      * @throws AccountNotFoundException
+     * @throws StructureNotFoundException
      */
     public function mandate(Mandate $mandate): MandateDetails
     {
-        return MandateDetails::of($mandate, $this->accounts->get($mandate->accountId()), $this->clock->now());
+        return MandateDetails::of($mandate, $this->accounts->get($mandate->accountId()), $this->structures->get($mandate->structureId()), $this->clock->now());
     }
 
     /**
      * @throws AccountNotFoundException
+     * @throws StructureNotFoundException
      */
     public function delegation(Delegation $delegation): DelegationDetails
     {
@@ -50,11 +55,12 @@ final readonly class MandatePresenter
             $status = 'lapsed';
         }
 
-        return DelegationDetails::of($delegation, $this->accounts->get($delegation->delegatorId()), $this->accounts->get($delegation->delegateId()), $status);
+        return DelegationDetails::of($delegation, $this->accounts->get($delegation->delegatorId()), $this->accounts->get($delegation->delegateId()), $this->structures->get($delegation->structureId()), $status);
     }
 
     /**
      * @throws AccountNotFoundException
+     * @throws StructureNotFoundException
      */
     public function structure(Account $reader, StructureId $structureId): StructureMandates
     {

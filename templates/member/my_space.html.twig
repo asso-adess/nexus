@@ -17,6 +17,18 @@
             {% endfor %}
         </ul>
     {% endif %}
+    {% if functions.mandates is not empty or functions.delegations is not empty %}
+        <h2>{{ 'mandate.mine'|trans }}</h2>
+        <ul>
+            {% for mandate in functions.mandates %}
+                <li><a href="{{ path('structure_mandates', {id: mandate.structureId}) }}">{{ mandate.structureName }}</a> : {{ ('mandate.function.' ~ mandate.function)|trans }} · <span class="badge">{{ ('mandate.status.' ~ mandate.status)|trans }}</span></li>
+            {% endfor %}
+            {% for delegation in functions.delegations %}
+                <li><a href="{{ path('structure_mandates', {id: delegation.structureId}) }}">{{ delegation.structureName }}</a> : {{ 'mandate.delegation.received'|trans({'%power%': ('mandate.power.' ~ delegation.power)|trans, '%date%': delegation.endsOn|date('d/m/Y')}) }} · <span class="badge">{{ ('mandate.delegation.status.' ~ delegation.status)|trans }}</span></li>
+            {% endfor %}
+        </ul>
+        {% if functions.decidesExceptionalAccesses %}<p><a class="button" href="{{ path('exceptional_access_decisions') }}">{{ 'exceptional_access.decisions.title'|trans }}</a></p>{% endif %}
+    {% endif %}
     <h2>{{ 'member.space.structures'|trans }}</h2>
     {% if habilitations is empty %}
         <p>{{ 'member.space.no_structure'|trans }} <a href="{{ path('structure_list') }}">{{ 'nav.network'|trans }}</a></p>
