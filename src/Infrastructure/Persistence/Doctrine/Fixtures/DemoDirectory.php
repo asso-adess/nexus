@@ -26,6 +26,7 @@ final readonly class DemoDirectory
     public const string BELGIAN_ADMIN = 'sofie@adess.demo';
     public const string APPLICANT = 'nina@adess.demo';
     public const string PENDING = 'paul@adess.demo';
+    public const string PRESIDENT = 'paule@adess.demo';
 
     public function __construct(
         private AccountRepositoryInterface $accounts,

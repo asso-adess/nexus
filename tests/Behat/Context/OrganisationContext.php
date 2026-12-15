@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Behat\Context;
 
 use App\Tests\Support\HabilitationFactory;
+use App\Tests\Support\MandateFactory;
 use App\Tests\Support\SkillFactory;
 use App\Tests\Support\StructureFactory;
 use Behat\Behat\Context\Context;
@@ -21,6 +22,7 @@ final readonly class OrganisationContext implements Context
         private StructureFactory $structures,
         private HabilitationFactory $habilitations,
         private SkillFactory $skills,
+        private MandateFactory $mandates,
         private SharedStorage $storage,
     ) {}
 
@@ -51,6 +53,19 @@ final readonly class OrganisationContext implements Context
         foreach ($table->getColumnsHash() as $row) {
             $id = $this->habilitations->grant($row['email'], $this->storage->get(self::key($row['structure'])), $roles[$row['rôle']] ?? $row['rôle']);
             $this->storage->set('habilitation_'.AuthContext::key($row['email']).'_'.self::key($row['structure']), $id);
+        }
+    }
+
+    /**
+     * Mandates in force, on the acts in force, with a fictitious proof.
+     */
+    #[Given('les mandats suivants existent :')]
+    public function mandatesExist(TableNode $table): void
+    {
+        $functions = ['président' => 'president', 'trésorier' => 'treasurer', 'secrétaire général' => 'secretary_general'];
+        foreach ($table->getColumnsHash() as $row) {
+            $id = $this->mandates->record($row['email'], $this->storage->get(self::key($row['structure'])), $functions[$row['fonction']] ?? $row['fonction']);
+            $this->storage->set('mandat_'.AuthContext::key($row['email']).'_'.self::key($row['structure']), $id);
         }
     }
 

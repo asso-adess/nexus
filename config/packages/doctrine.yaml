@@ -32,6 +32,8 @@ doctrine:
             document_version_id: App\Infrastructure\Persistence\Doctrine\Type\DocumentVersionIdType
             document_event_id: App\Infrastructure\Persistence\Doctrine\Type\DocumentEventIdType
             membership_id: App\Infrastructure\Persistence\Doctrine\Type\MembershipIdType
+            mandate_id: App\Infrastructure\Persistence\Doctrine\Type\MandateIdType
+            delegation_id: App\Infrastructure\Persistence\Doctrine\Type\DelegationIdType
             membership_application_id: App\Infrastructure\Persistence\Doctrine\Type\MembershipApplicationIdType
             text_value: App\Infrastructure\Persistence\Doctrine\Type\TextValueType
             project_id: App\Infrastructure\Persistence\Doctrine\Type\ProjectIdType

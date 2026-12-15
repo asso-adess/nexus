@@ -14,7 +14,7 @@ use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Structure\StructureId;
 
 /**
- * One human decision about an account, a membership or a habilitation: who
+ * One human decision about an account, a membership, a habilitation or a mandate: who
  * decided what, for whom, when, and what it replaced. The history only grows:
  * a record is never changed nor deleted, so a withdrawn right stays traceable.
  */
@@ -90,6 +90,26 @@ final class DecisionRecord
     public static function exceptionalAccess(DecisionRecordId $id, DecisionKind $kind, ExceptionalAccess $access, AccountId $decidedBy, \DateTimeImmutable $now): self
     {
         return new self($id, $kind, $access->beneficiaryId(), $access->structureId(), null, self::value(\sprintf('%s, %d h', $access->role()->value, $access->hours())), $decidedBy, $now);
+    }
+
+    /**
+     * A function recorded for a person, or its end: the value tells the function.
+     */
+    public static function mandate(DecisionRecordId $id, DecisionKind $kind, Mandate $mandate, AccountId $decidedBy, \DateTimeImmutable $now): self
+    {
+        $function = self::value($mandate->function()->value);
+
+        return new self($id, $kind, $mandate->accountId(), $mandate->structureId(), DecisionKind::MandateEnded === $kind ? $function : null, DecisionKind::MandateEnded === $kind ? null : $function, $decidedBy, $now);
+    }
+
+    /**
+     * A power delegated to a person, or the revocation of that delegation: the value tells the power.
+     */
+    public static function delegation(DecisionRecordId $id, DecisionKind $kind, Delegation $delegation, AccountId $decidedBy, \DateTimeImmutable $now): self
+    {
+        $power = self::value($delegation->power()->value);
+
+        return new self($id, $kind, $delegation->delegateId(), $delegation->structureId(), DecisionKind::DelegationRevoked === $kind ? $power : null, DecisionKind::DelegationRevoked === $kind ? null : $power, $decidedBy, $now);
     }
 
     public function id(): DecisionRecordId

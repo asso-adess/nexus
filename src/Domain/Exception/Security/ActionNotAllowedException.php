@@ -43,6 +43,21 @@ final class ActionNotAllowedException extends ForbiddenException
         return new self('Nobody approves a document version they wrote or rewrote: another administrator of the structure must.');
     }
 
+    public static function ownMandate(): self
+    {
+        return new self('Nobody records or ends their own mandate: another administrator must, from the decision of the competent instance.');
+    }
+
+    public static function selfDelegation(): self
+    {
+        return new self('Nobody delegates a power to themselves.');
+    }
+
+    public static function competentAuthorityOnly(): self
+    {
+        return new self('This decision belongs to the competent authority of the structure: the holder of a mandate that gives this power, or a person they expressly delegated it to. A technical role does not give it.');
+    }
+
     public static function missingRole(string $role): self
     {
         return new self(\sprintf('This action requires the "%s" authorisation in the structure.', $role));

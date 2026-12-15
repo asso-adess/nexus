@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Delegation" table="delegations">
+        <indexes>
+            <index name="idx_delegations_structure" columns="structure_id,granted_at"/>
+            <index name="idx_delegations_delegate" columns="delegate_id"/>
+        </indexes>
+        <id name="id" type="delegation_id" column="id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="mandateId" type="mandate_id"/>
+        <field name="delegatorId" type="account_id"/>
+        <field name="delegateId" type="account_id"/>
+        <field name="power" type="string" length="40" enum-type="App\Domain\ValueObject\Mandate\Power"/>
+        <field name="object" column="object_label" type="label" length="190"/>
+        <field name="reference" type="label" length="190"/>
+        <field name="startsOn" type="day"/>
+        <field name="endsOn" type="day"/>
+        <field name="grantedAt" type="datetime_immutable"/>
+        <field name="revokedAt" type="datetime_immutable" nullable="true"/>
+        <field name="revokedBy" type="account_id" nullable="true"/>
+        <field name="version" type="integer" version="true"/>
+    </entity>
+</doctrine-mapping>

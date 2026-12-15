@@ -162,6 +162,10 @@ decision:
         exceptional_access_approved: Exceptional access approved
         exceptional_access_rejected: Exceptional access rejected
         exceptional_access_revoked: Exceptional access revoked
+        mandate_recorded: Function recorded
+        mandate_ended: End of mandate recorded
+        delegation_granted: Delegation given
+        delegation_revoked: Delegation revoked
 habilitation:
     role: Role
     since: Since
@@ -818,3 +822,81 @@ document:
         version_archived: Version %number% archived
 concurrency:
     conflict: Someone else changed this record during your action. Nothing was saved; check it and try again.
+mandate:
+    title: Mandates, functions and delegations
+    intro: A function is distinct from the membership, the role and the account. It is recorded from the proof of the designation; the platform invents no decision. Suspending an account or an access does not end a mandate.
+    none: No function recorded.
+    function_label: Function
+    proof: Proof of designation
+    period: Period
+    state: State
+    no_term: no recorded term
+    statutory: Statutory function
+    non_statutory: Non-statutory function
+    signing_power: Signing power
+    account_suspended: "Suspended account: the mandate is kept, its rights are exercised through the channel provided outside the platform."
+    record: Record a function
+    record_intro: You record the decision of the competent instance, from its proof. Nobody records their own function.
+    holder: Email address of the holder
+    basis_label: Reference texts
+    designation_reference: Reference of the proof of designation
+    starts_on: Start of the mandate
+    ends_on: End of the mandate (when it is set)
+    record_submit: Record the function
+    recorded: The function is recorded.
+    end: End the mandate
+    end_reference: Reference of the decision ending it
+    ended: The end of the mandate is recorded. The delegations given from it no longer apply.
+    basis:
+        acts_in_force: Acts in force
+        target_2027: 2027 target texts (preparation, no effect)
+    status:
+        in_force: In force
+        upcoming: Upcoming
+        expired: Term over
+        ended: Ended
+        prepared: Prepared, no effect
+    function:
+        president: President
+        secretary_general: Secretary general
+        treasurer: Treasurer
+        vice_president: Vice-president
+        deputy_secretary_general: Deputy secretary general
+        deputy_treasurer: Deputy treasurer
+        board_member: Board member
+        ethics_committee_member: Member of the ethics and compliance committee
+        college_representative: Elected representative of a college
+        guarantee_council_member: Member of the guarantee council
+        guarantee_council_coordinator: Coordinator of the guarantee council
+        pole_lead: Pole lead
+        project_lead: Project lead
+        mission_lead: Mission lead
+        contributor: Contributor
+        contracted_contributor: Contracted contributor
+    power:
+        approve_exceptional_access: Approve an exceptional access
+        authorise_diffusion: Authorise a diffusion outside the structure
+        authorise_ai: Authorise AI processing
+        approve_document: Approve a document
+    delegation:
+        title: Delegations
+        intro: The holder of a mandate expressly delegates one precise power, for a limited object and time. A delegate does not delegate in turn. The delegation ends with the mandate it comes from.
+        none: No delegation.
+        delegate: Email address of the delegate
+        power: Delegated power
+        given_by: Given by
+        grant: Delegate a power
+        object: Object of the delegation
+        reference: Reference of the written delegation
+        starts_on: Start of the delegation
+        ends_on: End of the delegation
+        submit: Delegate
+        granted: The delegation is recorded.
+        revoke: Revoke the delegation
+        revoked: The delegation is revoked.
+        status:
+            in_force: In force
+            upcoming: Upcoming
+            expired: Over
+            revoked: Revoked
+            lapsed: No effect (mandate ended)

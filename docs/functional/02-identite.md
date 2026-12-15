@@ -59,6 +59,50 @@
   autre administrateur de la plateforme. Les habilitations métier ordinaires ne sont pas
   concernées.
 
+## Mandats, fonctions et délégations
+
+Complément du LOT 01 du 14 décembre 2026 (§ 2), étape 3. Pages : `/fr/structures/{id}/mandats` ;
+API : `/api/v1/structures/{id}/mandates`, `/api/v1/structures/{id}/delegations`. Décision
+d'architecture : ADR 0025.
+
+- **Notions séparées.** L'identité (le compte), l'adhésion, la fonction ou le mandat, la délégation
+  et l'habilitation sont cinq notions distinctes. Une fonction ne donne aucun droit sur le contenu
+  de la structure ni aucun droit d'administration : ceux-ci viennent d'une habilitation.
+- **Fonction.** Une personne, une structure, une fonction de la liste de référence, la **référence
+  de la preuve de désignation** (obligatoire), une période, le pouvoir de signature. La liste
+  distingue les fonctions statutaires (président, secrétaire général, trésorier, leurs adjoints,
+  membre du conseil d'administration, membre du comité d'éthique et de conformité, représentant élu
+  d'un collège ; pour la structure internationale : conseil de garantie et son coordinateur) et les
+  fonctions non statutaires (responsable ou référent de pôle, de projet ou de mission,
+  contributeur, intervenant conventionné).
+- **Qui enregistre.** Un administrateur de la structure ou de la plateforme enregistre la décision
+  de l'instance compétente, et sa fin (démission, révocation, remplacement) avec la référence de la
+  décision. La plateforme n'invente aucune décision. **Personne n'enregistre ni ne termine son
+  propre mandat** (403).
+- **Une personne à la fois** pour président, secrétaire général, trésorier et coordinateur du
+  conseil de garantie (409 sinon). Une même personne ne tient pas deux fois la même fonction.
+- **Textes de référence.** Un mandat repose sur les **actes en vigueur** ou sur les **textes cibles
+  2027**. Dans le second cas il est « préparé, sans effet » : il sert à préparer et à tester les
+  listes cibles et ne donne aucun pouvoir.
+- **Délégation.** Le titulaire d'un mandat qui tient un pouvoir le délègue expressément à une autre
+  personne, pour **un pouvoir**, un objet, une référence écrite et une **durée limitée**. Un
+  délégataire ne délègue pas à son tour ; un rôle technique ne délègue rien (403). La délégation ne
+  dure pas plus longtemps que le mandat et **cesse avec lui**. Elle est révoquée par qui l'a
+  donnée, par le titulaire actuel du pouvoir, ou par le délégataire qui y renonce.
+- **Pouvoirs** réservés à l'autorité compétente : approuver un accès exceptionnel, autoriser une
+  diffusion hors de la structure, autoriser l'exploitation par IA, approuver un document. Seul le
+  président les tient par sa fonction ; toute autre personne a besoin d'une délégation. Cette règle
+  est une proposition à confirmer par la Présidence.
+- **Suspension.** Suspendre un compte ou un accès **ne met pas fin au mandat**, qui reste affiché
+  « en cours » avec la mention du compte suspendu. La personne ne peut plus agir sur la plateforme ;
+  la voie hors plateforme par laquelle elle exerce ses droits maintenus reste à définir par
+  l'ADESS.
+- **Traçabilité.** Chaque enregistrement, fin de mandat, délégation et révocation figure dans
+  l'historique des décisions de la personne et de la structure.
+- **Limites.** Les règles de composition des instances (taille du conseil, du bureau, du comité) ne
+  sont pas contrôlées : la gouvernance est hors du LOT 01. La plateforme conserve la référence de la
+  preuve, pas la preuve elle-même.
+
 ## Compétences
 
 - Un référentiel commun de compétences (codes stables, libellés fr / en) est géré par les

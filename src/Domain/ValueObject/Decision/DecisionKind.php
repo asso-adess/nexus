@@ -8,7 +8,8 @@ use App\Domain\Exception\InvalidValueException;
 use App\Domain\ValueObject\Membership\MembershipStatus;
 
 /**
- * What a human decided about an account, a membership, a habilitation or an exceptional access.
+ * What a human decided about an account, a membership, a habilitation, an exceptional access, a
+ * mandate or a delegation.
  */
 enum DecisionKind: string
 {
@@ -31,6 +32,10 @@ enum DecisionKind: string
     case ExceptionalAccessApproved = 'exceptional_access_approved';
     case ExceptionalAccessRejected = 'exceptional_access_rejected';
     case ExceptionalAccessRevoked = 'exceptional_access_revoked';
+    case MandateRecorded = 'mandate_recorded';
+    case MandateEnded = 'mandate_ended';
+    case DelegationGranted = 'delegation_granted';
+    case DelegationRevoked = 'delegation_revoked';
 
     public static function ofMembershipStatus(MembershipStatus $status): self
     {
