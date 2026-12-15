@@ -70,6 +70,7 @@ final class NetworkFixtures extends Fixture
             DemoDirectory::VOLUNTEER => ['Léa Petit', 'ADESS-FR', 'member'],
             DemoDirectory::BELGIAN_ADMIN => ['Sofie Peeters', 'ADESS-BE', 'admin'],
             DemoDirectory::APPLICANT => ['Nina Kouassi', null, null],
+            DemoDirectory::PRESIDENT => ['Paule Lefèvre', null, null],
         ];
         foreach ($members as $email => [$name, $structure, $role]) {
             $id = $this->register->execute(new RegisterAccountRequest($email, $name, DemoDirectory::PASSWORD))->readModel->id;

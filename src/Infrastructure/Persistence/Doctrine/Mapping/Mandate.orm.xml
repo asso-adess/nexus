@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Mandate" table="mandates">
+        <indexes>
+            <index name="idx_mandates_structure" columns="structure_id,recorded_at"/>
+            <index name="idx_mandates_account" columns="account_id"/>
+        </indexes>
+        <id name="id" type="mandate_id" column="id"/>
+        <field name="accountId" type="account_id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="function" column="held_function" type="string" length="40" enum-type="App\Domain\ValueObject\Mandate\MandateFunction"/>
+        <field name="basis" type="string" length="20" enum-type="App\Domain\ValueObject\Mandate\MandateBasis"/>
+        <field name="designationReference" type="label" length="190"/>
+        <field name="startsOn" type="day"/>
+        <field name="endsOn" type="day" nullable="true"/>
+        <field name="signingPower" type="boolean"/>
+        <field name="recordedBy" type="account_id"/>
+        <field name="recordedAt" type="datetime_immutable"/>
+        <field name="endedAt" type="datetime_immutable" nullable="true"/>
+        <field name="endedBy" type="account_id" nullable="true"/>
+        <field name="endReference" type="label" length="190" nullable="true"/>
+        <field name="version" type="integer" version="true"/>
+    </entity>
+</doctrine-mapping>

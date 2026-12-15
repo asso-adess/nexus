@@ -162,6 +162,10 @@ decision:
         exceptional_access_approved: Accès exceptionnel approuvé
         exceptional_access_rejected: Accès exceptionnel refusé
         exceptional_access_revoked: Accès exceptionnel révoqué
+        mandate_recorded: Fonction enregistrée
+        mandate_ended: Fin de mandat enregistrée
+        delegation_granted: Délégation donnée
+        delegation_revoked: Délégation révoquée
 habilitation:
     role: Rôle
     since: Depuis le
@@ -818,3 +822,81 @@ document:
         version_archived: Version %number% archivée
 concurrency:
     conflict: "La fiche a été modifiée par une autre personne pendant votre action. Rien n'a été enregistré : vérifiez-la et recommencez."
+mandate:
+    title: Mandats, fonctions et délégations
+    intro: Une fonction est distincte de l'adhésion, du rôle et du compte. Elle est enregistrée à partir de la preuve de la désignation ; la plateforme n'invente aucune décision. Suspendre un compte ou un accès ne met pas fin à un mandat.
+    none: Aucune fonction enregistrée.
+    function_label: Fonction
+    proof: Preuve de désignation
+    period: Période
+    state: État
+    no_term: sans terme enregistré
+    statutory: Fonction statutaire
+    non_statutory: Fonction non statutaire
+    signing_power: Pouvoir de signature
+    account_suspended: "Compte suspendu : le mandat est maintenu, ses droits s'exercent par la voie prévue hors de la plateforme."
+    record: Enregistrer une fonction
+    record_intro: Vous enregistrez la décision de l'instance compétente, sur preuve. Personne n'enregistre sa propre fonction.
+    holder: Adresse électronique du titulaire
+    basis_label: Textes de référence
+    designation_reference: Référence de la preuve de désignation
+    starts_on: Début du mandat
+    ends_on: Fin du mandat (si elle est fixée)
+    record_submit: Enregistrer la fonction
+    recorded: La fonction est enregistrée.
+    end: Mettre fin au mandat
+    end_reference: Référence de la décision de fin
+    ended: La fin du mandat est enregistrée. Les délégations qui en découlent ne s'appliquent plus.
+    basis:
+        acts_in_force: Actes en vigueur
+        target_2027: Textes cibles 2027 (préparation, sans effet)
+    status:
+        in_force: En cours
+        upcoming: À venir
+        expired: Terme échu
+        ended: Terminé
+        prepared: Préparé, sans effet
+    function:
+        president: Président
+        secretary_general: Secrétaire général
+        treasurer: Trésorier
+        vice_president: Vice-président
+        deputy_secretary_general: Secrétaire général adjoint
+        deputy_treasurer: Trésorier adjoint
+        board_member: Membre du conseil d'administration
+        ethics_committee_member: Membre du comité d'éthique et de conformité
+        college_representative: Représentant élu d'un collège
+        guarantee_council_member: Membre du conseil de garantie
+        guarantee_council_coordinator: Coordinateur du conseil de garantie
+        pole_lead: Responsable ou référent de pôle
+        project_lead: Responsable ou référent de projet
+        mission_lead: Responsable ou référent de mission
+        contributor: Contributeur
+        contracted_contributor: Intervenant conventionné
+    power:
+        approve_exceptional_access: Approuver un accès exceptionnel
+        authorise_diffusion: Autoriser une diffusion hors de la structure
+        authorise_ai: Autoriser l'exploitation par IA
+        approve_document: Approuver un document
+    delegation:
+        title: Délégations
+        intro: Le titulaire d'un mandat délègue expressément un pouvoir précis, pour un objet et une durée limités. Un délégataire ne délègue pas à son tour. La délégation cesse avec le mandat dont elle découle.
+        none: Aucune délégation.
+        delegate: Adresse électronique du délégataire
+        power: Pouvoir délégué
+        given_by: Donnée par
+        grant: Déléguer un pouvoir
+        object: Objet de la délégation
+        reference: Référence de la délégation écrite
+        starts_on: Début de la délégation
+        ends_on: Fin de la délégation
+        submit: Déléguer
+        granted: La délégation est enregistrée.
+        revoke: Révoquer la délégation
+        revoked: La délégation est révoquée.
+        status:
+            in_force: En cours
+            upcoming: À venir
+            expired: Échue
+            revoked: Révoquée
+            lapsed: Sans effet (mandat terminé)
