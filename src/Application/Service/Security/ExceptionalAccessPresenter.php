@@ -12,6 +12,7 @@ use App\Domain\Port\Repository\AccountRepositoryInterface;
 use App\Domain\Port\Repository\ExceptionalAccessRepositoryInterface;
 use App\Domain\Port\Repository\StructureRepositoryInterface;
 use App\Domain\ReadModel\ExceptionalAccess\ExceptionalAccessDetails;
+use App\Domain\ValueObject\Mandate\Power;
 
 /**
  * Builds the read model of an exceptional access, with the names and the trace of its uses.
@@ -23,6 +24,7 @@ final readonly class ExceptionalAccessPresenter
         private StructureRepositoryInterface $structures,
         private ExceptionalAccessRepositoryInterface $exceptionalAccesses,
         private ClockInterface $clock,
+        private CompetentAuthority $authority,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final readonly class ExceptionalAccessPresenter
             null === $decidedBy ? null : $this->accounts->get($decidedBy),
             $this->exceptionalAccesses->usesOf($access->id()),
             $this->clock->now(),
+            $this->authority->existsFor($access->structureId(), Power::ApproveExceptionalAccess),
         );
     }
 }

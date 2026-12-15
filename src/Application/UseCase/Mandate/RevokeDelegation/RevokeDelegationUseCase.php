@@ -15,6 +15,7 @@ use App\Domain\Exception\InvalidValueException;
 use App\Domain\Exception\Mandate\DelegationNotFoundException;
 use App\Domain\Exception\Mandate\InvalidMandateException;
 use App\Domain\Exception\Security\ActionNotAllowedException;
+use App\Domain\Exception\Structure\StructureNotFoundException;
 use App\Domain\Port\Clock\ClockInterface;
 use App\Domain\Port\Identity\IdGeneratorInterface;
 use App\Domain\Port\Identity\IdValidatorInterface;
@@ -53,6 +54,7 @@ final readonly class RevokeDelegationUseCase implements UseCaseInterface
      * @throws InvalidMandateException
      * @throws InvalidValueException
      * @throws AccountNotFoundException
+     * @throws StructureNotFoundException
      */
     public function execute(UseCaseRequestInterface $request): RevokeDelegationResponse
     {

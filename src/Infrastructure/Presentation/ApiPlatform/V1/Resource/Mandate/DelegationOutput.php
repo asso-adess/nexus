@@ -11,6 +11,7 @@ final readonly class DelegationOutput
     public function __construct(
         public string $id,
         public string $structureId,
+        public string $structureName,
         public string $mandateId,
         public string $delegatorId,
         public string $delegatorName,
@@ -31,6 +32,7 @@ final readonly class DelegationOutput
         return new self(
             $delegation->id,
             $delegation->structureId,
+            $delegation->structureName,
             $delegation->mandateId,
             $delegation->delegatorId,
             $delegation->delegatorName,

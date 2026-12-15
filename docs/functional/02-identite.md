@@ -47,17 +47,22 @@
   LOT 01 étape 5). Un administrateur de la plateforme qui doit consulter le contenu d'une structure
   sans y être habilité le demande avec une **justification** (20 caractères au moins), pour **une
   structure** et **un rôle** (membre ou coordinateur, jamais administrateur de la structure),
-  pour **1 à 24 heures**. Rien ne s'ouvre avant l'**approbation préalable par un autre
-  administrateur de la plateforme** (personne ne décide de sa propre demande, 403). Demandeur et
-  approbateur doivent avoir la **double authentification** active (403 sinon). L'accès commence à
-  l'approbation, **prend fin de lui-même** à l'heure prévue (« Expiré »), peut être **révoqué
-  plus tôt** par son bénéficiaire ou un administrateur de la plateforme, et se **renouvelle par une
-  nouvelle demande**. Chaque usage (lecture ou action sur le contenu de la structure) est **tracé**
+  pour **1 à 24 heures**. Rien ne s'ouvre avant l'**approbation préalable par l'autorité compétente
+  de la structure concernée** : son président, ou une personne qu'il a expressément déléguée pour
+  ce pouvoir (page « Accès exceptionnels à décider » depuis « Mon espace »). Personne ne décide de
+  sa propre demande, et **un autre administrateur de la plateforme ou de la structure n'approuve
+  pas par son seul rôle** (403). **Sans autorité compétente enregistrée, la demande reste
+  suspendue** et rien ne s'ouvre. Demandeur et approbateur doivent avoir la **double
+  authentification** active (403 sinon). Le **titre** auquel la décision est prise (mandat ou
+  délégation) est conservé. L'accès commence à l'approbation, **prend fin de lui-même** à l'heure
+  prévue (« Expiré »), peut être **révoqué plus tôt** par son bénéficiaire, un administrateur de
+  la plateforme ou l'autorité compétente de la structure, et se **renouvelle par une nouvelle
+  demande**. Il ne donne aucun droit métier général, patrimonial ou entre structures. Chaque usage (lecture ou action sur le contenu de la structure) est **tracé**
   — les usages à moins d'une minute d'intervalle comptent pour un — et chaque étape (demande,
   approbation, refus, révocation) figure dans l'historique des décisions du bénéficiaire et de la
-  structure. Choix provisoire, en attente de l'ADESS : la « personne compétente distincte » est un
-  autre administrateur de la plateforme. Les habilitations métier ordinaires ne sont pas
-  concernées.
+  structure. Règle issue du complément du 14 décembre 2026 (proposition à confirmer par la
+  Présidence) ; elle remplace le choix provisoire d'une approbation par un autre administrateur de
+  la plateforme. Les habilitations métier ordinaires ne sont pas concernées.
 
 ## Mandats, fonctions et délégations
 

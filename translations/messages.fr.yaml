@@ -731,7 +731,7 @@ second_factor:
         submit: Vérifier
 exceptional_access:
     title: Accès exceptionnels
-    intro: Administrer la plateforme ne donne aucun droit sur le contenu d'une structure. Un accès exceptionnel s'obtient sur demande justifiée, approuvée au préalable par un autre administrateur de la plateforme ; il vaut pour une structure et un rôle, au plus 24 heures, prend fin de lui-même et chaque usage est tracé. Il faut une double authentification active.
+    intro: Administrer la plateforme ne donne aucun droit sur le contenu d'une structure. Un accès exceptionnel s'obtient sur demande justifiée, approuvée au préalable par l'autorité compétente de la structure concernée (son président ou une personne qu'il a expressément déléguée) ; un administrateur ne l'approuve pas par son seul rôle. Il vaut pour une structure et un rôle, au plus 24 heures, prend fin de lui-même et chaque usage est tracé. Il faut une double authentification active.
     ask: Demander un accès
     structure: Structure
     role: Rôle
@@ -748,7 +748,11 @@ exceptional_access:
     revoke: Mettre fin
     decided_by: "Décidé par %name%"
     until: "Jusqu'au %date%"
-    requested: La demande d'accès exceptionnel est enregistrée ; un autre administrateur doit l'approuver.
+    requested: La demande d'accès exceptionnel est enregistrée ; l'autorité compétente de la structure doit l'approuver.
+    no_authority: "Aucune autorité compétente en mesure de décider n'est enregistrée pour cette structure : la demande reste suspendue."
+    decisions:
+        title: Accès exceptionnels à décider
+        intro: Vous tenez le pouvoir d'approuver les accès exceptionnels demandés sur votre structure, par votre mandat ou par une délégation expresse. Vérifiez la justification, le rôle et la durée demandés. Vous ne décidez jamais de votre propre demande ; chaque décision est tracée avec le titre auquel vous la prenez.
     approved: L'accès exceptionnel est approuvé.
     rejected: La demande d'accès exceptionnel est refusée.
     revoked: L'accès exceptionnel a pris fin.
@@ -824,6 +828,7 @@ concurrency:
     conflict: "La fiche a été modifiée par une autre personne pendant votre action. Rien n'a été enregistré : vérifiez-la et recommencez."
 mandate:
     title: Mandats, fonctions et délégations
+    mine: Mes fonctions et délégations
     intro: Une fonction est distincte de l'adhésion, du rôle et du compte. Elle est enregistrée à partir de la preuve de la désignation ; la plateforme n'invente aucune décision. Suspendre un compte ou un accès ne met pas fin à un mandat.
     none: Aucune fonction enregistrée.
     function_label: Fonction
@@ -894,6 +899,7 @@ mandate:
         granted: La délégation est enregistrée.
         revoke: Révoquer la délégation
         revoked: La délégation est révoquée.
+        received: "délégation reçue — %power%, jusqu'au %date%"
         status:
             in_force: En cours
             upcoming: À venir

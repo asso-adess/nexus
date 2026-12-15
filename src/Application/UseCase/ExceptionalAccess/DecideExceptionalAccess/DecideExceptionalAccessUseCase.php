@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\UseCase\ExceptionalAccess\DecideExceptionalAccess;
 
 use App\Application\Service\Security\AccessControl;
+use App\Application\Service\Security\CompetentAuthority;
 use App\Application\Service\Security\ExceptionalAccessPresenter;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
@@ -24,10 +25,14 @@ use App\Domain\Port\Repository\ExceptionalAccessRepositoryInterface;
 use App\Domain\ValueObject\Decision\DecisionKind;
 use App\Domain\ValueObject\Decision\DecisionRecordId;
 use App\Domain\ValueObject\ExceptionalAccess\ExceptionalAccessId;
+use App\Domain\ValueObject\Mandate\Power;
+use App\Domain\ValueObject\Shared\Label;
 
 /**
- * Another platform administrator than the one who asked approves or rejects an exceptional
- * access, before it opens. They also sign in with a second factor.
+ * The competent authority of the structure concerned (its president, or a person they expressly
+ * delegated this to) approves or rejects an exceptional access, before it opens. Never the person
+ * who asked, and never another technical administrator through their role alone. The authority
+ * signs in with a second factor, and the title under which it decides is kept.
  *
  * @implements UseCaseInterface<DecideExceptionalAccessRequest, DecideExceptionalAccessResponse>
  */
@@ -35,6 +40,7 @@ final readonly class DecideExceptionalAccessUseCase implements UseCaseInterface
 {
     public function __construct(
         private AccessControl $accessControl,
+        private CompetentAuthority $authority,
         private ExceptionalAccessRepositoryInterface $exceptionalAccesses,
         private DecisionRecordRepositoryInterface $decisions,
         private TransactionInterface $transaction,
@@ -56,20 +62,21 @@ final readonly class DecideExceptionalAccessUseCase implements UseCaseInterface
      */
     public function execute(UseCaseRequestInterface $request): DecideExceptionalAccessResponse
     {
-        $actor = $this->accessControl->platformAdmin($request->actorId);
-        if (!$actor->hasSecondFactor()) {
-            throw ActionNotAllowedException::secondFactorRequired();
-        }
+        $actor = $this->accessControl->actor($request->actorId);
         try {
             $access = $this->exceptionalAccesses->get(ExceptionalAccessId::make($request->accessId, $this->idValidator));
         } catch (InvalidValueException) {
             throw ExceptionalAccessNotFoundException::withId($request->accessId);
         }
+        $title = new Label($this->authority->require($actor, $access->structureId(), Power::ApproveExceptionalAccess), 80);
+        if (!$actor->hasSecondFactor()) {
+            throw ActionNotAllowedException::secondFactorRequired();
+        }
         $now = $this->clock->now();
         if ($request->approve) {
-            $access->approve($actor->id(), $now);
+            $access->approve($actor->id(), $title, $now);
         } else {
-            $access->reject($actor->id(), $now);
+            $access->reject($actor->id(), $title, $now);
         }
         $kind = $request->approve ? DecisionKind::ExceptionalAccessApproved : DecisionKind::ExceptionalAccessRejected;
         $record = DecisionRecord::exceptionalAccess(DecisionRecordId::make($this->idGenerator->generate()), $kind, $access, $actor->id(), $now);

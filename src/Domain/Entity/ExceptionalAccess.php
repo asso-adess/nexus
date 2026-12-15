@@ -10,15 +10,18 @@ use App\Domain\ValueObject\Account\AccountId;
 use App\Domain\ValueObject\ExceptionalAccess\ExceptionalAccessId;
 use App\Domain\ValueObject\ExceptionalAccess\ExceptionalAccessStatus;
 use App\Domain\ValueObject\Habilitation\HabilitationRole;
+use App\Domain\ValueObject\Shared\Label;
 use App\Domain\ValueObject\Shared\Text;
 use App\Domain\ValueObject\Structure\StructureId;
 
 /**
  * A time-limited access to the content of one structure, for a platform administrator who holds no
- * habilitation there (ADESS arbitration of 8–9 December 2026): asked with a justification, approved
- * beforehand by another platform administrator, limited to one structure and one role, at most
+ * habilitation there (ADESS arbitrations of 8–9 and 14 December 2026): asked with a justification,
+ * approved beforehand by the competent authority of that structure (its president, or a person
+ * they expressly delegated this to), never by the person who asked nor by another technical
+ * administrator through their role alone. It is limited to one structure and one role, at most
  * 24 hours, withdrawn by itself at its end, revocable earlier, and every use is traced. Renewing it
- * means asking again.
+ * means asking again. The title under which it was decided is kept.
  */
 class ExceptionalAccess
 {
@@ -33,6 +36,7 @@ class ExceptionalAccess
     private ExceptionalAccessStatus $status = ExceptionalAccessStatus::Requested;
     private ?AccountId $decidedBy = null;
     private ?\DateTimeImmutable $decidedAt = null;
+    private ?Label $decidedAs = null;
     private ?\DateTimeImmutable $endsAt = null;
     private ?AccountId $revokedBy = null;
     private ?\DateTimeImmutable $revokedAt = null;
@@ -67,14 +71,15 @@ class ExceptionalAccess
     }
 
     /**
-     * The access starts at the approval and ends $hours later.
+     * The access starts at the approval and ends $hours later. $title tells under which mandate or
+     * delegation the approver decides.
      *
      * @throws ActionNotAllowedException       when the approver is the beneficiary
      * @throws InvalidExceptionalAccessException when it was already decided
      */
-    public function approve(AccountId $approver, \DateTimeImmutable $now): void
+    public function approve(AccountId $approver, Label $title, \DateTimeImmutable $now): void
     {
-        $this->decide($approver, $now);
+        $this->decide($approver, $title, $now);
         $this->status = ExceptionalAccessStatus::Approved;
         $this->endsAt = $now->modify(\sprintf('+%d hours', $this->hours));
     }
@@ -83,9 +88,9 @@ class ExceptionalAccess
      * @throws ActionNotAllowedException
      * @throws InvalidExceptionalAccessException
      */
-    public function reject(AccountId $approver, \DateTimeImmutable $now): void
+    public function reject(AccountId $approver, Label $title, \DateTimeImmutable $now): void
     {
-        $this->decide($approver, $now);
+        $this->decide($approver, $title, $now);
         $this->status = ExceptionalAccessStatus::Rejected;
     }
 
@@ -176,6 +181,14 @@ class ExceptionalAccess
         return $this->decidedAt;
     }
 
+    /**
+     * The title under which the decision was taken: "mandate:<function>" or "delegation:<id>".
+     */
+    public function decidedAs(): ?Label
+    {
+        return $this->decidedAs;
+    }
+
     public function endsAt(): ?\DateTimeImmutable
     {
         return $this->endsAt;
@@ -195,7 +208,7 @@ class ExceptionalAccess
      * @throws ActionNotAllowedException
      * @throws InvalidExceptionalAccessException
      */
-    private function decide(AccountId $approver, \DateTimeImmutable $now): void
+    private function decide(AccountId $approver, Label $title, \DateTimeImmutable $now): void
     {
         if ($approver->equals($this->beneficiaryId)) {
             throw ActionNotAllowedException::ownExceptionalAccess();
@@ -205,5 +218,6 @@ class ExceptionalAccess
         }
         $this->decidedBy = $approver;
         $this->decidedAt = $now;
+        $this->decidedAs = $title;
     }
 }

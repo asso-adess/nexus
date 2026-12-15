@@ -16,6 +16,7 @@
         <field name="status" type="string" length="20" enum-type="App\Domain\ValueObject\ExceptionalAccess\ExceptionalAccessStatus"/>
         <field name="decidedBy" type="account_id" nullable="true"/>
         <field name="decidedAt" type="datetime_immutable" nullable="true"/>
+        <field name="decidedAs" type="label" length="80" nullable="true"/>
         <field name="endsAt" type="datetime_immutable" nullable="true"/>
         <field name="revokedBy" type="account_id" nullable="true"/>
         <field name="revokedAt" type="datetime_immutable" nullable="true"/>

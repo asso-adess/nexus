@@ -6,6 +6,7 @@ namespace App\Domain\ReadModel\Mandate;
 
 use App\Domain\Entity\Account;
 use App\Domain\Entity\Delegation;
+use App\Domain\Entity\Structure;
 
 final readonly class DelegationDetails
 {
@@ -15,6 +16,7 @@ final readonly class DelegationDetails
     public function __construct(
         public string $id,
         public string $structureId,
+        public string $structureName,
         public string $mandateId,
         public string $delegatorId,
         public string $delegatorName,
@@ -30,11 +32,12 @@ final readonly class DelegationDetails
         public ?\DateTimeImmutable $revokedAt,
     ) {}
 
-    public static function of(Delegation $delegation, Account $delegator, Account $delegate, string $status): self
+    public static function of(Delegation $delegation, Account $delegator, Account $delegate, Structure $structure, string $status): self
     {
         return new self(
             $delegation->id()->value(),
             $delegation->structureId()->value(),
+            $structure->name()->value(),
             $delegation->mandateId()->value(),
             $delegator->id()->value(),
             $delegator->displayName()->value(),

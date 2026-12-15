@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\UseCase\ExceptionalAccess\RevokeExceptionalAccess;
 
 use App\Application\Service\Security\AccessControl;
+use App\Application\Service\Security\CompetentAuthority;
 use App\Application\Service\Security\ExceptionalAccessPresenter;
 use App\Application\UseCase\UseCaseInterface;
 use App\Application\UseCase\UseCaseRequestInterface;
@@ -24,6 +25,7 @@ use App\Domain\Port\Repository\ExceptionalAccessRepositoryInterface;
 use App\Domain\ValueObject\Decision\DecisionKind;
 use App\Domain\ValueObject\Decision\DecisionRecordId;
 use App\Domain\ValueObject\ExceptionalAccess\ExceptionalAccessId;
+use App\Domain\ValueObject\Mandate\Power;
 
 /**
  * Ends an exceptional access before its end time: its beneficiary, or any platform administrator.
@@ -34,6 +36,7 @@ final readonly class RevokeExceptionalAccessUseCase implements UseCaseInterface
 {
     public function __construct(
         private AccessControl $accessControl,
+        private CompetentAuthority $authority,
         private ExceptionalAccessRepositoryInterface $exceptionalAccesses,
         private DecisionRecordRepositoryInterface $decisions,
         private TransactionInterface $transaction,
@@ -61,8 +64,8 @@ final readonly class RevokeExceptionalAccessUseCase implements UseCaseInterface
         } catch (InvalidValueException) {
             throw ExceptionalAccessNotFoundException::withId($request->accessId);
         }
-        if (!$actor->isPlatformAdmin() && !$actor->id()->equals($access->beneficiaryId())) {
-            throw ActionNotAllowedException::platformAdministratorsOnly();
+        if (!$actor->isPlatformAdmin() && !$actor->id()->equals($access->beneficiaryId()) && !$this->authority->holds($actor, $access->structureId(), Power::ApproveExceptionalAccess)) {
+            throw ActionNotAllowedException::exceptionalAccessesNotVisible();
         }
         $now = $this->clock->now();
         $access->revoke($actor->id(), $now);

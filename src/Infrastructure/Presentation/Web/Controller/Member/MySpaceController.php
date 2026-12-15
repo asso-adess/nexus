@@ -6,6 +6,8 @@ namespace App\Infrastructure\Presentation\Web\Controller\Member;
 
 use App\Application\UseCase\Habilitation\ListMyHabilitations\ListMyHabilitationsRequest;
 use App\Application\UseCase\Habilitation\ListMyHabilitations\ListMyHabilitationsUseCase;
+use App\Application\UseCase\Mandate\ListMyFunctions\ListMyFunctionsRequest;
+use App\Application\UseCase\Mandate\ListMyFunctions\ListMyFunctionsUseCase;
 use App\Application\UseCase\Membership\ListMyMemberships\ListMyMembershipsRequest;
 use App\Application\UseCase\Membership\ListMyMemberships\ListMyMembershipsUseCase;
 use App\Infrastructure\Security\Symfony\CurrentUser;
@@ -15,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The member's home: their structures and roles.
+ * The member's home: their structures and roles, their memberships, and the functions they hold.
  */
 #[IsGranted('ROLE_USER')]
 final class MySpaceController extends AbstractController
@@ -24,6 +26,7 @@ final class MySpaceController extends AbstractController
         private readonly ListMyHabilitationsUseCase $useCase,
         private readonly CurrentUser $currentUser,
         private readonly ListMyMembershipsUseCase $memberships,
+        private readonly ListMyFunctionsUseCase $functions,
     ) {}
 
     #[Route('/mon-espace', name: 'my_space', methods: ['GET'])]
@@ -32,6 +35,7 @@ final class MySpaceController extends AbstractController
         return $this->render('member/my_space.html.twig', [
             'habilitations' => $this->useCase->execute(new ListMyHabilitationsRequest($this->currentUser->id()))->readModel,
             'memberships' => $this->memberships->execute(new ListMyMembershipsRequest($this->currentUser->id()))->readModel,
+            'functions' => $this->functions->execute(new ListMyFunctionsRequest($this->currentUser->id()))->readModel,
         ]);
     }
 }

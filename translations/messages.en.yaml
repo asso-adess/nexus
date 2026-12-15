@@ -731,7 +731,7 @@ second_factor:
         submit: Verify
 exceptional_access:
     title: Exceptional accesses
-    intro: Administering the platform gives no right on the content of a structure. An exceptional access is obtained on a justified request, approved beforehand by another platform administrator; it is valid for one structure and one role, at most 24 hours, ends by itself and every use is traced. An active two-factor authentication is required.
+    intro: Administering the platform gives no right on the content of a structure. An exceptional access is obtained on a justified request, approved beforehand by the competent authority of the structure concerned (its president or a person they expressly delegated this to); an administrator does not approve it through their role alone. It is valid for one structure and one role, at most 24 hours, ends by itself and every use is traced. An active two-factor authentication is required.
     ask: Ask for an access
     structure: Structure
     role: Role
@@ -748,7 +748,11 @@ exceptional_access:
     revoke: End it
     decided_by: "Decided by %name%"
     until: "Until %date%"
-    requested: The exceptional access request is recorded; another administrator must approve it.
+    requested: The exceptional access request is recorded; the competent authority of the structure must approve it.
+    no_authority: "No competent authority able to decide is recorded for this structure: the request stays suspended."
+    decisions:
+        title: Exceptional accesses to decide
+        intro: You hold the power to approve the exceptional accesses asked on your structure, through your mandate or an express delegation. Check the justification, the role and the duration asked. You never decide your own request; each decision is traced with the title under which you take it.
     approved: The exceptional access is approved.
     rejected: The exceptional access request is rejected.
     revoked: The exceptional access has ended.
@@ -824,6 +828,7 @@ concurrency:
     conflict: Someone else changed this record during your action. Nothing was saved; check it and try again.
 mandate:
     title: Mandates, functions and delegations
+    mine: My functions and delegations
     intro: A function is distinct from the membership, the role and the account. It is recorded from the proof of the designation; the platform invents no decision. Suspending an account or an access does not end a mandate.
     none: No function recorded.
     function_label: Function
@@ -894,6 +899,7 @@ mandate:
         granted: The delegation is recorded.
         revoke: Revoke the delegation
         revoked: The delegation is revoked.
+        received: "delegation received — %power%, until %date%"
         status:
             in_force: In force
             upcoming: Upcoming

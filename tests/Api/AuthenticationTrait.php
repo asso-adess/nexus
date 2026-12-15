@@ -7,6 +7,7 @@ namespace App\Tests\Api;
 use ApiPlatform\Test\Client;
 use App\Tests\Support\AccountFactory;
 use App\Tests\Support\HabilitationFactory;
+use App\Tests\Support\MandateFactory;
 use App\Tests\Support\StructureFactory;
 
 /**
@@ -26,6 +27,14 @@ trait AuthenticationTrait
     {
         $factory = static::getContainer()->get(HabilitationFactory::class); // @phpstan-ignore symfonyContainer.serviceNotFound
         \assert($factory instanceof HabilitationFactory);
+
+        return $factory;
+    }
+
+    protected static function mandates(): MandateFactory
+    {
+        $factory = static::getContainer()->get(MandateFactory::class); // @phpstan-ignore symfonyContainer.serviceNotFound
+        \assert($factory instanceof MandateFactory);
 
         return $factory;
     }
