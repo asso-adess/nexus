@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'attestation.title'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'attestation.title'|trans }} · {{ structure.name }}</h1>
+    <h2>{{ 'attestation.issue'|trans }}</h2>
+    <form method="post">
+        <div class="field">
+            <label for="account">{{ 'attestation.member'|trans }}</label>
+            <select id="account" name="account">
+                {% for member in attestations.members %}<option value="{{ member.accountId }}">{{ member.accountName }}</option>{% endfor %}
+            </select>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('issue-attestation-' ~ structure.id) }}">
+        <button type="submit">{{ 'attestation.issue_submit'|trans }}</button>
+    </form>
+    <h2>{{ 'attestation.issued_list'|trans }}</h2>
+    {% for attestation in attestations.attestations %}
+        {% include 'attestation/_attestation.html.twig' %}
+    {% else %}
+        <p>{{ 'attestation.none'|trans }}</p>
+    {% endfor %}
+{% endblock %}

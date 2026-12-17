@@ -9,28 +9,88 @@
 #     Domain port App\Domain\Port\Workflow\WorkflowEngineInterface and pass the
 #     workflow name declared below (exposed as a constant next to the use cases).
 #   * A refused transition surfaces as TransitionNotAllowedException (422).
-#   * Side effects (notifications, processing...) belong in listeners under
-#     src/Infrastructure/Workflow/Symfony/Listener/<Feature>/, never in the Domain.
-#
-# Example:
-#
-#   framework:
-#       workflows:
-#           order_processing:
-#               type: state_machine
-#               audit_trail:
-#                   enabled: true
-#               marking_store:
-#                   type: method
-#                   property: status
-#               supports:
-#                   - App\Domain\Entity\Order
-#               initial_marking: placed
-#               places: [placed, paid, shipped, cancelled]
-#               transitions:
-#                   pay:    { from: placed, to: paid }
-#                   ship:   { from: paid,   to: shipped }
-#                   cancel: { from: placed, to: cancelled }
 
 framework:
-    workflows: null
+    workflows:
+        # Human validation of accounts (fake account prevention, issue #18).
+        account:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Account
+            initial_marking: pending
+            places: [pending, active, rejected, suspended]
+            transitions:
+                validate:  { from: pending,   to: active }
+                reject:    { from: pending,   to: rejected }
+                suspend:   { from: active,    to: suspended }
+                reinstate: { from: suspended, to: active }
+
+        # Human qualification of knowledge articles (issue #31): a coordinator of the article's
+        # structure validates it, never its author.
+        knowledge_article:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\KnowledgeArticle
+            initial_marking: draft
+            places: [draft, in_review, validated, archived]
+            transitions:
+                submit:          { from: draft,     to: in_review }
+                request_changes: { from: in_review, to: draft }
+                validate:        { from: in_review, to: validated }
+                archive:         { from: validated, to: archived }
+
+        # Conduct of a simulation exercise (issue #34), by the coordinators of its structure.
+        exercise:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Exercise
+            initial_marking: planned
+            places: [planned, running, finished]
+            transitions:
+                start:  { from: planned, to: running }
+                finish: { from: running, to: finished }
+
+        # Collaborative studies (issue #41): the lead and the contributors submit, a coordinator
+        # other than the lead validates, and the validated study is published as a knowledge article.
+        study:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Study
+            initial_marking: draft
+            places: [draft, in_review, validated, published]
+            transitions:
+                submit:          { from: draft,     to: in_review }
+                request_changes: { from: in_review, to: draft }
+                validate:        { from: in_review, to: validated }
+                publish:         { from: validated, to: published }
+
+        # Editorial workflow of the blog articles (issue #75): coordinators submit their drafts,
+        # administrators of the structure publish, schedule, unpublish or send them back.
+        publication:
+            type: state_machine
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Domain\Entity\Publication
+            initial_marking: draft
+            places: [draft, in_review, scheduled, published, unpublished]
+            transitions:
+                submit:          { from: draft, to: in_review }
+                request_changes: { from: in_review, to: draft }
+                publish:         { from: [draft, in_review, scheduled, unpublished], to: published }
+                schedule:        { from: [draft, in_review], to: scheduled }
+                unschedule:      { from: scheduled, to: draft }
+                unpublish:       { from: published, to: unpublished }

@@ -1,0 +1,11 @@
+{# Workflow buttons of a publication: managed (ManagedPublication), structureId, back (URL) #}
+{% for transition in managed.transitions %}
+    <form method="post" action="{{ path('publication_move', {structureId: structureId, id: managed.publication.id, transition: transition}) }}" class="inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('move-' ~ managed.publication.id) }}">
+        <input type="hidden" name="_back" value="{{ back }}">
+        {% if transition == 'schedule' %}
+            <label>{{ 'publication.publish_at'|trans }} <input type="datetime-local" name="publishAt" required></label>
+        {% endif %}
+        <button type="submit" class="{{ transition in ['unpublish', 'request_changes', 'unschedule'] ? 'secondary' }}">{{ ('publication.transitions.' ~ transition)|trans }} « {{ managed.publication.title }} »</button>
+    </form>
+{% endfor %}

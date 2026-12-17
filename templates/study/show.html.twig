@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ study.title }}{% endblock %}
+
+{% block body %}
+    {% set token = csrf_token('study-' ~ study.id) %}
+    <h1>{{ study.title }}</h1>
+    <p>
+        <span class="badge">{{ ('study.statuses.' ~ study.status)|trans }}</span>
+        {{ 'study.lead'|trans }} : {{ study.leadName }}
+        {% if study.contributors is not empty %} · {{ 'study.contributors'|trans }} : {{ study.contributors|join(', ') }}{% endif %}
+    </p>
+    {% if study.articleId %}
+        <p><a class="button" href="{{ path('knowledge_show', {id: study.articleId}) }}">{{ 'study.see_article'|trans }}</a></p>
+    {% endif %}
+
+    <h2>{{ 'study.problem'|trans }}</h2>
+    <p>{{ study.problem|nl2br }}</p>
+
+    <h2>{{ 'study.analysis'|trans }}</h2>
+    {% if study.canWrite %}
+        <form method="post" action="{{ path('study_action', {id: study.id, action: 'analyse'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <div class="field">
+                <label for="analysis">{{ 'study.analysis'|trans }}</label>
+                <textarea id="analysis" name="analysis" rows="10">{{ study.analysis }}</textarea>
+            </div>
+            <button type="submit">{{ 'study.save_analysis'|trans }}</button>
+        </form>
+    {% elseif study.analysis %}
+        <p>{{ study.analysis|nl2br }}</p>
+    {% else %}
+        <p class="muted">{{ 'study.no_analysis'|trans }}</p>
+    {% endif %}
+
+    {% for transition in study.transitions %}
+        <form method="post" class="inline" action="{{ path('study_action', {id: study.id, action: transition == 'publish' ? 'publication' : 'transition'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="transition" value="{{ transition }}">
+            <button type="submit">{{ ('study.transitions.' ~ transition)|trans }}</button>
+        </form>
+    {% endfor %}
+
+    {% if study.canManage and study.status == 'draft' %}
+        <h2>{{ 'study.invite'|trans }}</h2>
+        <form method="post" action="{{ path('study_action', {id: study.id, action: 'contributeurs'}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <div class="field">
+                <label for="email">{{ 'study.contributor_email'|trans }}</label>
+                <input id="email" name="email" type="email">
+            </div>
+            <button type="submit">{{ 'study.invite_submit'|trans }}</button>
+        </form>
+    {% endif %}
+{% endblock %}

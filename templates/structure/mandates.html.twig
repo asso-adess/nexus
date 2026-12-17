@@ -1,0 +1,167 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'mandate.title'|trans }} · {{ structure.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'mandate.title'|trans }} · {{ structure.name }}</h1>
+    <p>{{ 'mandate.intro'|trans }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{ 'account.display_name'|trans }}</th>
+                <th>{{ 'mandate.function_label'|trans }}</th>
+                <th>{{ 'mandate.proof'|trans }}</th>
+                <th>{{ 'mandate.period'|trans }}</th>
+                <th>{{ 'mandate.state'|trans }}</th>
+                {% if register.canRecord %}<th></th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+        {% for mandate in register.mandates %}
+            <tr>
+                <td>{{ mandate.accountName }}{% if not mandate.accountActive %}<br><small>{{ 'mandate.account_suspended'|trans }}</small>{% endif %}</td>
+                <td>
+                    {{ ('mandate.function.' ~ mandate.function)|trans }}
+                    <br><small>{{ (mandate.statutory ? 'mandate.statutory' : 'mandate.non_statutory')|trans }}{% if mandate.signingPower %} · {{ 'mandate.signing_power'|trans }}{% endif %}</small>
+                </td>
+                <td>{{ mandate.designationReference }}<br><small>{{ ('mandate.basis.' ~ mandate.basis)|trans }}</small></td>
+                <td>{{ mandate.startsOn|date('d/m/Y') }} – {{ mandate.endsOn ? mandate.endsOn|date('d/m/Y') : 'mandate.no_term'|trans }}</td>
+                <td>
+                    <span class="badge">{{ ('mandate.status.' ~ mandate.status)|trans }}</span>
+                    {% if mandate.endReference %}<br><small>{{ mandate.endReference }}</small>{% endif %}
+                </td>
+                {% if register.canRecord %}
+                    <td>
+                        {% if mandate.status not in ['ended', 'expired'] and mandate.accountId != app.user.id %}
+                            <form method="post" class="inline">
+                                <label for="end-{{ mandate.id }}" class="visually-hidden">{{ 'mandate.end_reference'|trans }}</label>
+                                <input type="text" id="end-{{ mandate.id }}" name="end_reference" maxlength="190" required placeholder="{{ 'mandate.end_reference'|trans }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('mandates-' ~ structure.id) }}">
+                                <input type="hidden" name="mandate" value="{{ mandate.id }}">
+                                <button type="submit" name="action" value="end" class="danger">{{ 'mandate.end'|trans }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr><td colspan="6">{{ 'mandate.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if register.canRecord %}
+        <h2>{{ 'mandate.record'|trans }}</h2>
+        <p>{{ 'mandate.record_intro'|trans }}</p>
+        <form method="post">
+            <div class="field">
+                <label for="account">{{ 'mandate.holder'|trans }}</label>
+                <input type="email" id="account" name="account" required>
+            </div>
+            <div class="field">
+                <label for="function">{{ 'mandate.function_label'|trans }}</label>
+                <select id="function" name="function" required>
+                    {% for function in functions %}<option value="{{ function }}">{{ ('mandate.function.' ~ function)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="basis">{{ 'mandate.basis_label'|trans }}</label>
+                <select id="basis" name="basis">
+                    <option value="acts_in_force">{{ 'mandate.basis.acts_in_force'|trans }}</option>
+                    <option value="target_2027">{{ 'mandate.basis.target_2027'|trans }}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="designation_reference">{{ 'mandate.designation_reference'|trans }}</label>
+                <input type="text" id="designation_reference" name="designation_reference" maxlength="190" required>
+            </div>
+            <div class="field">
+                <label for="starts_on">{{ 'mandate.starts_on'|trans }}</label>
+                <input type="date" id="starts_on" name="starts_on" required>
+            </div>
+            <div class="field">
+                <label for="ends_on">{{ 'mandate.ends_on'|trans }}</label>
+                <input type="date" id="ends_on" name="ends_on">
+            </div>
+            <div class="field">
+                <label for="signing_power"><input type="checkbox" id="signing_power" name="signing_power" value="1"> {{ 'mandate.signing_power'|trans }}</label>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('mandates-' ~ structure.id) }}">
+            <input type="hidden" name="action" value="record">
+            <button type="submit">{{ 'mandate.record_submit'|trans }}</button>
+        </form>
+    {% endif %}
+
+    <h2>{{ 'mandate.delegation.title'|trans }}</h2>
+    <p>{{ 'mandate.delegation.intro'|trans }}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>{{ 'mandate.delegation.delegate'|trans }}</th>
+                <th>{{ 'mandate.delegation.power'|trans }}</th>
+                <th>{{ 'mandate.delegation.given_by'|trans }}</th>
+                <th>{{ 'mandate.period'|trans }}</th>
+                <th>{{ 'mandate.state'|trans }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for delegation in register.delegations %}
+            <tr>
+                <td>{{ delegation.delegateName }}</td>
+                <td>{{ ('mandate.power.' ~ delegation.power)|trans }}<br><small>{{ delegation.object }}</small></td>
+                <td>{{ delegation.delegatorName }}<br><small>{{ delegation.reference }}</small></td>
+                <td>{{ delegation.startsOn|date('d/m/Y') }} – {{ delegation.endsOn|date('d/m/Y') }}</td>
+                <td><span class="badge">{{ ('mandate.delegation.status.' ~ delegation.status)|trans }}</span></td>
+                <td>
+                    {% if delegation.status in ['in_force', 'upcoming', 'lapsed'] and (delegation.delegatorId == app.user.id or delegation.delegateId == app.user.id or delegation.power in register.delegablePowers) %}
+                        <form method="post" class="inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('mandates-' ~ structure.id) }}">
+                            <input type="hidden" name="delegation" value="{{ delegation.id }}">
+                            <button type="submit" name="action" value="revoke" class="danger">{{ 'mandate.delegation.revoke'|trans }}</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">{{ 'mandate.delegation.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if register.delegablePowers is not empty %}
+        <h3>{{ 'mandate.delegation.grant'|trans }}</h3>
+        <form method="post">
+            <div class="field">
+                <label for="delegate">{{ 'mandate.delegation.delegate'|trans }}</label>
+                <input type="email" id="delegate" name="delegate" required>
+            </div>
+            <div class="field">
+                <label for="power">{{ 'mandate.delegation.power'|trans }}</label>
+                <select id="power" name="power" required>
+                    {% for power in register.delegablePowers %}<option value="{{ power }}">{{ ('mandate.power.' ~ power)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="object">{{ 'mandate.delegation.object'|trans }}</label>
+                <input type="text" id="object" name="object" maxlength="190" required>
+            </div>
+            <div class="field">
+                <label for="delegation_reference">{{ 'mandate.delegation.reference'|trans }}</label>
+                <input type="text" id="delegation_reference" name="delegation_reference" maxlength="190" required>
+            </div>
+            <div class="field">
+                <label for="delegation_starts_on">{{ 'mandate.delegation.starts_on'|trans }}</label>
+                <input type="date" id="delegation_starts_on" name="delegation_starts_on" required>
+            </div>
+            <div class="field">
+                <label for="delegation_ends_on">{{ 'mandate.delegation.ends_on'|trans }}</label>
+                <input type="date" id="delegation_ends_on" name="delegation_ends_on" required>
+            </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('mandates-' ~ structure.id) }}">
+            <input type="hidden" name="action" value="delegate">
+            <button type="submit">{{ 'mandate.delegation.submit'|trans }}</button>
+        </form>
+    {% endif %}
+{% endblock %}

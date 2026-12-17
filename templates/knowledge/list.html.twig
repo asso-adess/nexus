@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'knowledge.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'knowledge.title'|trans }}</h1>
+    {% if is_granted('ROLE_USER') %}<p><a class="button" href="{{ path('knowledge_write') }}">{{ 'knowledge.write'|trans }}</a></p>{% endif %}
+    <twig:KnowledgeSearch />
+{% endblock %}

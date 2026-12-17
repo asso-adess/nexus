@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ staffing.mission.title }}{% endblock %}
+
+{% block body %}
+    {% set mission = staffing.mission %}
+    <p><a href="{{ path('project_show', {id: mission.projectId}) }}">← {{ 'project.open'|trans }}</a></p>
+    <h1>{{ mission.title }}</h1>
+    <p>{{ mission.description|nl2br }}</p>
+    <p class="muted">{{ 'mission.due_on'|trans }} : {{ mission.dueOn|date('d/m/Y') }}</p>
+
+    {% macro assign(mission, volunteer) %}
+        <form method="post" class="inline">
+            <input type="hidden" name="account" value="{{ volunteer.accountId }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('assign-' ~ mission.id) }}">
+            <button type="submit">{{ 'mission.assign'|trans }} {{ volunteer.name }}</button>
+        </form>
+    {% endmacro %}
+
+    <h2>{{ 'mission.participants'|trans }}</h2>
+    <table>
+        <tbody>
+        {% for volunteer in staffing.participants %}
+            <tr>
+                <td>{{ volunteer.name }}</td>
+                <td><span class="badge">{{ ('mission.participation.' ~ volunteer.status)|trans }}</span></td>
+                <td>{% if volunteer.status == 'applied' %}{{ _self.assign(mission, volunteer) }}{% endif %}</td>
+            </tr>
+        {% else %}
+            <tr><td>{{ 'mission.no_participant'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'mission.suggestions'|trans }}</h2>
+    {% for volunteer in staffing.suggestions %}
+        <p>{{ volunteer.name }} {{ _self.assign(mission, volunteer) }}</p>
+    {% else %}
+        <p>{{ 'mission.no_suggestion'|trans }}</p>
+    {% endfor %}
+{% endblock %}

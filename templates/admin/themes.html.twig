@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'theme.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('admin_dashboard') }}">← {{ 'nav.admin'|trans }}</a></p>
+    <h1>{{ 'theme.title'|trans }}</h1>
+    <table>
+        <thead><tr><th>{{ 'theme.code'|trans }}</th><th>{{ 'theme.label'|trans }}</th><th>{{ 'theme.keywords'|trans }}</th></tr></thead>
+        <tbody>
+            {% for theme in themes %}
+                <tr>
+                    <td><code>{{ theme.code }}</code></td>
+                    <td>{{ app.request.locale == 'en' ? theme.labelEn : theme.labelFr }}</td>
+                    <td>{{ theme.keywords|join(', ') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">{{ 'theme.none'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'theme.create'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        <button type="submit">{{ 'theme.create_submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

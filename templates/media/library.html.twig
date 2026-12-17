@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'media.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('structure_publications', {id: library.structureId}) }}">← {{ 'publication.title'|trans }}</a></p>
+    <h1>{{ 'media.title'|trans }} · {{ library.structureCode }}</h1>
+
+    <h2>{{ 'media.add'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        <button type="submit">{{ 'media.upload'|trans }}</button>
+    {{ form_end(form) }}
+
+    {% if library.media is empty %}
+        <p>{{ 'media.none'|trans }}</p>
+    {% else %}
+        <ul class="media-grid">
+            {% for media in library.media %}
+                <li>
+                    <figure>
+                        <img src="{{ media.url }}" alt="{{ media.alt }}" width="{{ media.width }}" height="{{ media.height }}" loading="lazy">
+                        <figcaption>{{ media.alt }}<br><small>{{ media.fileName }} · {{ media.width }}×{{ media.height }}</small></figcaption>
+                    </figure>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

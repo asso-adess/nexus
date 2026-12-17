@@ -1,11 +1,17 @@
 # yaml-language-server: $schema=../vendor/symfony/routing/Loader/schema/routing.schema.json
 
-# This file is the entry point to configure the routes of your app.
-# Methods with the #[Route] attribute are automatically imported.
-# See also https://symfony.com/doc/current/routing.html
+# Routes are declared with #[Route] attributes in the Web presentation layer (ADR 0019).
+# Every page is localised: the prefix gives the language (/fr/..., /en/...), and
+# path('name') keeps the current one. API Platform routes are imported from routes/.
 
-# To list all registered routes, run the following command:
-#   bin/console debug:router
+web:
+    resource: ../src/Infrastructure/Presentation/Web/Controller/
+    type: attribute
+    prefix:
+        fr: /fr
+        en: /en
 
-controllers:
-    resource: routing.controllers
+# Locale-less entry points (/ redirects to the visitor's language).
+web_root:
+    resource: ../src/Infrastructure/Presentation/Web/Root/
+    type: attribute

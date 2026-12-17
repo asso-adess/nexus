@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ site.filterLabel ? site.filterLabel ~ ' · ' : '' }}{{ site.structureName }}{% endblock %}
+
+{% block meta %}
+    <link rel="alternate" type="application/rss+xml" title="{{ site.structureName }}" href="{{ url('public_feed', {code: site.structureCode, language: site.language}) }}">
+    {% if site.query or site.page > 1 %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+
+{% block body %}
+    <article lang="{{ site.language }}">
+        <header class="banner">
+            <p class="eyebrow">{{ 'nav.blog'|trans }}{% if site.country %} · {{ site.country|country_name(site.language) }}{% endif %}</p>
+            <h1>{{ site.structureName }}</h1>
+            <p class="meta-links">
+                {% for language in site.languages %}
+                    {% if language == site.language %}<strong>{{ language|language_name(language) }}</strong>{% else %}<a href="{{ path('public_site', {code: site.structureCode, language: language}) }}" lang="{{ language }}">{{ language|language_name(language) }}</a>{% endif %}
+                {% endfor %}
+                <a href="{{ path('network_blog', site.country ? {country: site.country} : {}) }}">{{ 'publication.network.title'|trans }}</a>
+                <a href="{{ path('public_feed', {code: site.structureCode, language: site.language}) }}" type="application/rss+xml">{{ 'publication.feed.subscribe'|trans }}</a>
+            </p>
+        </header>
+        {% set route = app.request.attributes.get('_route') %}
+        {% set routeParams = app.request.attributes.get('_route_params') %}
+        <form method="get" action="{{ path(route, routeParams) }}" role="search" class="search">
+            <label for="site_search">{{ 'publication.search.label'|trans }}</label>
+            <input type="search" id="site_search" name="q" value="{{ searched ?? site.query }}" maxlength="100" {% if searchError ?? false %}aria-invalid="true" aria-describedby="site_search_error"{% endif %}>
+            <button type="submit">{{ 'publication.search.submit'|trans }}</button>
+            {% if searchError ?? false %}<p id="site_search_error" class="error">{{ 'publication.search.invalid'|trans }}</p>{% endif %}
+        </form>
+        {% if site.categories is not empty %}
+            <nav class="filters" aria-label="{{ 'publication.categories'|trans }}">
+                <a href="{{ path('public_site', {code: site.structureCode, language: site.language}) }}" {% if not site.filter %}aria-current="page"{% endif %}>{{ 'publication.all_articles'|trans }}</a>
+                {% for category in site.categories %}
+                    <a href="{{ path('public_site_category', {code: site.structureCode, language: site.language, category: category.slug}) }}" {% if site.filter == 'category' and site.filterLabel == category.name %}aria-current="page"{% endif %}>{{ category.name }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% if site.filter %}
+            <h2>{{ ('publication.filters.' ~ site.filter)|trans({'%label%': site.filterLabel}) }}</h2>
+        {% endif %}
+        {% if site.query %}
+            <p role="status">{{ 'publication.search.results'|trans({'%count%': site.total, '%query%': site.query}) }} <a href="{{ path(route, routeParams) }}">{{ 'publication.search.clear'|trans }}</a></p>
+        {% endif %}
+        <div class="posts{% if not site.query and not site.filter and site.page == 1 %} featured{% endif %}">
+            {% for publication in site.publications %}
+                {% include 'publication/_post.html.twig' with {publication: publication, site: site, href: path('public_article', {code: site.structureCode, language: site.language, slug: publication.slug})} %}
+            {% else %}
+                <p>{{ (site.query ? 'publication.search.none' : 'publication.site_empty')|trans }}</p>
+            {% endfor %}
+        </div>
+        {% if site.pages > 1 %}
+            {% set query = site.query ? {q: site.query} : {} %}
+            <nav class="pagination" aria-label="{{ 'publication.pagination.label'|trans }}">
+                {% if site.page > 1 %}<a href="{{ path(route, routeParams|merge(query)|merge(site.page > 2 ? {page: site.page - 1} : {})) }}" rel="prev">← {{ 'publication.pagination.previous'|trans }}</a>{% endif %}
+                <span aria-current="page">{{ 'publication.pagination.status'|trans({'%page%': site.page, '%pages%': site.pages}) }}</span>
+                {% if site.page < site.pages %}<a href="{{ path(route, routeParams|merge(query)|merge({page: site.page + 1})) }}" rel="next">{{ 'publication.pagination.next'|trans }} →</a>{% endif %}
+            </nav>
+        {% endif %}
+    </article>
+{% endblock %}

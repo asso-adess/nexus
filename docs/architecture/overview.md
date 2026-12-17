@@ -38,6 +38,10 @@ src/
     ├── Presentation/ApiPlatform/V1/
     │   ├── Resource/<Feature>/     # <Feature>Resource + <Action>Input / <Action>Output
     │   └── State/{Processor,Provider}/<Feature>/
+    ├── Presentation/Web/           # Symfony UX (ADR 0019)
+    │   ├── Controller/<Feature>/   # contrôleurs invocables, pages localisées /fr /en
+    │   ├── Form/<Feature>/         # formulaires Symfony → DTO
+    │   └── Component/              # Twig & Live Components
     └── Workflow/Symfony/           # SymfonyWorkflowEngine
 ```
 
@@ -161,6 +165,7 @@ fois**, par configuration (`config/packages/api_platform.yaml`) —
 | `NotFoundException`             | 404         | `OrderNotFoundException`                                 |
 | `AlreadyExistException`         | 409         | `OrderReferenceAlreadyExistsException`                   |
 | `InvalidDataException`          | 422         | `InvalidValueException`, `TransitionNotAllowedException` |
+| `ForbiddenException`            | 403         | `ActionNotAllowedException`                              |
 
 - Une nouvelle exception métier hérite de la bonne catégorie : aucun changement côté HTTP.
 - Les adapters ne contiennent **aucun `try/catch`** d'exception métier.

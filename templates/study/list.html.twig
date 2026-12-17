@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'study.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'study.title'|trans }}</h1>
+    <table>
+        <thead><tr><th>{{ 'study.title_field'|trans }}</th><th>{{ 'study.status'|trans }}</th><th>{{ 'study.updated'|trans }}</th></tr></thead>
+        <tbody>
+            {% for study in board.studies %}
+                <tr>
+                    <td><a href="{{ path('study_show', {id: study.id}) }}">{{ study.title }}</a></td>
+                    <td><span class="badge">{{ ('study.statuses.' ~ study.status)|trans }}</span></td>
+                    <td>{{ study.updatedAt|date('d/m/Y') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">{{ 'study.none'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if board.canOpen %}
+        <h2>{{ 'study.open'|trans }}</h2>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <button type="submit">{{ 'study.open_submit'|trans }}</button>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}

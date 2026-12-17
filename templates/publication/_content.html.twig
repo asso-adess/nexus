@@ -1,0 +1,25 @@
+{# The content of an article, block by block. #}
+<div class="article-body">
+    {% for block in blocks %}
+        {% if block.type == 'paragraph' %}
+            <p>{{ block.text|nl2br }}</p>
+        {% elseif block.type == 'heading' %}
+            {% if block.level == 3 %}<h3>{{ block.text }}</h3>{% else %}<h2>{{ block.text }}</h2>{% endif %}
+        {% elseif block.type == 'quote' %}
+            <figure class="quote">
+                <blockquote><p>{{ block.text|nl2br }}</p></blockquote>
+                {% if block.author %}<figcaption>— {{ block.author }}</figcaption>{% endif %}
+            </figure>
+        {% elseif block.type == 'image' and block.image %}
+            <figure>
+                <img src="{{ block.image.url }}" alt="{{ block.image.alt }}" width="{{ block.image.width }}" height="{{ block.image.height }}" loading="lazy">
+                {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+            </figure>
+        {% elseif block.type == 'video' and block.embedUrl %}
+            <figure class="video">
+                <iframe src="{{ block.embedUrl }}" title="{{ block.caption ?? 'publication.block.types.video'|trans }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+            </figure>
+        {% endif %}
+    {% endfor %}
+</div>

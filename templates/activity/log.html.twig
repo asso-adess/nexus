@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'activity.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'activity.title'|trans }}</h1>
+    <div class="stats">
+        <div class="stat"><strong>{{ (log.validatedMinutes / 60)|round(1) }} h</strong> {{ 'activity.validated_time'|trans }}</div>
+    </div>
+    <table>
+        <thead><tr><th>{{ 'activity.day'|trans }}</th><th>{{ 'activity.entry_title'|trans }}</th><th>{{ 'activity.minutes'|trans }}</th><th></th></tr></thead>
+        <tbody>
+        {% for entry in log.entries %}
+            <tr>
+                <td>{{ entry.day|date('d/m/Y') }}</td>
+                <td>{{ entry.title }}</td>
+                <td>{{ entry.minutes ?? '—' }}</td>
+                <td><span class="badge">{{ ('activity.sources.' ~ entry.source)|trans }}</span></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">{{ 'activity.none'|trans }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'activity.add'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        <button type="submit">{{ 'activity.add_submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

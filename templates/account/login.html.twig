@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'account.login.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'account.login.title'|trans }}</h1>
+    {% if error %}
+        <twig:Alert type="error">{{ error.messageKey|trans(error.messageData, 'security') }}</twig:Alert>
+    {% endif %}
+    <form method="post" action="{{ path('login') }}">
+        <div class="field">
+            <label for="username">{{ 'account.email'|trans }}</label>
+            <input type="email" id="username" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">{{ 'account.password'|trans }}</label>
+            <input type="password" id="password" name="_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit">{{ 'account.login.submit'|trans }}</button>
+    </form>
+    <p>{{ 'account.login.no_account'|trans }} <a href="{{ path('register') }}">{{ 'account.register.title'|trans }}</a></p>
+{% endblock %}

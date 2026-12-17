@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Attestation" table="attestations">
+        <unique-constraints>
+            <unique-constraint name="uniq_attestations_code" columns="code"/>
+        </unique-constraints>
+        <indexes>
+            <index name="idx_attestations_account" columns="account_id"/>
+            <index name="idx_attestations_structure" columns="structure_id"/>
+        </indexes>
+        <id name="id" type="attestation_id" column="id"/>
+        <field name="code" type="verification_code" length="14"/>
+        <field name="accountId" type="account_id"/>
+        <field name="structureId" type="structure_id"/>
+        <field name="holderName" type="label" length="120"/>
+        <field name="structureName" type="label" length="120"/>
+        <field name="validatedMinutes" type="integer"/>
+        <field name="verifiedSkills" type="slug_list" length="1000"/>
+        <field name="issuedBy" type="account_id"/>
+        <field name="issuedAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>{{ site.structureName }}</title>
+        <link>{{ url('public_site', {code: site.structureCode, language: site.language, _locale: site.language in ['fr', 'en'] ? site.language : 'fr'}) }}</link>
+        <atom:link href="{{ url('public_feed', {code: site.structureCode, language: site.language}) }}" rel="self" type="application/rss+xml"/>
+        <description>{{ 'publication.feed.description'|trans({'%site%': site.structureName}, locale: site.language in ['fr', 'en'] ? site.language : 'fr') }}</description>
+        <language>{{ site.language }}</language>
+        {% if site.publications is not empty %}<lastBuildDate>{{ (site.publications|first).publishedAt|date('r', 'UTC') }}</lastBuildDate>{% endif %}
+        {% for article in site.publications %}
+            {% set link = url('public_article', {code: site.structureCode, language: site.language, slug: article.slug, _locale: site.language in ['fr', 'en'] ? site.language : 'fr'}) %}
+            <item>
+                <title>{{ article.title }}</title>
+                <link>{{ link }}</link>
+                <guid isPermaLink="false">urn:uuid:{{ article.id }}</guid>
+                {% if article.publishedAt %}<pubDate>{{ article.publishedAt|date('r', 'UTC') }}</pubDate>{% endif %}
+                <dc:creator>{{ article.authorName }}</dc:creator>
+                {% if article.category %}<category>{{ article.category.name }}</category>{% endif %}
+                {% for tag in article.tags %}<category>{{ tag }}</category>{% endfor %}
+                <description>{{ article.excerpt }}</description>
+                {% if article.cover %}<enclosure url="{{ absolute_url(article.cover.url) }}" type="{{ article.cover.type }}" length="{{ article.cover.bytes }}"/>{% endif %}
+            </item>
+        {% endfor %}
+    </channel>
+</rss>

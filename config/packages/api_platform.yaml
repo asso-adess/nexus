@@ -1,7 +1,7 @@
 api_platform:
-    title: Symfony Clean Architecture API
+    title: ADESS ecosystem API
     version: 0.1.0
-    description: API built on the Clean Architecture template (dunglas/symfony-docker + conventions).
+    description: API of the ADESS ecosystem (structures, identities, ADESS Connect, Knowledge, Global Crisis...).
     formats:
         jsonld: ['application/ld+json']
         json: ['application/json']
@@ -23,7 +23,9 @@ api_platform:
         App\Domain\Exception\NotFoundException: 404
         App\Domain\Exception\AlreadyExistException: 409
         App\Domain\Exception\InvalidDataException: 422
+        App\Domain\Exception\ForbiddenException: 403
     defaults:
-        stateless: true
+        # The session cookie authenticates API calls (POST /api/v1/auth/login, issue #17).
+        stateless: false
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']

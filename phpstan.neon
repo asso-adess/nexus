@@ -32,3 +32,17 @@ parameters:
             paths:
                 - src/Infrastructure/Persistence/Doctrine/Type/*
                 - tests/*
+        # Web controllers and components let business exceptions bubble up:
+        # BusinessExceptionListener turns them into 403/404/409/422 pages (ADR 0019).
+        -
+            identifier: missingType.checkedException
+            reportUnmatched: false
+            paths:
+                - src/Infrastructure/Presentation/Web/*
+        # The version number of optimistic locking is read and written by Doctrine only, through
+        # the XML mapping (ADR 0024): the domain never reads it.
+        -
+            identifier: property.onlyWritten
+            message: '#^Property App\\Domain\\Entity\\\w+::\$version is never read, only written\.$#'
+            paths:
+                - src/Domain/Entity/*

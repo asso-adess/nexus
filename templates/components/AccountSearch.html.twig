@@ -1,0 +1,20 @@
+<div {{ attributes }}>
+    <div class="filters">
+        <div class="field">
+            <label for="account-search">{{ 'admin.dashboard.search'|trans }}</label>
+            <input id="account-search" type="search" data-model="debounce(300)|query" value="{{ query }}" placeholder="{{ 'admin.dashboard.search_placeholder'|trans }}">
+        </div>
+        <div class="field">
+            <label for="account-status">{{ 'admin.accounts.status'|trans }}</label>
+            <select id="account-status" data-model="status">
+                <option value="">{{ 'admin.dashboard.all'|trans }}</option>
+                {% for s in ['pending', 'active', 'suspended', 'rejected'] %}
+                    <option value="{{ s }}" {{ s == status ? 'selected' }}>{{ ('account.status.' ~ s)|trans }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    {% set accounts = this.accounts %}
+    <p class="muted" data-loading="addClass(loading)">{{ 'admin.dashboard.results'|trans({'%count%': accounts|length}) }}</p>
+    {% include 'admin/_accounts_table.html.twig' %}
+</div>

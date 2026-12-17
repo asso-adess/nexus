@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'second_factor.challenge.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'second_factor.challenge.title'|trans }}</h1>
+    <p>{{ 'second_factor.challenge.help'|trans }}</p>
+    <form method="post">
+        <div class="field">
+            <label for="code">{{ 'second_factor.code'|trans }}</label>
+            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+        </div>
+        <input type="hidden" name="_token" value="{{ csrf_token('second-factor') }}">
+        <button type="submit">{{ 'second_factor.challenge.submit'|trans }}</button>
+    </form>
+    <p><a href="{{ path('logout') }}">{{ 'nav.logout'|trans }}</a></p>
+{% endblock %}

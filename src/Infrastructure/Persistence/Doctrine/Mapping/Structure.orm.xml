@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Domain\Entity\Structure" table="structures">
+        <unique-constraints>
+            <unique-constraint name="uniq_structures_code" columns="code"/>
+        </unique-constraints>
+        <id name="id" type="structure_id" column="id"/>
+        <field name="code" type="structure_code" length="20"/>
+        <field name="name" type="label" length="200"/>
+        <field name="type" type="string" length="20" enum-type="App\Domain\ValueObject\Structure\StructureType"/>
+        <field name="country" type="country_code" length="2" nullable="true"/>
+        <field name="parentId" type="structure_id" nullable="true"/>
+        <field name="languages" type="language_list" length="100"/>
+        <field name="createdAt" type="datetime_immutable"/>
+    </entity>
+</doctrine-mapping>

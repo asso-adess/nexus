@@ -1,0 +1,9 @@
+<twig:Card title="{{ article.title }}">
+    <p>{{ article.content|length > 200 ? article.content|slice(0, 200) ~ '…' : article.content }}</p>
+    <p>
+        <span class="badge">{{ ('knowledge.levels.' ~ article.level)|trans }}</span>
+        <span class="badge">{{ ('knowledge.statuses.' ~ article.status)|trans }}</span>
+        {% for code in article.themes %}<span class="badge">#{{ code }}</span> {% endfor %}
+        <a href="{{ path('knowledge_show', {id: article.id}) }}">{{ 'knowledge.read'|trans }}</a>
+    </p>
+</twig:Card>

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'publication.title'|trans }}{% endblock %}
+
+{% block body %}
+    <h1>{{ 'publication.title'|trans }} · {{ board.structureCode }}</h1>
+    <p>
+        {% for language in board.languages %}
+            <a class="badge" href="{{ path('public_site', {code: board.structureCode, language: language}) }}">{{ 'publication.see_site'|trans }} ({{ language|language_name(app.request.locale) }})</a>
+        {% endfor %}
+    </p>
+    <p><a href="{{ path('media_library', {id: board.structureId}) }}">{{ 'media.title'|trans }}</a></p>
+    <table>
+        <thead><tr><th>{{ 'publication.language'|trans }}</th><th>{{ 'publication.title_field'|trans }}</th><th>{{ 'publication.category'|trans }}</th><th>{{ 'publication.status'|trans }}</th><th></th></tr></thead>
+        <tbody>
+            {% for managed in board.publications %}
+                {% set publication = managed.publication %}
+                <tr>
+                    <td>{{ publication.language|language_name(app.request.locale) }}</td>
+                    <td><a href="{{ path('publication_edit', {structureId: board.structureId, id: publication.id}) }}">{{ publication.title }}</a>{% for tag in publication.tags %} <span class="badge">#{{ tag }}</span>{% endfor %}</td>
+                    <td>{{ publication.category.name ?? '—' }}</td>
+                    <td>
+                        <span class="badge">{{ ('publication.statuses.' ~ publication.status)|trans }}</span>
+                        {% if publication.status == 'scheduled' and publication.publishedAt %}<span class="muted">{{ publication.publishedAt|date('d/m/Y H:i') }}</span>{% endif %}
+                    </td>
+                    <td>{% include 'publication/_transitions.html.twig' with {managed: managed, structureId: board.structureId, back: path('structure_publications', {id: board.structureId})} %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">{{ 'publication.none'|trans }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>{{ 'publication.categories'|trans }}</h2>
+    <p>
+        {% for category in board.categories %}
+            <span class="badge">{{ category.name }}</span>
+        {% else %}
+            {{ 'publication.no_categories'|trans }}
+        {% endfor %}
+    </p>
+    {% if categoryForm %}
+        {{ form_start(categoryForm) }}
+            {{ form_errors(categoryForm) }}
+            {% for child in categoryForm.names %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+            <div class="field">{{ form_row(categoryForm.slug) }}</div>
+            {% do categoryForm.names.setRendered %}
+            <button type="submit">{{ 'publication.category_create'|trans }}</button>
+        {{ form_end(categoryForm) }}
+    {% endif %}
+
+    <h2>{{ 'publication.write'|trans }}</h2>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for child in form %}<div class="field">{{ form_row(child) }}</div>{% endfor %}
+        <button type="submit">{{ 'publication.write_submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}
